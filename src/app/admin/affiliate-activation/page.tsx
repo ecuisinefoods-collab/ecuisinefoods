@@ -21,7 +21,16 @@ export default function AffiliateActivationPage(){
    supabase.from("affiliate_program_members").select("application_id")
   ]);
   if(a.error||m.error)setError("Approved applications could not be loaded.");
-  else{setApps((a.data||[]) as Application[]);setActiveIds((m.data||[]).map(x=>x.application_id).filter(Boolean) as string[]);}
+  else{
+   const latestByEmail=new Map<string,Application>();
+   for(const row of (a.data||[]) as Application[]){
+    const key=row.email.trim().toLowerCase();
+    const previous=latestByEmail.get(key);
+    if(!previous||row.created_at>previous.created_at)latestByEmail.set(key,row);
+   }
+   setApps(Array.from(latestByEmail.values()).sort((left,right)=>left.created_at.localeCompare(right.created_at)));
+   setActiveIds((m.data||[]).map(x=>x.application_id).filter(Boolean) as string[]);
+  }
   setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
