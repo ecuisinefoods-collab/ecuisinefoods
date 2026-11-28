@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 type Member={id:string;affiliate_code:string;affiliate_model:"reseller"|"commission";level:string;status:string;programme_start_date:string};
 type Application={id:string;full_name:string;email:string;requested_model:"reseller"|"commission";status:"submitted"|"under_review"|"approved"|"rejected"|"withdrawn";created_at:string};
 type Product={id:string;name:string;variants:{id:string;pack_size:string;price:number}[]};
-type SaleItem={id:string;quantity:number;products:{name:string}|null;product_variants:{pack_size:string}|null};
+type SaleItem={id:string;quantity:number;products:{name:string}[]|null;product_variants:{pack_size:string}[]|null};
 type Sale={id:string;sale_number:string;sale_date:string;payment_status:string;status:string;review_note:string|null;affiliate_program_sale_items:SaleItem[]};
 type Transfer={id:string;transfer_number:string;transfer_status:string;payment_status:string;transferred_at:string;source_type:string;source_name:string|null};
 type Participation={id:string;activity_type:string;activity_date:string;participation_status:string;manager_note:string|null};
@@ -22,7 +22,7 @@ const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency
 const label=(s:string)=>s.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const monthStart=()=>today().slice(0,7)+"-01";
-const saleItemsText=(sale:Sale)=>sale.affiliate_program_sale_items?.map(item=>`${item.products?.name||"Product"} · ${item.product_variants?.pack_size||"Pack"} × ${item.quantity}`).join(" · ")||"Product details pending";
+const saleItemsText=(sale:Sale)=>sale.affiliate_program_sale_items?.map(item=>`${item.products?.[0]?.name||"Product"} · ${item.product_variants?.[0]?.pack_size||"Pack"} × ${item.quantity}`).join(" · ")||"Product details pending";
 
 export default function AffiliatePortalPage(){
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");
