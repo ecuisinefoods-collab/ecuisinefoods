@@ -1,190 +1,866 @@
 "use client";
-import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowUpRight,BadgeCheck,BookOpen,Boxes,CheckCircle2,ChevronRight,CircleDollarSign,ClipboardList,FileText,LayoutDashboard,LoaderCircle,LogOut,Megaphone,RefreshCw,Send,ShieldCheck,Target,TrendingUp,Trophy,UserRound,Wallet } from "lucide-react";
+import {
+  BadgeCheck, CheckCircle2, ChevronRight, Copy, LoaderCircle, LogOut,
+  RefreshCw, Send, ShieldCheck, Trophy, Wallet,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
-type Member={id:string;affiliate_code:string;affiliate_model:"reseller"|"commission";level:string;status:string;programme_start_date:string};
-type Application={id:string;full_name:string;email:string;requested_model:"reseller"|"commission";status:"submitted"|"under_review"|"approved"|"rejected"|"withdrawn";created_at:string};
-type Product={id:string;name:string;variants:{id:string;pack_size:string;price:number}[]};
-type SaleItem={id:string;quantity:number;products:{name:string}[]|null;product_variants:{pack_size:string}[]|null};
-type Sale={id:string;sale_number:string;sale_date:string;payment_status:string;status:string;review_note:string|null;affiliate_program_sale_items:SaleItem[]};
-type Transfer={id:string;transfer_number:string;transfer_status:string;payment_status:string;transferred_at:string;source_type:string;source_name:string|null};
-type Participation={id:string;activity_type:string;activity_date:string;participation_status:string;manager_note:string|null};
-type ComplianceAction={id:string;action_type:string;action_note:string;created_at:string};
-type Earning={id:string;amount:number;earning_type:string;status:string;created_at:string};
-type Announcement={id:string;title:string;body:string;published_at:string|null};
-type Resource={id:string;title:string;description:string|null;resource_type:string;resource_url:string};
-type LeaderboardRow={rank_position:number;affiliate_code:string;display_name:string;level:string;approved_sales_amount:number;approved_units:number;target_assigned:boolean;target_achieved:boolean};
-type Payout={bank_name:string;account_name:string;account_number:string;updated_at:string}|null;
-type ReferralSummary={referral_clicks:number;attributed_customers:number;attributed_orders:number};
-const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(n);
-const label=(s:string)=>s.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
-const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const monthStart=()=>today().slice(0,7)+"-01";
-const saleItemsText=(sale:Sale)=>sale.affiliate_program_sale_items?.map(item=>`${item.products?.[0]?.name||"Product"} · ${item.product_variants?.[0]?.pack_size||"Pack"} × ${item.quantity}`).join(" · ")||"Product details pending";
+type Member = {
+  id: string;
+  affiliate_code: string;
+  affiliate_model: "reseller" | "commission";
+  level: string;
+  status: string;
+  programme_start_date: string;
+};
+type Application = {
+  id: string;
+  full_name: string;
+  email: string;
+  requested_model: "reseller" | "commission";
+  status: "submitted" | "under_review" | "approved" | "rejected" | "withdrawn";
+  created_at: string;
+};
+type Product = {
+  id: string;
+  name: string;
+  variants: { id: string; pack_size: string; price: number }[];
+};
+type SaleItem = {
+  id: string;
+  quantity: number;
+  products: { name: string }[] | null;
+  product_variants: { pack_size: string }[] | null;
+};
+type Sale = {
+  id: string;
+  sale_number: string;
+  sale_date: string;
+  payment_status: string;
+  status: string;
+  review_note: string | null;
+  affiliate_program_sale_items: SaleItem[];
+};
+type Transfer = {
+  id: string;
+  transfer_status: string;
+  payment_status: string;
+  source_type: string;
+  source_name: string | null;
+};
+type LeaderboardRow = {
+  rank_position: number;
+  affiliate_code: string;
+  display_name: string;
+  level: string;
+  approved_sales_amount: number;
+  approved_units: number;
+  target_assigned: boolean;
+  target_achieved: boolean;
+};
+type ComplianceAction = {
+  id: string;
+  action_type: string;
+  action_note: string;
+  created_at: string;
+};
+type Payout = {
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  updated_at: string;
+} | null;
+type ReferralSummary = {
+  referral_clicks: number;
+  attributed_customers: number;
+  attributed_orders: number;
+};
 
-export default function AffiliatePortalPage(){
- const [email,setEmail]=useState("");const [password,setPassword]=useState("");
- const [recoveryMode,setRecoveryMode]=useState(false);const [recoveryPassword,setRecoveryPassword]=useState("");const [recoveryConfirm,setRecoveryConfirm]=useState("");
- const [member,setMember]=useState<Member|null>(null);const [applicant,setApplicant]=useState<Application|null>(null);const [products,setProducts]=useState<Product[]>([]);
- const [target,setTarget]=useState<{target_sales_amount:number|null;target_units:number|null}|null>(null);
- const [sales,setSales]=useState<Sale[]>([]);const [transfers,setTransfers]=useState<Transfer[]>([]);const [participation,setParticipation]=useState<Participation[]>([]);const [complianceActions,setComplianceActions]=useState<ComplianceAction[]>([]);
- const [earnings,setEarnings]=useState<Earning[]>([]);const [announcements,setAnnouncements]=useState<Announcement[]>([]);
- const [resources,setResources]=useState<Resource[]>([]);const [leaderboard,setLeaderboard]=useState<LeaderboardRow[]>([]);const [payout,setPayout]=useState<Payout>(null);const [referralSummary,setReferralSummary]=useState<ReferralSummary|null>(null);
- const [payoutForm,setPayoutForm]=useState({bank_name:"",account_name:"",account_number:""});
- const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);
- const [error,setError]=useState("");const [notice,setNotice]=useState("");
- const [activeView,setActiveView]=useState<"overview"|"sales"|"leaderboard"|"activity"|"updates"|"responsibilities"|"profile">("overview");
- const [saleDate,setSaleDate]=useState(today());
- const [paymentReference,setPaymentReference]=useState("");const [receiptFile,setReceiptFile]=useState<File|null>(null);const [stockSource,setStockSource]=useState("");
- const [saleNote,setSaleNote]=useState("");const [variantId,setVariantId]=useState("");
- const [quantity,setQuantity]=useState("1");
+const money = (value: number) =>
+  new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(value || 0);
+const label = (value: string) =>
+  value.replaceAll("_", " ").replace(/\b\w/g, character => character.toUpperCase());
+const today = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+const monthStart = () => today().slice(0, 7) + "-01";
+const monthLabel = () =>
+  new Date(monthStart() + "T12:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+const saleItemsText = (sale: Sale) =>
+  sale.affiliate_program_sale_items?.map(item =>
+    (item.products?.[0]?.name || "Product") + " · " +
+    (item.product_variants?.[0]?.pack_size || "Pack") + " × " + item.quantity
+  ).join(" · ") || "Product details pending";
 
- const variants=useMemo(()=>products.flatMap(p=>p.variants.map(v=>({...v,productId:p.id,productName:p.name}))),[products]);
- const selected=variants.find(v=>v.id===variantId);
- const stockSources=useMemo(()=>Array.from(new Map(transfers.filter(t=>t.transfer_status==="confirmed"&&["paid","not_required"].includes(t.payment_status)).map(t=>{const key=t.source_type==="company"?"company":t.source_type+":"+(t.source_name||"");return [key,{key,label:t.source_type==="company"?"eCuisinefoods (Company)":(t.source_name||label(t.source_type))+" · "+label(t.source_type)}] as const;})).values()),[transfers]);
+export default function AffiliatePortalPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryPassword, setRecoveryPassword] = useState("");
+  const [recoveryConfirm, setRecoveryConfirm] = useState("");
 
- const load=useCallback(async()=>{
-  if(!supabase){setError("The portal database connection is not configured.");setLoading(false);return;}
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){setMember(null);setLoading(false);return;}
-  const {data:m,error:e}=await supabase.from("affiliate_program_members").select("id,affiliate_code,affiliate_model,level,status,programme_start_date").eq("user_id",session.user.id).maybeSingle();
-  if(e){setError("We could not load your affiliate profile. Please contact the programme team.");setLoading(false);return;}
-  if(!m){
-   const accountEmail=session.user.email?.trim().toLowerCase();
-   if(accountEmail){
-    await supabase.rpc("claim_ecuisine_affiliate_application");
-    const {data:application,error:applicationError}=await supabase.from("affiliate_program_applications").select("id,full_name,email,requested_model,status,created_at").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
-    if(applicationError){setError("We could not load your application. Please refresh or contact the programme team.");setLoading(false);return;}
-    if(application){setApplicant(application as Application);setMember(null);setLoading(false);return;}
-   }
-   setMember(null);setNotice("Your sign-in was successful, but we could not find an affiliate application linked to this email. Please contact the programme team.");setLoading(false);return;
+  const [member, setMember] = useState<Member | null>(null);
+  const [applicant, setApplicant] = useState<Application | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [transfers, setTransfers] = useState<Transfer[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
+  const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
+  const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
+  const [payout, setPayout] = useState<Payout>(null);
+  const [payoutForm, setPayoutForm] = useState({ bank_name: "", account_name: "", account_number: "" });
+
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [activeTab, setActiveTab] = useState<"leaderboard" | "record">("leaderboard");
+
+  const [saleDate, setSaleDate] = useState(today());
+  const [paymentReference, setPaymentReference] = useState("");
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [stockSource, setStockSource] = useState("");
+  const [saleNote, setSaleNote] = useState("");
+  const [variantId, setVariantId] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const receiptInputRef = useRef<HTMLInputElement | null>(null);
+
+  const variants = useMemo(
+    () => products.flatMap(product =>
+      product.variants.map(variant => ({
+        ...variant,
+        productId: product.id,
+        productName: product.name,
+      }))
+    ),
+    [products]
+  );
+  const selected = variants.find(variant => variant.id === variantId);
+  const stockSources = useMemo(() => {
+    const unique = new Map<string, { key: string; label: string }>();
+    transfers
+      .filter(transfer =>
+        transfer.transfer_status === "confirmed" &&
+        ["paid", "not_required"].includes(transfer.payment_status)
+      )
+      .forEach(transfer => {
+        const key = transfer.source_type === "company"
+          ? "company"
+          : transfer.source_type + ":" + (transfer.source_name || "");
+        const name = transfer.source_type === "company"
+          ? "eCuisinefoods"
+          : (transfer.source_name || label(transfer.source_type));
+        unique.set(key, {
+          key,
+          label: transfer.source_type === "company" ? name : name + " · " + label(transfer.source_type),
+        });
+      });
+    return Array.from(unique.values());
+  }, [transfers]);
+  const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
+  const verifiedUnits = ownLeaderboardRow?.approved_units ?? 0;
+  const pendingSales = sales.filter(sale => sale.status === "pending_verification").length;
+  const approvedSales = sales.filter(sale => sale.status === "approved").length;
+
+  const load = useCallback(async () => {
+    if (!supabase) {
+      setError("The portal database connection is not configured.");
+      setLoading(false);
+      return;
+    }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      setMember(null);
+      setLoading(false);
+      return;
+    }
+
+    const { data: currentMember, error: memberError } = await supabase
+      .from("affiliate_program_members")
+      .select("id,affiliate_code,affiliate_model,level,status,programme_start_date")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (memberError) {
+      setError("We could not load your affiliate access. Please refresh or contact the programme team.");
+      setLoading(false);
+      return;
+    }
+
+    if (!currentMember) {
+      const accountEmail = session.user.email?.trim().toLowerCase();
+      if (accountEmail) {
+        await supabase.rpc("claim_ecuisine_affiliate_application");
+        const { data: application, error: applicationError } = await supabase
+          .from("affiliate_program_applications")
+          .select("id,full_name,email,requested_model,status,created_at")
+          .eq("user_id", session.user.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (applicationError) {
+          setError("We could not load your application. Please refresh or contact the programme team.");
+          setLoading(false);
+          return;
+        }
+        if (application) {
+          setApplicant(application as Application);
+          setMember(null);
+          setLoading(false);
+          return;
+        }
+      }
+      setMember(null);
+      setNotice("We could not find an affiliate application linked to this email. Please contact the programme team.");
+      setLoading(false);
+      return;
+    }
+
+    setApplicant(null);
+    setMember(currentMember as Member);
+
+    if (currentMember.status !== "active") {
+      const { data: actions } = await supabase
+        .from("affiliate_program_compliance_actions")
+        .select("id,action_type,action_note,created_at")
+        .eq("member_id", currentMember.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      setComplianceActions((actions || []) as ComplianceAction[]);
+      setLoading(false);
+      return;
+    }
+
+    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult] = await Promise.all([
+      supabase.from("affiliate_program_sales")
+        .select("id,sale_number,sale_date,payment_status,status,review_note,affiliate_program_sale_items(id,quantity,products(name),product_variants(pack_size))")
+        .eq("member_id", currentMember.id)
+        .order("submitted_at", { ascending: false })
+        .limit(20),
+      supabase.from("affiliate_program_stock_transfers")
+        .select("id,transfer_status,payment_status,source_type,source_name")
+        .eq("recipient_member_id", currentMember.id)
+        .order("transferred_at", { ascending: false })
+        .limit(50),
+      supabase.from("products")
+        .select("id,name,product_variants(id,pack_size,price)")
+        .eq("is_active", true)
+        .order("name"),
+      supabase.rpc("get_affiliate_program_leaderboard", { p_period_month: monthStart() }),
+      supabase.from("affiliate_program_compliance_actions")
+        .select("id,action_type,action_note,created_at")
+        .eq("member_id", currentMember.id)
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabase.rpc("get_affiliate_program_own_payout_details"),
+    ]);
+
+    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error) {
+      setError("Some dashboard information could not be loaded. Refresh or contact the programme team.");
+    }
+
+    setSales((saleResult.data || []) as unknown as Sale[]);
+    setTransfers((transferResult.data || []) as Transfer[]);
+    setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
+    setComplianceActions((actionsResult.data || []) as ComplianceAction[]);
+
+    const productRows = (productResult.data || []) as unknown as {
+      id: string;
+      name: string;
+      product_variants: { id: string; pack_size: string; price: number }[];
+    }[];
+    setProducts(productRows.map(row => ({
+      id: row.id,
+      name: row.name,
+      variants: (row.product_variants || []).map(variant => ({ ...variant, price: Number(variant.price) })),
+    })));
+
+    const ownPayout = ((payoutResult.data || []) as {
+      bank_name: string; account_name: string; account_number: string; updated_at: string;
+    }[])[0] || null;
+    setPayout(ownPayout);
+    setPayoutForm({
+      bank_name: ownPayout?.bank_name || "",
+      account_name: ownPayout?.account_name || "",
+      account_number: ownPayout?.account_number || "",
+    });
+
+    if (currentMember.affiliate_model === "commission") {
+      const { data: summary, error: summaryError } = await supabase.rpc("get_affiliate_program_own_referral_summary");
+      if (summaryError) setError("Your referral figures are temporarily unavailable.");
+      else if (summary) {
+        const summaryRow = Array.isArray(summary) ? summary[0] : summary;
+        setReferralSummary(summaryRow as ReferralSummary);
+      }
+    } else {
+      setReferralSummary(null);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+        setLoading(false);
+        setError("");
+        setNotice("");
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (signInError) {
+      const code = (signInError as { code?: string }).code;
+      setError(
+        code === "email_not_confirmed" || signInError.message.toLowerCase().includes("email not confirmed")
+          ? "Please confirm your email address using the verification link sent after registration. Check your spam folder if needed."
+          : code === "invalid_credentials"
+            ? "The email address or password is incorrect. Check your details or reset your password."
+            : "We could not sign you in. Please try again or contact the programme team."
+      );
+      setBusy(false);
+      return;
+    }
+    setLoading(true);
+    await load();
+    setBusy(false);
   }
-  setApplicant(null);setMember(m as Member);
-  if(m.status!=="active"){const {data:actions}=await supabase.from("affiliate_program_compliance_actions").select("id,action_type,action_note,created_at").eq("member_id",m.id).order("created_at",{ascending:false}).limit(30);setComplianceActions((actions||[]) as ComplianceAction[]);setLoading(false);return;}
-  const [t,s,x,w,a,r,p,l,d,activity,actions]=await Promise.all([
-   supabase.from("affiliate_program_monthly_targets").select("target_sales_amount,target_units").eq("member_id",m.id).eq("period_month",monthStart()).maybeSingle(),
-   supabase.from("affiliate_program_sales").select("id,sale_number,sale_date,payment_status,status,review_note,affiliate_program_sale_items(id,quantity,products(name),product_variants(pack_size))").eq("member_id",m.id).order("submitted_at",{ascending:false}).limit(20),
-   supabase.from("affiliate_program_stock_transfers").select("id,transfer_number,transfer_status,payment_status,transferred_at,source_type,source_name").eq("recipient_member_id",m.id).order("transferred_at",{ascending:false}).limit(50),
-   supabase.from("affiliate_program_earnings").select("id,amount,earning_type,status,created_at").eq("member_id",m.id).order("created_at",{ascending:false}).limit(30),
-   supabase.from("affiliate_program_announcements").select("id,title,body,published_at").eq("is_published",true).order("published_at",{ascending:false}).limit(8),
-   supabase.from("affiliate_program_resources").select("id,title,description,resource_type,resource_url").eq("is_published",true).order("created_at",{ascending:false}).limit(20),
-   supabase.from("products").select("id,name,product_variants(id,pack_size,price)").eq("is_active",true).order("name"),
-   supabase.rpc("get_affiliate_program_leaderboard",{p_period_month:monthStart()}),
-   supabase.rpc("get_affiliate_program_own_payout_details"),
-   supabase.from("affiliate_program_participation_log").select("id,activity_type,activity_date,participation_status,manager_note").eq("member_id",m.id).order("activity_date",{ascending:false}).limit(30),
-   supabase.from("affiliate_program_compliance_actions").select("id,action_type,action_note,created_at").eq("member_id",m.id).order("created_at",{ascending:false}).limit(30)
-  ]);
-  if(t.error||s.error||x.error||w.error||a.error||r.error||p.error||l.error||d.error||activity.error||actions.error)setError("Some portal information could not be loaded. Refresh or contact the programme team.");
-  if(m.affiliate_model==="commission"){const {data:summary,error:summaryError}=await supabase.rpc("get_affiliate_program_own_referral_summary");if(summaryError)setError("Referral metrics are temporarily unavailable.");else if(summary){const summaryRow=Array.isArray(summary)?summary[0]:summary;setReferralSummary(summaryRow as ReferralSummary);}}
-  setTarget(t.data as typeof target);setSales((s.data||[]) as Sale[]);setTransfers((x.data||[]) as Transfer[]);
-  setEarnings((w.data||[]) as Earning[]);setAnnouncements((a.data||[]) as Announcement[]);setResources((r.data||[]) as Resource[]);setLeaderboard((l.data||[]) as LeaderboardRow[]);setParticipation((activity.data||[]) as Participation[]);setComplianceActions((actions.data||[]) as ComplianceAction[]);
-  const ownPayout=((d.data||[]) as {bank_name:string;account_name:string;account_number:string;updated_at:string}[])[0]||null;setPayout(ownPayout);setPayoutForm({bank_name:ownPayout?.bank_name||"",account_name:ownPayout?.account_name||"",account_number:ownPayout?.account_number||""});
-  const rows=(p.data||[]) as {id:string;name:string;product_variants:{id:string;pack_size:string;price:number}[]}[];
-  setProducts(rows.map(row=>({id:row.id,name:row.name,variants:(row.product_variants||[]).map(v=>({...v,price:Number(v.price)}))})));
-  setLoading(false);
- },[]);
- useEffect(()=>{void load();},[load]);
- useEffect(()=>{if(!supabase)return;const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){setRecoveryMode(true);setLoading(false);setError("");setNotice("");}});return()=>subscription.unsubscribe();},[]);
 
- async function signIn(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");const {error:e1}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(e1){const code=(e1 as {code?:string}).code;setError(code==="email_not_confirmed"||e1.message.toLowerCase().includes("email not confirmed")?"Please confirm your email address using the verification link sent after registration. If you cannot find it, check your spam folder or contact the programme team.":code==="invalid_credentials"?"The email address or password is incorrect. Check your details or use “Forgot password?” to reset your password.":"We could not sign you in. Please try again or contact the programme team.");setBusy(false);return;}setLoading(true);await load();setBusy(false);}
- async function updateRecoveredPassword(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;setError("");setNotice("");if(recoveryPassword.length<8){setError("Please choose a password with at least 8 characters.");return;}if(recoveryPassword!==recoveryConfirm){setError("Your passwords do not match.");return;}setBusy(true);const {error:e1}=await supabase.auth.updateUser({password:recoveryPassword});if(e1){setError("We could not update your password. The reset link may have expired. Please request a new one.");setBusy(false);return;}await supabase.auth.signOut();setRecoveryMode(false);setRecoveryPassword("");setRecoveryConfirm("");setPassword("");setNotice("Your password has been updated. You can now sign in with your new password.");setMember(null);setLoading(false);setBusy(false);}
- async function submitSale(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();if(!supabase||!selected)return;
-  const q=Number(quantity),p=Number(selected.price);if(!Number.isInteger(q)||q<1||!Number.isFinite(p)||p<=0){setError("Select a valid product pack and enter a whole-number quantity.");return;}
-  setBusy(true);setError("");setNotice("");
-  if(!receiptFile||!stockSource){setError("Choose the stock source and upload the customer payment receipt.");setBusy(false);return;}
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){setError("Please sign in again.");setBusy(false);return;}
-  const safeName=receiptFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const evidencePath=session.user.id+"/"+Date.now()+"-"+safeName;
-  const {error:uploadError}=await supabase.storage.from("affiliate-sale-evidence").upload(evidencePath,receiptFile,{upsert:false,contentType:receiptFile.type});
-  if(uploadError){setError("Receipt upload failed. Please use a JPG, PNG, WEBP or PDF file up to 10 MB.");setBusy(false);return;}
-  const {error:e1}=await supabase.rpc("affiliate_program_submit_sale",{p_sale_date:saleDate,p_payment_status:"paid",p_payment_reference:paymentReference.trim()||null,p_payment_evidence_url:evidencePath,p_submitted_note:saleNote.trim()||null,p_stock_received_from:stockSource,p_items:[{product_id:selected.productId,variant_id:selected.id,quantity:q,unit_selling_price:p}]});
-  if(e1){await supabase.storage.from("affiliate-sale-evidence").remove([evidencePath]);setError(e1.message);}else{setNotice("Your sale has been submitted for management verification.");setPaymentReference("");setReceiptFile(null);setStockSource("");setSaleNote("");setQuantity("1");await load();}
-  setBusy(false);
- }
- async function signOut(){await supabase?.auth.signOut();setMember(null);setApplicant(null);setSales([]);setNotice("You have signed out.");}
- async function savePayout(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");const {error:e1}=await supabase.rpc("affiliate_program_update_own_payout_details",{p_bank_name:payoutForm.bank_name.trim(),p_account_name:payoutForm.account_name.trim(),p_account_number:payoutForm.account_number.trim()});if(e1)setError(e1.message);else{setNotice("Your payout details have been securely updated.");await load();}setBusy(false);}
- if(recoveryMode)return <main className="grid min-h-screen place-items-center bg-[#f5f8f2] px-4 py-12 text-[#203b2b]"><section className="w-full max-w-lg rounded-[2rem] border border-white bg-white p-8 shadow-2xl sm:p-12"><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Affiliate account security</p><h1 className="mt-3 text-3xl font-black">Create a new password</h1><p className="mt-3 text-sm leading-6 text-[#7a897d]">Choose a new password for your affiliate account. Use at least 8 characters and enter it twice to confirm.</p><form onSubmit={updateRecoveredPassword} className="mt-8 space-y-4"><label className="block text-xs font-bold">New password<input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/></label><label className="block text-xs font-bold">Confirm new password<input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={recoveryConfirm} onChange={e=>setRecoveryConfirm(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/></label>{error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}<button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white disabled:opacity-60">{busy?<LoaderCircle className="animate-spin"/>:null}Save new password</button></form><p className="mt-5 text-xs text-[#89958a]">Having trouble? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-[#236448] underline">Contact our team</a>.</p></section></main>;
- if(loading)return <main className="grid min-h-screen place-items-center bg-[#f5f8f2] text-sm font-semibold text-[#315b43]"><LoaderCircle className="mr-2 animate-spin"/>Loading your affiliate portal…</main>;
+  async function updateRecoveredPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setError("");
+    setNotice("");
+    if (recoveryPassword.length < 8) {
+      setError("Please choose a password with at least 8 characters.");
+      return;
+    }
+    if (recoveryPassword !== recoveryConfirm) {
+      setError("Your passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    const { error: updateError } = await supabase.auth.updateUser({ password: recoveryPassword });
+    if (updateError) {
+      setError("We could not update your password. The reset link may have expired. Please request a new one.");
+      setBusy(false);
+      return;
+    }
+    await supabase.auth.signOut();
+    setRecoveryMode(false);
+    setRecoveryPassword("");
+    setRecoveryConfirm("");
+    setPassword("");
+    setNotice("Your password has been updated. You can now sign in with your new password.");
+    setMember(null);
+    setLoading(false);
+    setBusy(false);
+  }
 
- if(applicant)return <main className="min-h-screen bg-[#f5f8f2] px-4 py-12 text-[#203b2b]"><div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl"><header className="flex items-center justify-between border-b border-[#e7ece4] px-6 py-5 sm:px-9"><div><b className="text-sm">eCuisinefoods</b><p className="text-[10px] font-bold uppercase tracking-widest text-[#849184]">Affiliate dashboard</p></div><div className="flex gap-2"><button onClick={()=>{setLoading(true);void load();}} className="rounded-lg border px-3 py-2 text-xs font-bold">Refresh</button><button onClick={()=>void signOut()} className="rounded-lg border px-3 py-2 text-xs font-bold">Sign out</button></div></header><section className="p-7 sm:p-10"><div className="inline-flex items-center gap-2 rounded-full border border-[#ead9a9] bg-[#fbf6e8] px-4 py-2 text-xs font-extrabold text-[#8b6a22]"><ShieldCheck size={15}/> {applicant.status==="approved"?"Approved · Setup pending":applicant.status==="rejected"?"Application not approved":applicant.status==="withdrawn"?"Application withdrawn":"Awaiting approval"}</div><h1 className="mt-5 text-3xl font-black">Welcome, {applicant.full_name.split(" ")[0]}.</h1><h2 className="mt-3 text-xl font-extrabold">{applicant.status==="approved"?"Your application has been approved.":"Your affiliate dashboard is not yet approved."}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#718174]">{applicant.status==="submitted"||applicant.status==="under_review"?"Your registration has been received and is awaiting management review. You can sign in and view this dashboard, but affiliate activities remain locked until your application is approved.":applicant.status==="approved"?"Your application has been approved. The programme team is completing your affiliate access setup. Affiliate tasks will become available when your membership is activated.":"Your application is not currently approved. Please contact the programme team if you need clarification."}</p><div className="mt-7 grid gap-3 sm:grid-cols-2"><div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Application status</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">{label(applicant.status)}</p></div><div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Affiliate model</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">{label(applicant.requested_model)}</p></div></div><div className="mt-6 rounded-2xl border border-[#e2eadf] bg-[#edf4e9] p-5"><h3 className="text-sm font-extrabold text-[#315b43]">What happens next?</h3><p className="mt-2 text-xs leading-6 text-[#6e806f]">Management will review your registration and contact you if further information is needed. Until approval and activation, you cannot submit sales, manage referrals, record stock activity, update payout details or access other affiliate functions.</p></div><p className="mt-6 text-xs leading-6 text-[#879487]">Need assistance? <a className="font-bold text-[#236448] underline" href="mailto:ecuisinefoods@gmail.com">Contact the programme team</a>.</p></section></div></main>;
+  async function submitSale(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !selected) return;
+    const units = Number(quantity);
+    const cataloguePrice = Number(selected.price);
+    if (!Number.isInteger(units) || units < 1 || !Number.isFinite(cataloguePrice) || cataloguePrice <= 0) {
+      setError("Select a product pack and enter a valid whole-number quantity.");
+      return;
+    }
+    if (!receiptFile || !stockSource) {
+      setError("Choose a confirmed stock source and upload the customer payment receipt.");
+      return;
+    }
+    if (receiptFile.size > 10 * 1024 * 1024) {
+      setError("The payment receipt must be 10 MB or smaller.");
+      return;
+    }
 
- if(!member)return <main className="min-h-screen bg-[#f5f8f2] px-4 py-12 text-[#203b2b]"><div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl lg:grid-cols-2"><section className="bg-[#102b20] p-8 text-white sm:p-12"><p className="text-xs font-black uppercase tracking-[.2em] text-[#e9cd79]">eCuisinefoods Affiliate Programme</p><h1 className="mt-8 text-4xl font-black leading-tight">Your work. Your progress. One clear portal.</h1><p className="mt-5 text-sm leading-7 text-[#d0ded2]">Access your sales, stock history, targets, earnings and programme updates in one secure place.</p><div className="mt-10 space-y-4 text-sm text-[#d0ded2]"><p className="flex gap-3"><ShieldCheck/>Private access for approved affiliates</p><p className="flex gap-3"><BadgeCheck/>Sales reviewed before they count</p><p className="flex gap-3"><Target/>Monthly performance tracking</p></div></section><section className="p-8 sm:p-12"><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Affiliate sign in</p><h2 className="mt-3 text-3xl font-black">Welcome back</h2><p className="mt-3 text-sm leading-6 text-[#7a897d]">Use the email address and password you created. Confirm your email first; you do not need management approval to sign in.</p><form onSubmit={signIn} className="mt-8 space-y-4"><label className="block text-xs font-bold">Email address<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/></label><label className="block text-xs font-bold">Password<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/></label><div className="flex justify-end -mt-1"><Link href="/affiliate/forgot-password" className="text-xs font-bold text-[#236448] underline underline-offset-2">Forgot password?</Link></div>{error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}{notice&&<p role="status" className="rounded-xl bg-[#edf4e9] p-3 text-xs text-[#315b43]">{notice}</p>}<button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white disabled:opacity-60">{busy?<LoaderCircle className="animate-spin"/>:null}Sign in <ArrowUpRight size={16}/></button></form><p className="mt-6 text-xs leading-6 text-[#89958a]">Not yet an affiliate? <Link href="/affiliates" className="font-bold text-[#236448] underline">Apply to join</Link>. Need help? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-[#236448] underline">Contact our team</a>.</p></section></div></main>;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      setError("Please sign in again.");
+      setBusy(false);
+      return;
+    }
+    const safeName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const evidencePath = session.user.id + "/" + Date.now() + "-" + safeName;
+    const { error: uploadError } = await supabase.storage
+      .from("affiliate-sale-evidence")
+      .upload(evidencePath, receiptFile, { upsert: false, contentType: receiptFile.type });
 
- if(member.status!=="active")return <main className="min-h-screen bg-[#f5f8f2] px-4 py-12"><div className="mx-auto max-w-2xl rounded-3xl bg-white p-7 shadow-xl sm:p-9"><ShieldCheck size={34} className="text-[#a47e32]"/><h1 className="mt-5 text-2xl font-black">Your affiliate access is currently {label(member.status).toLowerCase()}.</h1><p className="mt-3 text-sm leading-7 text-[#788579]">Your membership status has been changed following programme review. Please read the recorded management notes below and contact the programme team if you need clarification or wish to discuss reactivation.</p><h2 className="mt-7 font-black">Programme reminders and decisions</h2><div className="mt-3 space-y-2">{complianceActions.length?complianceActions.map(action=><article key={action.id} className="rounded-xl bg-[#f7f9f5] p-4"><div className="flex flex-wrap justify-between gap-2"><b className="text-xs">{label(action.action_type)}</b><span className="text-[10px] text-[#879487]">{new Date(action.created_at).toLocaleDateString("en-NG")}</span></div><p className="mt-2 text-xs leading-5 text-[#718174]">{action.action_note}</p></article>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No additional notes have been recorded.</p>}</div><p className="mt-5 text-xs leading-6 text-[#788579]">The affiliate responsibilities remain available in the application guidelines. Contact <a className="font-bold text-[#236448] underline" href="mailto:ecuisinefoods@gmail.com">ecuisinefoods@gmail.com</a> for assistance.</p><button onClick={()=>void signOut()} className="mt-6 rounded-xl border px-5 py-3 text-xs font-bold">Sign out</button></div></main>;
+    if (uploadError) {
+      setError("Receipt upload failed. Use a JPG, PNG, WEBP or PDF file up to 10 MB.");
+      setBusy(false);
+      return;
+    }
 
- const verified=sales.filter(s=>s.status==="approved").length,pending=sales.filter(s=>s.status==="pending_verification").length;
- const approvedEarn=earnings.filter(e=>["approved","payable","paid"].includes(e.status)).reduce((n,e)=>n+Number(e.amount),0);
- const paidEarn=earnings.filter(e=>e.status==="paid").reduce((n,e)=>n+Number(e.amount),0);
- const navItems=[
-  {key:"overview" as const,label:"Overview",icon:LayoutDashboard},
-  {key:"sales" as const,label:member.affiliate_model==="reseller"?"Record a sale":"Referral tools",icon:Send},
-  {key:"leaderboard" as const,label:"Leaderboard",icon:Trophy},
-  {key:"activity" as const,label:"Sales, stock & earnings",icon:ClipboardList},
-  {key:"updates" as const,label:"Announcements & resources",icon:BookOpen},
-  {key:"responsibilities" as const,label:"My responsibilities",icon:ShieldCheck},
-  {key:"profile" as const,label:"My profile",icon:UserRound}
- ];
- const viewTitles:Record<typeof activeView,{title:string;description:string}>={
-  overview:{title:"Your dashboard",description:"Your performance, progress and next steps at a glance."},
-  sales:{title:member.affiliate_model==="reseller"?"Record a customer sale":"Referral tools",description:member.affiliate_model==="reseller"?"Submit a paid customer sale for management verification.":"Share your referral code and review attributed activity."},
-  leaderboard:{title:"Monthly leaderboard",description:"See how affiliates are performing this month."},
-  activity:{title:"Your activity",description:"Review submitted sales, stock movements and earnings."},
-  updates:{title:"Updates & learning",description:"Read programme announcements and approved training materials."},
-  responsibilities:{title:"Your responsibilities",description:"Review the participation standards attached to your membership."},
-  profile:{title:"Your profile",description:"View your programme details and manage your payout information."}
- };
- return <main className="affiliate-portal-shell min-h-screen bg-[#f5f3ea] pb-10 text-[#203b2b]">
-  <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
-   <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e6e7db] bg-[#fffefa] px-5 py-4 shadow-sm">
-    <div className="min-w-0"><p className="text-lg font-black tracking-tight text-[#153f2d]">eCuisinefoods</p><p className="mt-0.5 text-[9px] font-bold uppercase tracking-[.2em] text-[#8a967f]">Good food, better living · Affiliate workspace</p></div>
-    <div className="flex items-center gap-2 sm:gap-3">
-     <span className="hidden rounded-full border border-[#dce7d8] bg-[#f2f7ef] px-3 py-2 text-[10px] font-bold text-[#3d6947] sm:inline-flex"><BadgeCheck className="mr-1.5" size={13}/>{label(member.level)} · {label(member.affiliate_model)}</span>
-     <button type="button" onClick={()=>{setLoading(true);void load();}} className="inline-flex items-center gap-2 rounded-xl border border-[#dce5d9] bg-white px-3 py-2.5 text-xs font-bold text-[#46654a] hover:bg-[#f7faf4]"><RefreshCw size={14}/> <span className="hidden sm:inline">Refresh</span></button>
-     <button type="button" onClick={()=>void signOut()} className="inline-flex items-center gap-2 rounded-xl bg-[#143f2d] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0f3425]"><LogOut size={14}/> Sign out</button>
-    </div>
-   </header>
-   <div className="grid items-start gap-5 lg:grid-cols-[245px_minmax(0,1fr)]">
-    <aside className="rounded-2xl border border-[#e3e7dc] bg-[#fffefa] p-3 shadow-sm lg:sticky lg:top-5">
-     <div className="px-3 pb-3 pt-2"><p className="text-[9px] font-black uppercase tracking-[.2em] text-[#a1833c]">Your workspace</p><p className="mt-1 text-sm font-extrabold text-[#274633]">Navigate your programme</p></div>
-     <nav aria-label="Affiliate dashboard navigation" className="flex gap-1.5 overflow-x-auto pb-1 lg:grid lg:overflow-visible">
-      {navItems.map(item=><button key={item.key} type="button" aria-pressed={activeView===item.key} onClick={()=>setActiveView(item.key)} className={"group flex min-h-[42px] shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[11px] font-bold transition lg:w-full "+(activeView===item.key?"bg-[#173f2e] text-white shadow-sm":"text-[#657666] hover:bg-[#f1f5ed] hover:text-[#254932]")}>
-       <item.icon size={16} className={activeView===item.key?"text-[#e5d098]":"text-[#789078]"}/><span className="whitespace-nowrap lg:whitespace-normal">{item.label}</span>{activeView===item.key?<ChevronRight size={14} className="ml-auto hidden lg:block"/>:null}
-      </button>)}
-     </nav>
-     <div className="mt-4 rounded-xl border border-[#e8e5d9] bg-[#f8f6ed] p-3"><p className="text-[9px] font-black uppercase tracking-[.15em] text-[#8e783e]">Your affiliate code</p><div className="mt-2 flex items-center justify-between gap-2"><strong className="text-sm tracking-wider text-[#284b35]">{member.affiliate_code}</strong><button type="button" onClick={()=>void navigator.clipboard.writeText(member.affiliate_code)} className="rounded-lg border border-[#ddd8c6] bg-white px-2.5 py-1.5 text-[9px] font-bold text-[#5f704f] hover:bg-[#f8fbf6]">Copy</button></div></div>
-     <p className="mt-3 hidden px-2 text-[9px] leading-5 text-[#9aa294] lg:block">Use approved product information and represent the brand responsibly.</p>
-    </aside>
-    <section className="min-w-0">
-     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-[9px] font-black uppercase tracking-[.2em] text-[#9a7b37]">Affiliate programme</p><h1 className="mt-1.5 text-2xl font-black tracking-tight text-[#1c422e] sm:text-3xl">{viewTitles[activeView].title}</h1><p className="mt-1.5 max-w-2xl text-xs leading-5 text-[#788678]">{viewTitles[activeView].description}</p></div>
-      {activeView!=="sales"&&member.affiliate_model==="reseller"?<button type="button" onClick={()=>setActiveView("sales")} className="inline-flex items-center gap-2 rounded-xl bg-[#0f6849] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b543b]"><Send size={14}/> Record a sale</button>:null}
-      {activeView!=="sales"&&member.affiliate_model==="commission"?<button type="button" onClick={()=>setActiveView("sales")} className="inline-flex items-center gap-2 rounded-xl bg-[#0f6849] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b543b]"><Send size={14}/> Open referral tools</button>:null}
-     </div>
-     {error&&<p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</p>}{notice&&<p role="status" className="mb-4 rounded-xl border border-[#d6e6d3] bg-[#eef5e9] px-4 py-3 text-xs font-medium text-[#315b43]">{notice}</p>}
-     {activeView==="overview"&&<>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-       {[{l:"Verified sales · latest 20",v:String(verified),s:"Approved records",i:CheckCircle2},{l:"Awaiting review · latest 20",v:String(pending),s:"Submitted to management",i:FileText},{l:"Approved earnings · latest 30",v:money(approvedEarn),s:"Approved, payable or paid",i:CircleDollarSign},{l:"Paid earnings · latest 30",v:money(paidEarn),s:"Recorded settlements",i:Wallet}].map(c=><article key={c.l} className="rounded-2xl border border-[#e5e9df] bg-white p-4 shadow-sm sm:p-5"><div className="flex items-center justify-between gap-3"><span className="text-[10px] font-bold text-[#758477]">{c.l}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#edf4e9] text-[#46734f]"><c.i size={17}/></span></div><p className="mt-3 text-2xl font-black tracking-tight text-[#21432f]">{c.v}</p><p className="mt-1 text-[10px] text-[#93a091]">{c.s}</p></article>)}
+    const { error: submitError } = await supabase.rpc("affiliate_program_submit_sale", {
+      p_sale_date: saleDate,
+      p_payment_status: "paid",
+      p_payment_reference: paymentReference.trim() || null,
+      p_payment_evidence_url: evidencePath,
+      p_submitted_note: saleNote.trim() || null,
+      p_stock_received_from: stockSource,
+      p_items: [{
+        product_id: selected.productId,
+        variant_id: selected.id,
+        quantity: units,
+        unit_selling_price: cataloguePrice,
+      }],
+    });
+
+    if (submitError) {
+      await supabase.storage.from("affiliate-sale-evidence").remove([evidencePath]);
+      setError(submitError.message);
+      setBusy(false);
+      return;
+    }
+
+    setVariantId("");
+    setQuantity("1");
+    setPaymentReference("");
+    setReceiptFile(null);
+    setStockSource("");
+    setSaleNote("");
+    if (receiptInputRef.current) receiptInputRef.current.value = "";
+    await load();
+    setNotice("Your product sale has been submitted for management verification.");
+    setActiveTab("record");
+    setBusy(false);
+  }
+
+  async function signOut() {
+    await supabase?.auth.signOut();
+    setMember(null);
+    setApplicant(null);
+    setSales([]);
+    setLeaderboard([]);
+    setNotice("You have signed out.");
+  }
+
+  async function savePayout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: saveError } = await supabase.rpc("affiliate_program_update_own_payout_details", {
+      p_bank_name: payoutForm.bank_name.trim(),
+      p_account_name: payoutForm.account_name.trim(),
+      p_account_number: payoutForm.account_number.trim(),
+    });
+    if (saveError) {
+      setError(saveError.message);
+    } else {
+      await load();
+      setNotice("Your payout details have been securely updated.");
+    }
+    setBusy(false);
+  }
+
+  if (recoveryMode) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f5f8f2] px-4 py-12 text-[#203b2b]">
+        <section className="w-full max-w-lg rounded-[2rem] border border-white bg-white p-8 shadow-2xl sm:p-12">
+          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Affiliate account security</p>
+          <h1 className="mt-3 text-3xl font-black">Create a new password</h1>
+          <form onSubmit={updateRecoveredPassword} className="mt-8 space-y-4">
+            <label className="block text-xs font-bold">New password
+              <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={recoveryPassword} onChange={event => setRecoveryPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/>
+            </label>
+            <label className="block text-xs font-bold">Confirm new password
+              <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={recoveryConfirm} onChange={event => setRecoveryConfirm(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/>
+            </label>
+            {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}
+            <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white disabled:opacity-60">
+              {busy ? <LoaderCircle className="animate-spin"/> : null} Save new password
+            </button>
+          </form>
+          <p className="mt-5 text-xs text-[#89958a]">Having trouble? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-[#236448] underline">Contact our team</a>.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (loading) {
+    return <main className="grid min-h-screen place-items-center bg-[#f5f8f2] text-sm font-semibold text-[#315b43]"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
+  }
+
+  if (applicant) {
+    return (
+      <main className="min-h-screen bg-[#f5f8f2] px-4 py-12 text-[#203b2b]">
+        <div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl">
+          <header className="flex items-center justify-between border-b border-[#e7ece4] px-6 py-5 sm:px-9">
+            <div><b className="text-sm">eCuisinefoods</b><p className="text-[10px] font-bold uppercase tracking-widest text-[#849184]">Affiliate programme</p></div>
+            <button onClick={() => void signOut()} className="rounded-lg border px-3 py-2 text-xs font-bold">Sign out</button>
+          </header>
+          <section className="p-7 sm:p-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#ead9a9] bg-[#fbf6e8] px-4 py-2 text-xs font-extrabold text-[#8b6a22]">
+              <ShieldCheck size={15}/> {applicant.status === "approved" ? "Approved · Setup pending" : applicant.status === "rejected" ? "Application not approved" : applicant.status === "withdrawn" ? "Application withdrawn" : "Awaiting approval"}
+            </div>
+            <h1 className="mt-5 text-3xl font-black">Welcome, {applicant.full_name.split(" ")[0]}.</h1>
+            <h2 className="mt-3 text-xl font-extrabold">{applicant.status === "approved" ? "Your application has been approved." : "Your application is awaiting management review."}</h2>
+            <p className="mt-3 text-sm leading-7 text-[#718174]">
+              {applicant.status === "submitted" || applicant.status === "under_review"
+                ? "Your registration has been received. You can sign in, but sales and referral tools remain locked until your membership is approved and activated."
+                : applicant.status === "approved"
+                  ? "The programme team is completing your access setup. Your affiliate tools will appear when your membership is activated."
+                  : "Your application is not currently approved. Please contact the programme team if you need clarification."}
+            </p>
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Application status</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">{label(applicant.status)}</p></div>
+              <div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Affiliate model</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">{label(applicant.requested_model)}</p></div>
+            </div>
+            <p className="mt-6 text-xs leading-6 text-[#879487]">Need assistance? <a className="font-bold text-[#236448] underline" href="mailto:ecuisinefoods@gmail.com">Contact the programme team</a>.</p>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  if (!member) {
+    return (
+      <main className="min-h-screen bg-[#f5f8f2] px-4 py-12 text-[#203b2b]">
+        <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl lg:grid-cols-2">
+          <section className="bg-[#102b20] p-8 text-white sm:p-12">
+            <p className="text-xs font-black uppercase tracking-[.2em] text-[#e9cd79]">eCuisinefoods Affiliate Programme</p>
+            <h1 className="mt-8 text-4xl font-black leading-tight">Your sales. Your position. Clear progress.</h1>
+            <p className="mt-5 text-sm leading-7 text-[#d0ded2]">Use one simple workspace to record product sales and follow the monthly leaderboard.</p>
+            <div className="mt-10 space-y-4 text-sm text-[#d0ded2]">
+              <p className="flex gap-3"><ShieldCheck/>Private access for approved affiliates</p>
+              <p className="flex gap-3"><BadgeCheck/>Sales reviewed before they count</p>
+              <p className="flex gap-3"><Trophy/>Monthly leaderboard and progress</p>
+            </div>
+          </section>
+          <section className="p-8 sm:p-12">
+            <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Affiliate sign in</p>
+            <h2 className="mt-3 text-3xl font-black">Welcome back</h2>
+            <p className="mt-3 text-sm leading-6 text-[#7a897d]">Sign in with the email address and password you registered with. Confirm your email first.</p>
+            <form onSubmit={signIn} className="mt-8 space-y-4">
+              <label className="block text-xs font-bold">Email address
+                <input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/>
+              </label>
+              <label className="block text-xs font-bold">Password
+                <input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/>
+              </label>
+              <div className="-mt-1 flex justify-end"><Link href="/affiliate/forgot-password" className="text-xs font-bold text-[#236448] underline underline-offset-2">Forgot password?</Link></div>
+              {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}
+              {notice && <p role="status" className="rounded-xl bg-[#edf4e9] p-3 text-xs text-[#315b43]">{notice}</p>}
+              <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white disabled:opacity-60">
+                {busy ? <LoaderCircle className="animate-spin"/> : null} Sign in
+              </button>
+            </form>
+            <p className="mt-6 text-xs leading-6 text-[#89958a]">Not yet an affiliate? <Link href="/affiliates" className="font-bold text-[#236448] underline">Apply to join</Link>. Need help? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-[#236448] underline">Contact our team</a>.</p>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  if (member.status !== "active") {
+    return (
+      <main className="min-h-screen bg-[#f5f8f2] px-4 py-12">
+        <div className="mx-auto max-w-2xl rounded-3xl bg-white p-7 shadow-xl sm:p-9">
+          <ShieldCheck size={34} className="text-[#a47e32]"/>
+          <h1 className="mt-5 text-2xl font-black">Your affiliate access is currently {label(member.status).toLowerCase()}.</h1>
+          <p className="mt-3 text-sm leading-7 text-[#788579]">Your membership status has been changed following programme review. Please read the management notes below and contact the programme team if you need clarification.</p>
+          <h2 className="mt-7 font-black">Programme reminders and decisions</h2>
+          <div className="mt-3 space-y-2">
+            {complianceActions.length ? complianceActions.map(action => (
+              <article key={action.id} className="rounded-xl bg-[#f7f9f5] p-4">
+                <div className="flex flex-wrap justify-between gap-2"><b className="text-xs">{label(action.action_type)}</b><span className="text-[10px] text-[#879487]">{new Date(action.created_at).toLocaleDateString("en-NG")}</span></div>
+                <p className="mt-2 text-xs leading-5 text-[#718174]">{action.action_note}</p>
+              </article>
+            )) : <p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No additional notes have been recorded.</p>}
+          </div>
+          <p className="mt-5 text-xs leading-6 text-[#788579]">Contact <a className="font-bold text-[#236448] underline" href="mailto:ecuisinefoods@gmail.com">ecuisinefoods@gmail.com</a> for assistance.</p>
+          <button onClick={() => void signOut()} className="mt-6 rounded-xl border px-5 py-3 text-xs font-bold">Sign out</button>
+        </div>
+      </main>
+    );
+  }
+
+  const isReseller = member.affiliate_model === "reseller";
+  const referralUrl = typeof window !== "undefined"
+    ? window.location.origin + "/shop?ref=" + encodeURIComponent(member.affiliate_code)
+    : "/shop?ref=" + member.affiliate_code;
+  const roleDuties = [
+    "Engage appropriately with official eCuisinefoods social posts.",
+    "Join approved WhatsApp status-sharing activities using authorised content.",
+    "Participate constructively and stay responsive in the affiliate group.",
+    "Learn approved product details and never make unsupported claims.",
+    "Speak professionally with customers and protect their information.",
+    "Follow assigned campaigns, training, reporting and programme instructions.",
+  ];
+
+  return (
+    <main className="affiliate-portal-shell min-h-screen bg-[#f5f3ea] pb-12 text-[#203b2b]">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6e7db] bg-[#fffefa] px-4 py-4 shadow-sm sm:px-5">
+          <div className="min-w-0">
+            <p className="text-lg font-black tracking-tight text-[#153f2d]">eCuisinefoods</p>
+            <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[.18em] text-[#8a967f]">Affiliate portal</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full border border-[#dce7d8] bg-[#f2f7ef] px-3 py-2 text-[10px] font-bold text-[#3d6947] sm:inline-flex">
+              <BadgeCheck className="mr-1.5" size={13}/>{label(member.affiliate_model)}
+            </span>
+            <button type="button" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#dce5d9] bg-white px-3 py-2 text-xs font-bold text-[#46654a] hover:bg-[#f7faf4]">
+              <RefreshCw size={14}/><span className="hidden sm:inline">Refresh</span>
+            </button>
+            <button type="button" onClick={() => void signOut()} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#143f2d] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0f3425]">
+              <LogOut size={14}/><span className="hidden sm:inline">Sign out</span>
+            </button>
+          </div>
+        </header>
+
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6e7db] bg-white px-4 py-3 sm:px-5">
+          <div>
+            <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#8e783e]">Your affiliate code</p>
+            <p className="mt-1 text-base font-black tracking-wider text-[#284b35]">{member.affiliate_code}</p>
+          </div>
+          <button type="button" onClick={() => void navigator.clipboard.writeText(member.affiliate_code)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#ddd8c6] bg-[#fbfaf5] px-3 py-2 text-[10px] font-bold text-[#5f704f] hover:bg-[#f8fbf6]">
+            <Copy size={14}/> Copy code
+          </button>
+        </div>
+
+        <nav aria-label="Affiliate tasks" className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#e3e7dc] bg-[#fffefa] p-2 shadow-sm">
+          <button type="button" aria-pressed={activeTab === "leaderboard"} onClick={() => setActiveTab("leaderboard")} className={"flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-extrabold transition " + (activeTab === "leaderboard" ? "bg-[#173f2e] text-white shadow-sm" : "text-[#657666] hover:bg-[#f1f5ed]")}>
+            <Trophy size={16}/> Leaderboard
+          </button>
+          <button type="button" aria-pressed={activeTab === "record"} onClick={() => setActiveTab("record")} className={"flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-extrabold transition " + (activeTab === "record" ? "bg-[#173f2e] text-white shadow-sm" : "text-[#657666] hover:bg-[#f1f5ed]")}>
+            <Send size={16}/> {isReseller ? "Record a sale" : "Referral tools"}
+          </button>
+        </nav>
+
+        {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</p>}
+        {notice && <p role="status" className="mb-4 rounded-xl border border-[#d6e6d3] bg-[#eef5e9] px-4 py-3 text-xs font-medium text-[#315b43]">{notice}</p>}
+
+        {activeTab === "leaderboard" && (
+          <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Monthly performance</p>
+                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c422e] sm:text-3xl">Affiliate leaderboard</h1>
+                <p className="mt-1 text-xs text-[#788678]">{monthLabel()} · Only approved, fully paid sales count.</p>
+              </div>
+              <button type="button" onClick={() => setActiveTab("record")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0f6849] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b543b]">
+                <Send size={14}/>{isReseller ? "Record a sale" : "Open referral tools"}
+              </button>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <article className="rounded-xl bg-[#f5f8f2] p-4">
+                <p className="text-[9px] font-black uppercase tracking-wide text-[#7f907f]">Your current rank</p>
+                <p className="mt-1 text-2xl font-black text-[#21432f]">{ownLeaderboardRow ? "#" + ownLeaderboardRow.rank_position : "—"}</p>
+              </article>
+              <article className="rounded-xl bg-[#f5f8f2] p-4">
+                <p className="text-[9px] font-black uppercase tracking-wide text-[#7f907f]">Verified products sold</p>
+                <p className="mt-1 text-2xl font-black text-[#21432f]">{verifiedUnits}</p>
+              </article>
+              <article className="rounded-xl bg-[#f5f8f2] p-4">
+                <p className="text-[9px] font-black uppercase tracking-wide text-[#7f907f]">Sales awaiting review</p>
+                <p className="mt-1 text-2xl font-black text-[#21432f]">{pendingSales}</p>
+              </article>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between gap-3 border-b border-[#e9eee5] pb-3">
+              <div>
+                <h2 className="text-sm font-black text-[#24452f]">Monthly rankings</h2>
+                <p className="mt-1 text-[10px] text-[#899687]">Rankings are calculated from verified sales under the programme rules.</p>
+              </div>
+              <span className="text-[10px] font-bold text-[#80907f]">{leaderboard.length} affiliates</span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {leaderboard.length ? leaderboard.map(row => {
+                const isYou = row.affiliate_code === member.affiliate_code;
+                return (
+                  <article key={row.affiliate_code} className={"grid grid-cols-[38px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-3 sm:grid-cols-[42px_minmax(0,1fr)_115px_130px] sm:px-4 " + (isYou ? "border-[#b9d2b7] bg-[#f0f7ed]" : "border-[#edf0e9] bg-[#fbfcfa]")}>
+                    <span className={"grid h-9 w-9 place-items-center rounded-full text-xs font-black " + (row.rank_position <= 3 ? "bg-[#f7edcf] text-[#826426]" : "bg-[#eaf1e7] text-[#315b43]")}>#{row.rank_position}</span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <b className="truncate text-xs text-[#2b4934]">{row.display_name}</b>
+                        {isYou && <span className="rounded-full bg-[#dcebd8] px-2 py-0.5 text-[8px] font-black uppercase text-[#315b43]">You</span>}
+                      </div>
+                      <p className="mt-1 truncate text-[10px] text-[#879487]">{row.affiliate_code} · {label(row.level)}</p>
+                    </div>
+                    <div className="col-start-2 sm:col-start-3">
+                      <p className="text-[9px] font-bold uppercase text-[#91a091] sm:hidden">Products sold</p>
+                      <p className="text-xs font-black text-[#315b43]">{row.approved_units} units</p>
+                    </div>
+                    <div className="col-start-3 row-start-1 text-right sm:col-start-4">
+                      <span className={"inline-flex rounded-full px-2.5 py-1 text-[9px] font-bold " + (row.target_achieved ? "bg-[#e8f3e5] text-[#3b7247]" : row.target_assigned ? "bg-[#f6f1e3] text-[#8b7138]" : "bg-[#f2f4ef] text-[#849184]")}>
+                        {row.target_achieved ? "Target achieved" : row.target_assigned ? "In progress" : "No target"}
+                      </span>
+                    </div>
+                  </article>
+                );
+              }) : (
+                <p className="rounded-xl bg-[#f7f9f5] p-5 text-center text-xs text-[#879487]">The leaderboard will appear when verified sales have been recorded.</p>
+              )}
+            </div>
+            <p className="mt-4 text-[10px] leading-5 text-[#89968a]">Pending or rejected sales do not count. Your rank updates after management verifies eligible sales.</p>
+          </section>
+        )}
+
+        {activeTab === "record" && isReseller && (
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
+            <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
+              <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Reseller task</p>
+              <h1 className="mt-1 text-2xl font-black text-[#1c422e]">Record a product sale</h1>
+              <p className="mt-1 text-xs leading-5 text-[#879487]">Select what you sold and the quantity. The catalogue price is applied automatically; you do not enter money.</p>
+
+              <form onSubmit={submitSale} className="mt-5 space-y-4">
+                <label className="block text-xs font-bold text-[#405443]">Date of sale
+                  <input type="date" required max={today()} value={saleDate} onChange={event => setSaleDate(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-3 text-sm"/>
+                </label>
+                <label className="block text-xs font-bold text-[#405443]">Product and pack size
+                  <select required value={variantId} onChange={event => setVariantId(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-3 text-sm">
+                    <option value="">Choose a product</option>
+                    {products.map(product => (
+                      <optgroup key={product.id} label={product.name}>
+                        {product.variants.map(variant => <option key={variant.id} value={variant.id}>{product.name} · {variant.pack_size}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+                <label className="block max-w-[220px] text-xs font-bold text-[#405443]">Quantity sold
+                  <input required type="number" min="1" step="1" inputMode="numeric" value={quantity} onChange={event => setQuantity(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-3 text-sm"/>
+                </label>
+                <label className="block text-xs font-bold text-[#405443]">Stock source
+                  <select required value={stockSource} onChange={event => setStockSource(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-3 text-sm">
+                    <option value="">Choose where this stock came from</option>
+                    {stockSources.map(source => <option key={source.key} value={source.key}>{source.label}</option>)}
+                  </select>
+                  {stockSources.length === 0 && <span className="mt-1.5 block text-[10px] font-normal leading-5 text-[#9b7835]">Your stock source will appear after management confirms the stock transfer.</span>}
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-xs font-bold text-[#405443]">Payment receipt
+                    <input ref={receiptInputRef} required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-2.5 text-xs"/>
+                    <span className="mt-1 block text-[10px] font-normal text-[#879487]">Required · JPG, PNG, WEBP or PDF · max. 10 MB</span>
+                  </label>
+                  <label className="block text-xs font-bold text-[#405443]">Payment reference (optional)
+                    <input maxLength={160} value={paymentReference} onChange={event => setPaymentReference(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-3 text-sm"/>
+                  </label>
+                </div>
+                <label className="block text-xs font-bold text-[#405443]">Note (optional)
+                  <textarea rows={2} maxLength={600} value={saleNote} onChange={event => setSaleNote(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[#dce5d9] bg-[#fbfcfa] px-3 py-3 text-sm"/>
+                </label>
+                <p className="rounded-xl bg-[#f5f8f2] px-3 py-2.5 text-[10px] leading-5 text-[#66806a]">Sales remain pending until management verifies the product, quantity, payment receipt and stock source.</p>
+                <button disabled={busy || !selected || !stockSources.length} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">
+                  {busy ? <LoaderCircle className="animate-spin" size={15}/> : <Send size={15}/>} Submit product sale
+                </button>
+              </form>
+            </section>
+
+            <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <div><h2 className="font-black text-[#24452f]">Your recent sales</h2><p className="mt-1 text-[10px] text-[#879487]">The latest submitted records and their review status.</p></div>
+                <span className="rounded-full bg-[#f3f6ef] px-3 py-1.5 text-[9px] font-black text-[#617962]">{sales.length} records</span>
+              </div>
+              <div className="mt-4 space-y-3">
+                {sales.length ? sales.slice(0, 8).map(sale => (
+                  <article key={sale.id} className="rounded-xl border border-[#edf0e9] bg-[#fbfcfa] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <b className="text-xs text-[#31523a]">{sale.sale_number}</b>
+                      <span className={"rounded-full px-2.5 py-1 text-[9px] font-black uppercase " + (sale.status === "approved" ? "bg-[#e8f3e5] text-[#3b7247]" : sale.status === "rejected" ? "bg-[#faece9] text-[#a45148]" : "bg-[#f6f1e3] text-[#8b7138]")}>{label(sale.status)}</span>
+                    </div>
+                    <p className="mt-1 text-[10px] text-[#879487]">{new Date(sale.sale_date + "T12:00:00").toLocaleDateString("en-NG")} · {label(sale.payment_status)}</p>
+                    <p className="mt-1 break-words text-[11px] font-semibold leading-5 text-[#56715c]">{saleItemsText(sale)}</p>
+                    {sale.review_note && <p className="mt-2 text-[10px] leading-5 text-[#8a6a35]">Management note: {sale.review_note}</p>}
+                  </article>
+                )) : <p className="rounded-xl bg-[#f7f9f5] p-5 text-center text-xs text-[#879487]">You have not submitted any sales yet.</p>}
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-[#f5f8f2] p-3"><p className="text-[9px] font-bold uppercase text-[#819084]">Approved records</p><p className="mt-1 text-xl font-black text-[#315b43]">{approvedSales}</p></div>
+                <div className="rounded-xl bg-[#f5f8f2] p-3"><p className="text-[9px] font-bold uppercase text-[#819084]">Awaiting review</p><p className="mt-1 text-xl font-black text-[#8b7138]">{pendingSales}</p></div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {activeTab === "record" && !isReseller && (
+          <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
+            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Commission affiliate</p>
+            <h1 className="mt-1 text-2xl font-black text-[#1c422e]">Your referral tools</h1>
+            <p className="mt-1 text-xs leading-5 text-[#879487]">Share your personal code or link. eCuisinefoods handles customer orders, payments and fulfilment.</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              {[{ label: "Referral clicks", value: referralSummary?.referral_clicks ?? 0 }, { label: "Customers referred", value: referralSummary?.attributed_customers ?? 0 }, { label: "Orders attributed", value: referralSummary?.attributed_orders ?? 0 }].map(item => (
+                <article key={item.label} className="rounded-xl bg-[#f5f8f2] p-4"><p className="text-[9px] font-black uppercase text-[#819084]">{item.label}</p><p className="mt-1 text-2xl font-black text-[#315b43]">{item.value}</p></article>
+              ))}
+            </div>
+            <div className="mt-4 rounded-xl border border-[#e7ece5] p-4">
+              <p className="text-[10px] font-bold uppercase text-[#879487]">Your referral code</p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><b className="text-lg tracking-wider text-[#284b35]">{member.affiliate_code}</b><button type="button" onClick={() => void navigator.clipboard.writeText(member.affiliate_code)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold"><Copy size={14}/>Copy code</button></div>
+            </div>
+            <div className="mt-3 rounded-xl border border-[#e7ece5] p-4">
+              <p className="text-[10px] font-bold uppercase text-[#879487]">Your referral link</p>
+              <p className="mt-2 break-all text-xs font-semibold text-[#315b43]">{referralUrl}</p>
+              <button type="button" onClick={() => void navigator.clipboard.writeText(referralUrl)} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0b6849] px-4 py-2.5 text-xs font-bold text-white"><Copy size={14}/>Copy referral link</button>
+            </div>
+          </section>
+        )}
+
+        <section className="mt-5 rounded-2xl border border-[#e4e8dd] bg-[#fffefa] p-4 sm:p-5">
+          <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-[#477554]"/><h2 className="text-sm font-black text-[#24452f]">Your programme responsibilities</h2></div>
+          <p className="mt-1 text-[10px] leading-5 text-[#879487]">Your role includes active participation and responsible brand representation, not sales alone.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {roleDuties.map((duty, index) => <p key={index} className="flex gap-2 rounded-lg bg-[#f6f8f3] p-3 text-[10px] leading-5 text-[#667969]"><CheckCircle2 size={13} className="mt-0.5 shrink-0 text-[#67906a]"/>{duty}</p>)}
+          </div>
+          {complianceActions.length > 0 && (
+            <div className="mt-4 border-t border-[#e8ece4] pt-3">
+              <p className="text-[10px] font-black uppercase tracking-wide text-[#8b7138]">Latest programme reminder</p>
+              <p className="mt-1 text-[10px] leading-5 text-[#6f7e6f]">{complianceActions[0].action_note}</p>
+              <p className="mt-1 text-[9px] text-[#98a195]">{new Date(complianceActions[0].created_at).toLocaleDateString("en-NG")}</p>
+            </div>
+          )}
+        </section>
+
+        <details className="mt-4 rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-5">
+          <summary className="cursor-pointer list-none text-xs font-extrabold text-[#42694b]">Account and payout details <span className="ml-1 text-[10px] font-normal text-[#899687]">Optional</span></summary>
+          <p className="mt-3 text-[10px] leading-5 text-[#879487]">Your bank details are private. Only you can update them; authorised programme management uses them for payout administration.</p>
+          <form onSubmit={savePayout} className="mt-3 grid gap-3 sm:grid-cols-3">
+            <label className="text-[10px] font-bold text-[#607465]">Bank name
+              <input required maxLength={100} value={payoutForm.bank_name} onChange={event => setPayoutForm(value => ({ ...value, bank_name: event.target.value }))} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-xs"/>
+            </label>
+            <label className="text-[10px] font-bold text-[#607465]">Account name
+              <input required maxLength={160} value={payoutForm.account_name} onChange={event => setPayoutForm(value => ({ ...value, account_name: event.target.value }))} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-xs"/>
+            </label>
+            <label className="text-[10px] font-bold text-[#607465]">10-digit account number
+              <input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={payoutForm.account_number} onChange={event => setPayoutForm(value => ({ ...value, account_number: event.target.value.replace(/\D/g, "").slice(0, 10) }))} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-xs"/>
+            </label>
+            <div className="sm:col-span-3">
+              <button disabled={busy} className="min-h-10 rounded-xl bg-[#0b6849] px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save payout details"}</button>
+              {payout?.updated_at && <span className="ml-3 text-[10px] text-[#879487]">Last updated {new Date(payout.updated_at).toLocaleDateString("en-NG")}</span>}
+            </div>
+          </form>
+        </details>
+
+        <p className="mt-4 text-center text-[9px] leading-5 text-[#9aa294]">Only verified, eligible sales count towards your programme performance. Management reviews all sales and controls approval and payout reconciliation.</p>
       </div>
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1.1fr_.9fr]"><section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex justify-between"><div><h2 className="font-black">Monthly target</h2><p className="mt-1 text-xs text-[#879487]">Your assigned target for this month</p></div><Target className="text-[#9a7832]"/></div>{target?<div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-xl bg-[#f5f8f2] p-4"><small className="text-[10px] font-bold uppercase text-[#819084]">Sales value</small><p className="mt-2 text-xl font-black">{target.target_sales_amount===null?"Not assigned":money(Number(target.target_sales_amount))}</p></div><div className="rounded-xl bg-[#f5f8f2] p-4"><small className="text-[10px] font-bold uppercase text-[#819084]">Units</small><p className="mt-2 text-xl font-black">{target.target_units??"Not assigned"}</p></div></div>:<p className="mt-5 rounded-xl bg-[#f5f8f2] p-4 text-sm leading-6 text-[#718174]">Your monthly target has not been assigned yet. The programme team will confirm it after onboarding.</p>}</section><section className="rounded-2xl border bg-white p-5 sm:p-6"><h2 className="font-black">Programme details</h2><dl className="mt-4 space-y-3 text-xs"><div className="flex justify-between"><dt className="text-[#879487]">Affiliate code</dt><dd className="font-bold">{member.affiliate_code}</dd></div><div className="flex justify-between"><dt className="text-[#879487]">Model</dt><dd className="font-bold">{label(member.affiliate_model)}</dd></div><div className="flex justify-between"><dt className="text-[#879487]">Level</dt><dd className="font-bold">{label(member.level)}</dd></div><div className="flex justify-between"><dt className="text-[#879487]">Start date</dt><dd className="font-bold">{new Date(member.programme_start_date).toLocaleDateString("en-NG")}</dd></div></dl></section></div>
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.2fr_.8fr]">
-       <section className="rounded-2xl border border-[#e4e8dd] bg-white p-5 shadow-sm"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[9px] font-black uppercase tracking-[.16em] text-[#9a7b37]">Recognition</p><h2 className="mt-1 text-base font-black text-[#24452f]">Monthly leaderboard</h2><p className="mt-1 text-[10px] text-[#899687]">Verified, fully paid sales only.</p></div><button type="button" onClick={()=>setActiveView("leaderboard")} className="text-[10px] font-extrabold text-[#6e5b9b] hover:underline">View full table →</button></div>  <section className="mt-0 rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><div><h2 className="font-black">Monthly affiliate leaderboard</h2><p className="mt-1 text-xs text-[#879487]">Ranked by verified, fully paid sales for this month. Pending and rejected submissions do not count.</p></div><TrendingUp className="text-[#477554]"/></div><div className="mt-4 space-y-2">{leaderboard.length?leaderboard.slice(0,5).map(row=><div key={row.affiliate_code} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f7f9f5] p-3"><div className="flex min-w-0 items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#eaf1e7] text-xs font-black text-[#315b43]">{row.rank_position}</span><div className="min-w-0"><b className="block truncate text-xs">{row.display_name}</b><span className="text-[10px] text-[#879487]">{row.affiliate_code} · {label(row.level)}</span></div></div><div className="text-right"><b className="text-sm">{money(Number(row.approved_sales_amount))}</b><p className="text-[10px] text-[#879487]">{row.approved_units} units · {row.target_achieved?"Target achieved":row.target_assigned?"Target in progress":"No target assigned"}</p></div></div>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">The leaderboard will appear when the new programme database is activated and verified sales are recorded.</p>}</div></section></section>
-         <section className="rounded-2xl border border-[#e4e8dd] bg-white p-5 shadow-sm"><div className="flex justify-between"><h2 className="font-black">Recent sales</h2><TrendingUp className="text-[#477554]"/></div><div className="mt-4 space-y-3">{sales.length?sales.slice(0,10).map(s=><article key={s.id} className="rounded-xl bg-[#f7f9f5] p-3"><div className="flex justify-between gap-2"><b className="text-xs">{s.sale_number}</b><span className="text-[9px] font-black uppercase text-[#52765b]">{label(s.status)}</span></div><p className="mt-1 text-[10px] text-[#879487]">{new Date(s.sale_date).toLocaleDateString("en-NG")} · {label(s.payment_status)}</p><p className="mt-1 break-words text-[10px] leading-4 text-[#56715c]">{saleItemsText(s)}</p>{s.review_note&&<p className="mt-2 text-[10px] text-[#8a6a35]">{s.review_note}</p>}</article>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No sales have been submitted yet.</p>}</div></section>
-      </div>
-     </>}
-     {activeView==="sales"&&member.affiliate_model==="reseller"&&<div className="space-y-5">  <div className="mt-5 grid gap-5 xl:grid-cols-2"><section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex justify-between"><div><h2 className="font-black">{member.affiliate_model==="reseller"?"Record a customer sale":"Commission referral activity"}</h2><p className="mt-1 text-xs text-[#879487]">{member.affiliate_model==="reseller"?"Submit paid sales for management verification":"Your role is to refer customers. eCuisinefoods handles orders, payments and fulfilment."}</p></div><Send className="text-[#477554]"/></div>{member.affiliate_model==="reseller"?<form onSubmit={submitSale} className="mt-5 space-y-3"><label className="block text-[11px] font-bold">Date of sale<input type="date" required max={today()} value={saleDate} onChange={e=>setSaleDate(e.target.value)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"/><span className="mt-1 block text-[10px] font-semibold text-[#52765b]">{new Date(saleDate+"T12:00:00").toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</span></label><label className="block text-[11px] font-bold">Product / pack size<select required value={variantId} onChange={e=>setVariantId(e.target.value)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"><option value="">Choose a product</option>{products.map(p=><optgroup key={p.id} label={p.name}>{p.variants.map(v=><option key={v.id} value={v.id}>{p.name} · {v.pack_size}</option>)}</optgroup>)}</select></label><label className="block max-w-[220px] text-[11px] font-bold">Quantity<input required type="number" min="1" step="1" inputMode="numeric" value={quantity} onChange={e=>setQuantity(e.target.value)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"/></label><p className="rounded-lg bg-[#f4f8f1] px-3 py-2.5 text-[10px] leading-5 text-[#66806a]">Record the product and quantity only. The approved catalogue price is applied automatically for management records.</p><label className="block text-[11px] font-bold">Who did you receive this stock from?<select required value={stockSource} onChange={e=>setStockSource(e.target.value)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"><option value="">Choose a confirmed stock source</option>{stockSources.map(source=><option key={source.key} value={source.key}>{source.label}</option>)}</select>{stockSources.length===0&&<span className="mt-1 block text-[10px] font-normal text-[#9b7835]">Your confirmed stock transfer sources will appear here. Contact the programme team if your stock transfer is missing.</span>}</label><div className="grid gap-3 sm:grid-cols-2"><label className="text-[11px] font-bold">Payment reference (optional)<input maxLength={160} value={paymentReference} onChange={e=>setPaymentReference(e.target.value)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"/></label><label className="text-[11px] font-bold">Payment receipt (required)<input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setReceiptFile(e.target.files?.[0]||null)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"/><span className="mt-1 block text-[10px] font-normal text-[#879487]">JPG, PNG, WEBP or PDF · maximum 10 MB</span></label></div><label className="block text-[11px] font-bold">Additional note (optional)<textarea rows={2} maxLength={600} value={saleNote} onChange={e=>setSaleNote(e.target.value)} className="mt-1.5 w-full rounded-lg border bg-[#fbfcfa] p-2.5 text-xs"/></label><p className="text-[10px] leading-5 text-[#89968a]">A receipt and a confirmed stock source are required. Only paid, approved sales count towards programme performance; stock availability is checked during review.</p><button disabled={busy||!selected} className="inline-flex items-center gap-2 rounded-xl bg-[#0b6849] px-5 py-3 text-xs font-extrabold text-white disabled:opacity-50">{busy?<LoaderCircle className="animate-spin" size={14}/>:<Send size={14}/>}Submit sale</button></form>:<div className="mt-5 rounded-xl bg-[#f7f9f5] p-4 text-xs leading-6 text-[#718174]">Use your unique referral code and referral link when sharing eCuisinefoods products. Eligible purchases attributed to you are reviewed by management before commission is recorded. Your referral tools are shown above.</div>}</section>  <section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex justify-between"><h2 className="font-black">Recent sales</h2><TrendingUp className="text-[#477554]"/></div><div className="mt-4 space-y-3">{sales.length?sales.slice(0,10).map(s=><article key={s.id} className="rounded-xl bg-[#f7f9f5] p-3"><div className="flex justify-between gap-2"><b className="text-xs">{s.sale_number}</b><span className="text-[9px] font-black uppercase text-[#52765b]">{label(s.status)}</span></div><p className="mt-1 text-[10px] text-[#879487]">{new Date(s.sale_date).toLocaleDateString("en-NG")} · {label(s.payment_status)}</p><p className="mt-1 break-words text-[10px] leading-4 text-[#56715c]">{saleItemsText(s)}</p>{s.review_note&&<p className="mt-2 text-[10px] text-[#8a6a35]">{s.review_note}</p>}</article>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No sales have been submitted yet.</p>}</div></section></div></div>}
-     {activeView==="sales"&&member.affiliate_model==="commission"&&<div className="space-y-5">  {member.affiliate_model==="commission"&&<section className="mt-5 rounded-2xl border border-[#dfe9dd] bg-white p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9b7835]">Your referral tools</p><h2 className="mt-1 font-black">Share your affiliate code and link</h2><p className="mt-1 text-xs leading-6 text-[#879487]">Customers can use your code or follow your link. Valid first referrals are attributed for 30 days, including eligible repeat purchases during that period.</p></div><Send className="text-[#477554]"/></div><div className="mt-4 grid gap-3 sm:grid-cols-3">{[{label:"Referral clicks",value:referralSummary?.referral_clicks??0},{label:"Attributed customers",value:referralSummary?.attributed_customers??0},{label:"Attributed orders",value:referralSummary?.attributed_orders??0}].map(x=><div key={x.label} className="rounded-xl bg-[#f7f9f5] p-3"><p className="text-[10px] font-bold uppercase text-[#879487]">{x.label}</p><p className="mt-1 text-xl font-black">{x.value}</p></div>)}</div><div className="mt-4 rounded-xl border border-[#e7ece5] p-4"><p className="text-[10px] font-bold uppercase text-[#879487]">Your referral code</p><div className="mt-2 flex flex-wrap items-center justify-between gap-3"><b className="text-lg tracking-wider">{member.affiliate_code}</b><button type="button" onClick={()=>void navigator.clipboard.writeText(member.affiliate_code)} className="rounded-lg border px-3 py-2 text-xs font-bold">Copy code</button></div></div><div className="mt-3 rounded-xl border border-[#e7ece5] p-4"><p className="text-[10px] font-bold uppercase text-[#879487]">Your referral link</p><p className="mt-2 break-all text-xs font-semibold text-[#315b43]">{typeof window!=="undefined"?window.location.origin+"/shop?ref="+encodeURIComponent(member.affiliate_code):"/shop?ref="+member.affiliate_code}</p><button type="button" onClick={()=>void navigator.clipboard.writeText(window.location.origin+"/shop?ref="+encodeURIComponent(member.affiliate_code))} className="mt-3 rounded-lg bg-[#0b6849] px-4 py-2.5 text-xs font-bold text-white">Copy referral link</button></div><p className="mt-3 text-[10px] leading-5 text-[#879487]">Commission rates and payable earnings remain subject to the approved rate schedule and weekly reconciliation. Referral attribution does not by itself mean a commission has been approved.</p></section>}  <section className="rounded-2xl border border-[#e4e8dd] bg-white p-5 shadow-sm"><div className="flex justify-between"><h2 className="font-black">Recent sales</h2><TrendingUp className="text-[#477554]"/></div><div className="mt-4 space-y-3">{sales.length?sales.slice(0,10).map(s=><article key={s.id} className="rounded-xl bg-[#f7f9f5] p-3"><div className="flex justify-between gap-2"><b className="text-xs">{s.sale_number}</b><span className="text-[9px] font-black uppercase text-[#52765b]">{label(s.status)}</span></div><p className="mt-1 text-[10px] text-[#879487]">{new Date(s.sale_date).toLocaleDateString("en-NG")} · {label(s.payment_status)}</p><p className="mt-1 break-words text-[10px] leading-4 text-[#56715c]">{saleItemsText(s)}</p>{s.review_note&&<p className="mt-2 text-[10px] text-[#8a6a35]">{s.review_note}</p>}</article>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No sales have been submitted yet.</p>}</div></section></div>}
-     {activeView==="leaderboard"&&  <section className="mt-0 rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><div><h2 className="font-black">Monthly affiliate leaderboard</h2><p className="mt-1 text-xs text-[#879487]">Ranked by verified, fully paid sales for this month. Pending and rejected submissions do not count.</p></div><TrendingUp className="text-[#477554]"/></div><div className="mt-4 space-y-2">{leaderboard.length?leaderboard.map(row=><div key={row.affiliate_code} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f7f9f5] p-3"><div className="flex min-w-0 items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#eaf1e7] text-xs font-black text-[#315b43]">{row.rank_position}</span><div className="min-w-0"><b className="block truncate text-xs">{row.display_name}</b><span className="text-[10px] text-[#879487]">{row.affiliate_code} · {label(row.level)}</span></div></div><div className="text-right"><b className="text-sm">{money(Number(row.approved_sales_amount))}</b><p className="text-[10px] text-[#879487]">{row.approved_units} units · {row.target_achieved?"Target achieved":row.target_assigned?"Target in progress":"No target assigned"}</p></div></div>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">The leaderboard will appear when the new programme database is activated and verified sales are recorded.</p>}</div></section>}
-     {activeView==="activity"&&<div className="space-y-5">  <section className="rounded-2xl border border-[#e4e8dd] bg-white p-5 shadow-sm"><div className="flex justify-between"><h2 className="font-black">Recent sales</h2><TrendingUp className="text-[#477554]"/></div><div className="mt-4 space-y-3">{sales.length?sales.slice(0,10).map(s=><article key={s.id} className="rounded-xl bg-[#f7f9f5] p-3"><div className="flex justify-between gap-2"><b className="text-xs">{s.sale_number}</b><span className="text-[9px] font-black uppercase text-[#52765b]">{label(s.status)}</span></div><p className="mt-1 text-[10px] text-[#879487]">{new Date(s.sale_date).toLocaleDateString("en-NG")} · {label(s.payment_status)}</p><p className="mt-1 break-words text-[10px] leading-4 text-[#56715c]">{saleItemsText(s)}</p>{s.review_note&&<p className="mt-2 text-[10px] text-[#8a6a35]">{s.review_note}</p>}</article>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No sales have been submitted yet.</p>}</div></section>  <div className="mt-5 grid gap-5 lg:grid-cols-2"><section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center gap-2"><Boxes className="text-[#477554]"/><h2 className="font-black">Stock transfer history</h2></div><div className="mt-4 space-y-3">{transfers.length?transfers.slice(0,10).map(t=><div key={t.id} className="flex justify-between gap-3 rounded-xl bg-[#f7f9f5] p-3"><div><b className="text-xs">{t.transfer_number}</b><p className="mt-1 text-[10px] text-[#879487]">{new Date(t.transferred_at).toLocaleDateString("en-NG")} · {label(t.payment_status)}</p></div><span className="text-[10px] font-bold">{label(t.transfer_status)}</span></div>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No stock transfers have been recorded yet.</p>}</div></section><section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center gap-2"><Wallet className="text-[#477554]"/><h2 className="font-black">Earnings history</h2></div><div className="mt-4 space-y-3">{earnings.length?earnings.slice(0,10).map(x=><div key={x.id} className="flex justify-between gap-3 rounded-xl bg-[#f7f9f5] p-3"><div><b className="text-xs">{label(x.earning_type)}</b><p className="mt-1 text-[10px] text-[#879487]">{new Date(x.created_at).toLocaleDateString("en-NG")} · {label(x.status)}</p></div><b className="text-sm text-[#315b43]">{money(Number(x.amount))}</b></div>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">Earnings will appear once programme rates and settlement rules are configured.</p>}</div></section></div></div>}
-     {activeView==="updates"&&  <div className="mt-5 grid gap-5 lg:grid-cols-2"><section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center gap-2"><Megaphone className="text-[#477554]"/><h2 className="font-black">Announcements</h2></div><div className="mt-4 space-y-3">{announcements.length?announcements.map(a=><article key={a.id} className="rounded-xl bg-[#f7f9f5] p-4"><b className="text-xs">{a.title}</b><p className="mt-2 whitespace-pre-line text-xs leading-6 text-[#718174]">{a.body}</p></article>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">No announcements have been published yet.</p>}</div></section><section className="rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center gap-2"><BookOpen className="text-[#477554]"/><h2 className="font-black">Training and resources</h2></div><div className="mt-4 space-y-3">{resources.length?resources.map(r=><a key={r.id} href={r.resource_url} target="_blank" rel="noreferrer" className="flex justify-between gap-3 rounded-xl bg-[#f7f9f5] p-4 hover:bg-[#eef4eb]"><div><b className="text-xs">{r.title}</b>{r.description&&<p className="mt-1 text-[10px] leading-5 text-[#879487]">{r.description}</p>}</div><ArrowUpRight size={15}/></a>):<p className="rounded-xl bg-[#f7f9f5] p-4 text-xs text-[#879487]">Training materials will appear here when published.</p>}</div></section></div>}
-     {activeView==="responsibilities"&&  <section className="mt-5 rounded-2xl border border-[#dfe9dd] bg-white p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9b7835]">Your commitment</p><h2 className="mt-1 font-black">My Affiliate Responsibilities</h2><p className="mt-1 text-xs leading-6 text-[#879487]">Affiliate membership includes active participation in the brand community, not only sales. These expectations remain part of your programme responsibilities.</p></div><ShieldCheck className="text-[#477554]"/></div><div className="mt-4 grid gap-3 sm:grid-cols-2">{[["Social media engagement","Engage with official posts through appropriate likes, comments and shares."],["WhatsApp status participation","Join designated status-sharing activities using approved content."],["Affiliate community","Stay responsive and participate constructively in the affiliate group."],["Training and campaigns","Take part in assigned learning and approved campaigns."],["Product knowledge","Use accurate, approved product information; avoid unsupported claims."],["Customer engagement","Communicate professionally and protect customer information."],["Sales and reporting","Follow the correct sales or referral process and submit accurate records."],["Brand representation","Follow brand standards and represent eCuisinefoods responsibly."]].map(([title,description])=><article key={title} className="rounded-xl bg-[#f7f9f5] p-3"><b className="text-xs">{title}</b><p className="mt-1 text-[10px] leading-5 text-[#879487]">{description}</p></article>)}</div><div className="mt-5 border-t border-[#e7ece5] pt-4"><h3 className="text-xs font-black">Participation record</h3><p className="mt-1 text-[10px] text-[#879487]">Manager-recorded activities, follow-ups and reminders.</p><div className="mt-3 space-y-2">{participation.length?participation.map(item=><div key={item.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg bg-[#f7f9f5] p-3"><div><b className="text-xs">{label(item.activity_type)}</b><p className="mt-1 text-[10px] text-[#879487]">{new Date(item.activity_date+"T12:00:00").toLocaleDateString("en-NG",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}{item.manager_note?" · "+item.manager_note:""}</p></div><span className="text-[10px] font-bold">{label(item.participation_status)}</span></div>):<p className="rounded-lg bg-[#f7f9f5] p-3 text-xs text-[#879487]">No participation activities have been recorded yet.</p>}</div><div className="mt-5 border-t border-[#e7ece5] pt-4"><h3 className="text-xs font-black">Programme reminders and warnings</h3><div className="mt-3 space-y-2">{complianceActions.length?complianceActions.map(action=><article key={action.id} className="rounded-lg bg-[#f7f9f5] p-3"><div className="flex flex-wrap justify-between gap-2"><b className="text-xs">{label(action.action_type)}</b><span className="text-[10px] text-[#879487]">{new Date(action.created_at).toLocaleDateString("en-NG")}</span></div><p className="mt-1 text-[10px] leading-5 text-[#718174]">{action.action_note}</p></article>):<p className="rounded-lg bg-[#f7f9f5] p-3 text-xs text-[#879487]">No reminders or formal warnings have been recorded.</p>}</div></div></div></section>}
-     {activeView==="profile"&&<div className="space-y-5">  <section className="mt-5 rounded-2xl border bg-white p-5 sm:p-6"><div className="flex items-center gap-2"><Wallet className="text-[#477554]"/><h2 className="font-black">Your payout details</h2></div><p className="mt-1 text-xs leading-5 text-[#879487]">Your bank details are private. Only you can update them and authorised programme management can access them for payout administration.</p><form onSubmit={savePayout} className="mt-4 grid gap-3 sm:grid-cols-3"><label className="text-[10px] font-bold text-[#607465]">Bank name<input required maxLength={100} value={payoutForm.bank_name} onChange={e=>setPayoutForm(v=>({...v,bank_name:e.target.value}))} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-xs"/></label><label className="text-[10px] font-bold text-[#607465]">Account name<input required maxLength={160} value={payoutForm.account_name} onChange={e=>setPayoutForm(v=>({...v,account_name:e.target.value}))} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-xs"/></label><label className="text-[10px] font-bold text-[#607465]">10-digit account number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={payoutForm.account_number} onChange={e=>setPayoutForm(v=>({...v,account_number:e.target.value.replace(/\D/g,"").slice(0,10)}))} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-xs"/></label><div className="sm:col-span-3"><button disabled={busy} className="rounded-xl bg-[#0b6849] px-5 py-3 text-xs font-bold text-white disabled:opacity-50">{busy?"Saving…":"Save secure payout details"}</button>{payout?.updated_at&&<span className="ml-3 text-[10px] text-[#879487]">Last updated {new Date(payout.updated_at).toLocaleDateString("en-NG")}</span>}</div></form></section><section className="rounded-2xl border border-[#e4e8dd] bg-white p-5 shadow-sm"><div className="flex items-center gap-2"><BadgeCheck size={18} className="text-[#477554]"/><h2 className="font-black text-[#24452f]">Programme profile</h2></div><dl className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-[#f7f8f3] p-3"><dt className="text-[9px] font-bold uppercase text-[#849082]">Affiliate code</dt><dd className="mt-1 text-sm font-extrabold">{member.affiliate_code}</dd></div><div className="rounded-xl bg-[#f7f8f3] p-3"><dt className="text-[9px] font-bold uppercase text-[#849082]">Affiliate model</dt><dd className="mt-1 text-sm font-extrabold">{label(member.affiliate_model)}</dd></div><div className="rounded-xl bg-[#f7f8f3] p-3"><dt className="text-[9px] font-bold uppercase text-[#849082]">Level</dt><dd className="mt-1 text-sm font-extrabold">{label(member.level)}</dd></div><div className="rounded-xl bg-[#f7f8f3] p-3"><dt className="text-[9px] font-bold uppercase text-[#849082]">Programme start</dt><dd className="mt-1 text-sm font-extrabold">{new Date(member.programme_start_date).toLocaleDateString("en-NG")}</dd></div></dl></section></div>}
-     <p className="mt-8 rounded-xl border border-[#e8e6da] bg-[#fbfaf4] px-4 py-3 text-[10px] leading-5 text-[#7f8c7d]">Sales remain pending until management verifies them. Only eligible, approved sales count towards performance. The programme team remains responsible for approval and payout reconciliation.</p>
-    </section>
-   </div>
-  </div>
- </main>;
+    </main>
+  );
 }
