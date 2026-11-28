@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, LoaderCircle, Send, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -20,10 +21,10 @@ export function AffiliateProgrammeApplicationForm() {
   const [fullName,setFullName]=useState("");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
+  const [confirmPassword,setConfirmPassword]=useState("");
   const [phone,setPhone]=useState("");
   const [location,setLocation]=useState("");
   const [model,setModel]=useState<"reseller"|"commission">("reseller");
-  const [note,setNote]=useState("");
   const [website,setWebsite]=useState("");
   const [accepted,setAccepted]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -37,6 +38,7 @@ export function AffiliateProgrammeApplicationForm() {
     if (!accepted) { setError("Please read and accept the Affiliate Responsibilities & Commitment before submitting."); return; }
     if (!supabase) { setError("Registration is temporarily unavailable. Please email ecuisinefoods@gmail.com."); return; }
     if (password.length < 8) { setError("Please choose a password with at least 8 characters."); return; }
+    if (password !== confirmPassword) { setError("Your passwords do not match. Please enter the same password in both fields."); return; }
     setBusy(true);
     const {data:authData,error:authError}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{emailRedirectTo:`${window.location.origin}/affiliate`,data:{full_name:fullName.trim()}}});
     if(authError){setBusy(false);setError(authError.message.includes("already registered")?"An account may already exist for this email. Please sign in or reset your password instead.":authError.message);return;}
@@ -47,7 +49,6 @@ export function AffiliateProgrammeApplicationForm() {
       phone:phone.trim(),
       location:location.trim() || null,
       requested_model:model,
-      experience_note:note.trim() || null,
       responsibilities_accepted:true,
       responsibilities_version:RESPONSIBILITIES_VERSION,
       responsibilities_accepted_at:new Date().toISOString()
@@ -55,14 +56,14 @@ export function AffiliateProgrammeApplicationForm() {
     setBusy(false);
     if(submitError){setError("Your sign-up account may have been created, but we could not complete your affiliate registration. Please contact ecuisinefoods@gmail.com before trying again.");return;}
     setSuccess(true);
-    setFullName("");setEmail("");setPassword("");setPhone("");setLocation("");setNote("");setAccepted(false);
+    setFullName("");setEmail("");setPassword("");setConfirmPassword("");setPhone("");setLocation("");setAccepted(false);
   }
 
   if(success) return <div role="status" className="rounded-3xl border border-[#dce9dc] bg-white p-7 shadow-xl shadow-[#163b28]/[.06] sm:p-9">
     <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#e7f3e8] text-[#176044]"><CheckCircle2 size={27}/></span>
     <h2 className="mt-5 text-2xl font-black text-[#173c2b]">Your registration has been received.</h2>
     <p className="mt-3 text-sm leading-7 text-[#66796c]">Thank you for creating your affiliate account. Please check your email to confirm your address. Your registration will remain pending until management reviews and approves it. Account creation does not activate affiliate membership.</p>
-    <button type="button" onClick={()=>setSuccess(false)} className="mt-6 rounded-xl border border-[#dce5db] px-4 py-3 text-xs font-bold text-[#315b43]">Register another affiliate</button>
+    <Link href="/affiliate" className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#0b6849] px-5 py-3.5 text-xs font-extrabold text-white transition hover:bg-[#084f39]">Sign in to your affiliate account</Link>
   </div>;
 
   return <form onSubmit={submit} className="rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
@@ -92,6 +93,9 @@ export function AffiliateProgrammeApplicationForm() {
       <label className="text-xs font-bold text-[#405648]">Create password *
         <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="At least 8 characters"/>
       </label>
+      <label className="text-xs font-bold text-[#405648]">Confirm password *
+        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="Enter your password again"/>
+      </label>
       <label className="text-xs font-bold text-[#405648]">Phone / WhatsApp *
         <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="+234 ..."/>
       </label>
@@ -99,9 +103,6 @@ export function AffiliateProgrammeApplicationForm() {
         <input maxLength={160} value={location} onChange={e=>setLocation(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="e.g. Jos, Plateau"/>
       </label>
     </div>
-    <label className="mt-4 block text-xs font-bold text-[#405648]">Relevant experience or a short introduction
-      <textarea rows={4} maxLength={1200} value={note} onChange={e=>setNote(e.target.value)} placeholder="Tell us briefly about your sales experience, customer network or how you plan to reach customers." className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal leading-6 text-[#203b2b] outline-none focus:border-[#4c805b]"/>
-    </label>
 
     <section className="mt-7 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
       <div className="flex items-start gap-3">
