@@ -163,12 +163,10 @@ export default function AdminPage() {
   }
 
   const cards = [
-    { label: "Completed sales", value: money(stats.revenue), note: "Revenue from completed website orders", icon: CircleDollarSign, tone: "green" },
-    { label: "Total orders", value: String(stats.orders), note: "Orders recorded in the store", icon: ShoppingBag, tone: "blue" },
-    { label: "Listed products", value: String(stats.products), note: "Products in your catalogue", icon: Boxes, tone: "gold" },
-    { label: "Recorded income", value: money(stats.income), note: "Manually recorded finance entries", icon: ArrowUpRight, tone: "teal" },
-    { label: "Recorded expenses", value: money(stats.expenses), note: "Manually recorded finance entries", icon: ArrowDownRight, tone: "rose" },
-    { label: "Recorded net", value: money(stats.income - stats.expenses), note: "Recorded income less expenses", icon: Wallet, tone: "purple" },
+    { label: "Completed website sales", value: money(stats.revenue), note: "Completed customer orders", icon: CircleDollarSign, tone: "green" },
+    { label: "All customer orders", value: String(stats.orders), note: "Orders recorded in the store", icon: ShoppingBag, tone: "blue" },
+    { label: "Products in catalogue", value: String(stats.products), note: "Current product records", icon: Package, tone: "gold" },
+    { label: "Recorded net finance", value: money(stats.income - stats.expenses), note: "Recorded income less recorded expenses", icon: Wallet, tone: "purple" },
   ];
 
   if (profile?.role === "affiliate_manager") {
@@ -185,85 +183,20 @@ export default function AdminPage() {
     );
   }
 
-  const sections = [
-    {
-      id: "operations", number: "01", title: "Operations & Production",
-      description: "Manage products, pack sizes and finished-product stock. Production and batch-record tools can be added to this workspace as the operating process is finalised.",
-      icon: Boxes, tone: "green",
-      tools: [
-        { label: "Products & pack sizes", description: "Manage the catalogue, pack sizes, prices and product information.", href: "/admin/products", icon: Package, roles: ["owner", "store_manager"], action: "Manage products" },
-        { label: "Inventory & stock movements", description: "Track stock separately for each pack size and review movements.", href: "/admin/inventory", icon: Boxes, roles: ["owner", "store_manager", "analyst"], action: "View inventory" },
-      ],
-    },
-    {
-      id: "sales", number: "02", title: "Sales & Customer Relations",
-      description: "Manage website orders, customer feedback and order fulfilment.",
-      icon: ShoppingBag, tone: "blue",
-      tools: [
-        { label: "Customer orders", description: "Review, confirm, process and complete website orders.", href: "/admin/orders", icon: ClipboardList, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"], action: "Manage orders" },
-        { label: "Customer reviews", description: "Review and moderate customer feedback.", href: "/admin/reviews", icon: Star, roles: ["owner", "store_manager"], action: "View reviews" },
-        { label: "Delivery setup", description: "Manage delivery destinations and fees.", href: "/admin/delivery", icon: Truck, roles: ["owner", "store_manager"], action: "Manage delivery" },
-        { label: "Pickup locations", description: "Manage customer pickup locations.", href: "/admin/pickups", icon: MapPin, roles: ["owner", "store_manager"], action: "Manage pickups" },
-        { label: "Checkout payment settings", description: "Configure customer checkout payment methods.", href: "/admin/payments", icon: CreditCard, roles: ["owner", "store_manager"], action: "Configure payments" },
-        { label: "Sales counter baseline", description: "Maintain the historical products-sold baseline.", href: "/admin/sales-counter", icon: Activity, roles: ["owner"], action: "Edit baseline" },
-      ],
-    },
-    {
-      id: "finance", number: "03", title: "Finance & Accounts",
-      description: "Review manually recorded financial activity separately from website order sales.",
-      icon: Wallet, tone: "purple",
-      tools: [
-        { label: "Financial records", description: "Record and review income, expenses and business transactions.", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"], action: "Open finance" },
-      ],
-    },
-    {
-      id: "marketing", number: "04", title: "Marketing & Growth",
-      description: "Manage storefront campaigns, brand content, partnerships and the affiliate programme.",
-      icon: Megaphone, tone: "gold",
-      tools: [
-        { label: "Promotions & banners", description: "Create and schedule storefront offers.", href: "/admin/promotions", icon: Megaphone, roles: ["owner", "marketing_manager"], action: "Manage promotions" },
-        { label: "Coupons", description: "Create and manage discount codes.", href: "/admin/coupons", icon: Tags, roles: ["owner", "marketing_manager"], action: "Manage coupons" },
-        { label: "Media library", description: "Manage images used around the storefront.", href: "/admin/storefront/media", icon: ImageIcon, roles: ["owner", "store_manager"], action: "Open library" },
-        { label: "Storefront editor", description: "Manage homepage content and storefront sections.", href: "/admin/storefront", icon: LayoutDashboard, roles: ["owner", "store_manager"], action: "Edit storefront" },
-        { label: "Our story", description: "Manage the brand story page.", href: "/admin/story", icon: Users, roles: ["owner", "store_manager"], action: "Edit story" },
-        { label: "Partnership enquiries", description: "Review business and collaboration enquiries.", href: "/admin/partnerships", icon: Handshake, roles: ["owner", "store_manager", "marketing_manager"], action: "View enquiries" },
-        { label: "Affiliate programme", description: "Manage affiliate applications and activity.", href: "/admin/affiliates", icon: Users, roles: ["owner", "store_manager", "marketing_manager"], action: "Manage affiliates" },
-        { label: "Affiliate Sales & Growth", description: "Manage affiliate follow-ups, verified team performance and monthly reporting.", href: "/admin/affiliate-manager", icon: ClipboardList, roles: ["owner", "affiliate_manager"], action: "Open manager dashboard" },
-        { label: "Affiliate targets & rewards", description: "Assign monthly targets, record level decisions and review manager rewards.", href: "/admin/affiliate-performance", icon: Trophy, roles: ["owner"], action: "Configure performance" },
-        { label: "Affiliate payout details", description: "View private bank details submitted by affiliates. Owner-only access.", href: "/admin/affiliate-payouts", icon: Wallet, roles: ["owner"], action: "View payout details" },
-        { label: "Legacy partner records", description: "Access historical referral records during the transition; this is not the new programme.", href: "/admin/partners", icon: ClipboardList, roles: ["owner"], action: "View legacy records" },
-      ],
-    },
-    {
-      id: "procurement", number: "05", title: "Procurement & Supply",
-      description: "This workspace is reserved for supplier records, raw-material purchases and supply tracking. It is intentionally not activated until those tools are built.",
-      icon: Truck, tone: "teal", tools: [],
-    },
-    {
-      id: "administration", number: "06", title: "Administration & Human Resources",
-      description: "Manage meetings, tasks, announcements and future team access from one place.",
-      icon: ShieldCheck, tone: "teal",
-      tools: [
-        { label: "Staff activities, meetings & tasks", description: "Coordinate meetings, announcements and assigned work.", href: "/admin/activities", icon: CalendarDays, roles: ["owner", "store_manager", "finance_officer", "marketing_manager", "order_officer", "analyst", "affiliate_manager"], action: "Open activities" },
-        { label: "Team & permissions", description: "Create future staff accounts and manage access when hiring begins.", href: "/admin/team", icon: Users, roles: ["owner"], action: "Manage team" },
-      ],
-    },
-    {
-      id: "organisation", number: "07", title: "Organisation-wide tools",
-      description: "Central reporting, controlled data exports and the business knowledge assistant.",
-      icon: BarChart3, tone: "purple",
-      tools: [
-        { label: "Central analytics", description: "Explore store traffic, business activity and performance trends.", href: "/admin/analytics", icon: BarChart3, roles: ["owner", "store_manager", "finance_officer", "analyst"], action: "View analytics" },
-        { label: "Data exports", description: "Download business records and reports. Access is restricted.", href: "/admin/exports", icon: Database, roles: ["owner"], action: "Export records" },
-        { label: "AI assistant & knowledge", description: "Use and manage the assistant's business knowledge.", href: "/admin/assistant", icon: Bot, roles: ["owner", "store_manager", "order_officer"], action: "Open assistant" },
-      ],
-    },
-  ].map(section => ({
-    ...section,
-    tools: section.tools.filter(tool => tool.roles.includes(profile.role)),
-  })).filter(section => section.tools.length > 0 || (profile.role === "owner" && section.id === "procurement"));
+  const quickLinks = [
+    { label: "Customer orders", description: "Review and process customer orders.", href: "/admin/orders", icon: ShoppingBag, roles: ["owner","store_manager","order_officer","finance_officer","analyst"] },
+    { label: "Products & inventory", description: "Maintain product details, pack sizes and available stock.", href: "/admin/products", icon: Package, roles: ["owner","store_manager"] },
+    { label: "Affiliate applications", description: "Review applicants and activate affiliate dashboards.", href: "/admin/affiliates", icon: Users, roles: ["owner","store_manager","marketing_manager"] },
+    { label: "Affiliate team", description: "Monitor affiliate engagement and follow-ups.", href: "/admin/affiliate-manager", icon: ClipboardList, roles: ["owner","affiliate_manager"] },
+    { label: "Promotions & banners", description: "Manage active campaigns and storefront promotions.", href: "/admin/promotions", icon: Megaphone, roles: ["owner","marketing_manager"] },
+    { label: "Finance & accounts", description: "Review recorded income, expenses and transactions.", href: "/admin/finance", icon: Wallet, roles: ["owner","finance_officer","analyst"] },
+    { label: "Delivery & pickup", description: "Manage delivery coverage and pickup locations.", href: "/admin/delivery", icon: Truck, roles: ["owner","store_manager"] },
+    { label: "Reports & analytics", description: "Review business activity and performance trends.", href: "/admin/analytics", icon: BarChart3, roles: ["owner","store_manager","finance_officer","analyst"] },
+  ].filter(item => item.roles.includes(profile.role));
 
-  const firstName = profile.display_name?.trim().split(/\\s+/)[0] || (profile.role === "owner" ? "CEO" : "there");
+  const firstName = profile.display_name?.trim().split(/\\s+/)[0] || (profile.role === "owner" ? "there" : "there");
+
+
 
   return (
     <main className="admin-glass-shell admin-dashboard-root admin-dashboard-page min-h-screen text-[#25392b]">
@@ -280,63 +213,49 @@ export default function AdminPage() {
         </header>
 
         <div className="admin-dashboard-content mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-9">
-          <section className="admin-dashboard-hero mb-7 overflow-hidden rounded-[28px] px-6 py-7 sm:px-8 sm:py-9">
-            <div className="admin-dashboard-hero-orb admin-dashboard-hero-orb--one"/>
-            <div className="admin-dashboard-hero-orb admin-dashboard-hero-orb--two"/>
+          <section className="admin-dashboard-hero mb-7 overflow-hidden rounded-[26px] px-6 py-7 sm:px-8 sm:py-8">
             <div className="relative z-[1] flex flex-wrap items-end justify-between gap-6">
               <div className="max-w-2xl">
-                <span className="admin-dashboard-hero-eyebrow"><span/> YOUR CONTROL CENTRE</span>
+                <span className="admin-dashboard-hero-eyebrow"><span/> BUSINESS OVERVIEW</span>
                 <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">Welcome back, {firstName}.</h2>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-[#e2eee3]">Everything you need to manage eCuisine in one place. Manage the business through its six departments and shared organisation-wide tools.</p>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-[#e2eee3]">Your key figures and most-used business tools, together in one clear workspace.</p>
               </div>
               <div className="admin-dashboard-hero-actions">
-                <Link href="/admin/orders" className="admin-dashboard-hero-action admin-dashboard-hero-action--primary"><ShoppingBag size={16}/> View orders</Link>
-                {(profile.role === "owner" || profile.role === "store_manager") && <Link href="/admin/products" className="admin-dashboard-hero-action"><Package size={16}/> Manage products</Link>}
+                <Link href="/admin/orders" className="admin-dashboard-hero-action admin-dashboard-hero-action--primary"><ShoppingBag size={16}/> Open orders</Link>
+                {(profile.role === "owner" || profile.role === "store_manager") && <Link href="/admin/products" className="admin-dashboard-hero-action"><Package size={16}/> Products & stock</Link>}
+                {(profile.role === "owner" || profile.role === "store_manager" || profile.role === "marketing_manager") && <Link href="/admin/affiliates" className="admin-dashboard-hero-action"><Users size={16}/> Affiliates</Link>}
               </div>
             </div>
             <div className="admin-dashboard-hero-foot">
-              <span><Activity size={13}/> Live workspace</span>
+              <span><Activity size={13}/> Connected workspace</span>
               <span className="admin-dashboard-hero-foot-divider"/>
-              <span>{profile.role === "owner" ? "Full owner access" : profile.role.replaceAll("_", " ") + " access"}</span>
+              <span>{profile.role === "owner" ? "Owner access" : profile.role.replaceAll("_", " ") + " access"}</span>
             </div>
           </section>
 
           <section aria-labelledby="dashboard-metrics-title">
             <div className="admin-dashboard-section-heading">
-              <div><p className="admin-dashboard-section-eyebrow">AT A GLANCE</p><h2 id="dashboard-metrics-title">Business snapshot</h2><p>Key figures from your current eCuisine records.</p></div>
-              <span className="admin-connection-pill inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-semibold"><Activity size={13}/> Connected to Supabase</span>
+              <div><p className="admin-dashboard-section-eyebrow">AT A GLANCE</p><h2 id="dashboard-metrics-title">Business snapshot</h2><p>Sales and operational figures from your current records.</p></div>
+              <span className="admin-connection-pill inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-semibold"><Activity size={13}/> Supabase connected</span>
             </div>
-            <div className="admin-dashboard-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="admin-dashboard-metrics grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {cards.map(card => <article key={card.label} className={"admin-dashboard-metric admin-dashboard-metric--"+card.tone}>
                 <div className="flex items-start justify-between gap-3"><div><p className="admin-dashboard-metric-label">{card.label}</p><p className="admin-dashboard-metric-value">{card.value}</p><p className="admin-dashboard-metric-note">{card.note}</p></div><span className="admin-dashboard-metric-icon"><card.icon size={19}/></span></div>
               </article>)}
             </div>
           </section>
 
-          <section className="mt-9" aria-labelledby="dashboard-categories-title">
+          <section className="mt-9" aria-labelledby="dashboard-actions-title">
             <div className="admin-dashboard-section-heading">
-              <div><p className="admin-dashboard-section-eyebrow">WORKSPACE DIRECTORY</p><h2 id="dashboard-categories-title">Explore departments & shared tools</h2><p>Your departments are organised around eCuisinefoods’ approved operating structure.</p></div>
-              <span className="admin-dashboard-tool-count">{sections.reduce((sum, section) => sum + section.tools.length, 0)} available tools</span>
+              <div><p className="admin-dashboard-section-eyebrow">QUICK ACCESS</p><h2 id="dashboard-actions-title">Your key tools</h2><p>Start with the tasks most relevant to your role.</p></div>
+              <span className="admin-dashboard-tool-count">{quickLinks.length} available actions</span>
             </div>
-            <div className="admin-dashboard-category-grid">
-              {sections.map(section => <section key={section.id} id={"dashboard-"+section.id} className={"admin-dashboard-category admin-dashboard-category--"+section.tone}>
-                <div className="admin-dashboard-category-head">
-                  <span className="admin-dashboard-category-icon"><section.icon size={20}/></span>
-                  <div className="min-w-0 flex-1">
-                    <span className="admin-dashboard-category-number">AREA {section.number}</span>
-                    <h3>{section.title}</h3>
-                  </div>
-                  <span className="admin-dashboard-category-count">{section.tools.length}</span>
-                </div>
-                <p className="admin-dashboard-category-description">{section.description}</p>
-                <div className="admin-dashboard-tool-list">
-                  {section.tools.map(tool => <Link href={tool.href} key={tool.href} className="admin-dashboard-tool">
-                    <span className="admin-dashboard-tool-icon"><tool.icon size={16}/></span>
-                    <span className="min-w-0 flex-1"><strong>{tool.label}</strong><small>{tool.description}</small></span>
-                    <span className="admin-dashboard-tool-go"><ChevronRight size={15}/></span>
-                  </Link>)}
-                </div>
-              </section>)}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {quickLinks.map((item) => <Link key={item.href} href={item.href} className="admin-dashboard-tool rounded-2xl border border-[#e6ebe1] bg-white p-4 shadow-sm hover:border-[#cbdcc7] hover:bg-[#fbfcf8]">
+                <span className="admin-dashboard-tool-icon"><item.icon size={18}/></span>
+                <span className="min-w-0 flex-1"><strong>{item.label}</strong><small>{item.description}</small></span>
+                <span className="admin-dashboard-tool-go"><ChevronRight size={15}/></span>
+              </Link>)}
             </div>
           </section>
 
