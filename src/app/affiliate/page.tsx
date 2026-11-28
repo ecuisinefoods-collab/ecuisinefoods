@@ -117,6 +117,24 @@ export default function AffiliatePortalPage(){
  const verified=sales.filter(s=>s.status==="approved").length,pending=sales.filter(s=>s.status==="pending_verification").length;
  const approvedEarn=earnings.filter(e=>["approved","payable","paid"].includes(e.status)).reduce((n,e)=>n+Number(e.amount),0);
  const paidEarn=earnings.filter(e=>e.status==="paid").reduce((n,e)=>n+Number(e.amount),0);
+ const navItems=[
+  {key:"overview" as const,label:"Overview",icon:LayoutDashboard},
+  {key:"sales" as const,label:member.affiliate_model==="reseller"?"Record a sale":"Referral tools",icon:Send},
+  {key:"leaderboard" as const,label:"Leaderboard",icon:Trophy},
+  {key:"activity" as const,label:"Sales, stock & earnings",icon:ClipboardList},
+  {key:"updates" as const,label:"Announcements & resources",icon:BookOpen},
+  {key:"responsibilities" as const,label:"My responsibilities",icon:ShieldCheck},
+  {key:"profile" as const,label:"My profile",icon:UserRound}
+ ];
+ const viewTitles:Record<typeof activeView,{title:string;description:string}>={
+  overview:{title:"Your dashboard",description:"Your performance, progress and next steps at a glance."},
+  sales:{title:member.affiliate_model==="reseller"?"Record a customer sale":"Referral tools",description:member.affiliate_model==="reseller"?"Submit a paid customer sale for management verification.":"Share your referral code and review attributed activity."},
+  leaderboard:{title:"Monthly leaderboard",description:"See how affiliates are performing this month."},
+  activity:{title:"Your activity",description:"Review submitted sales, stock movements and earnings."},
+  updates:{title:"Updates & learning",description:"Read programme announcements and approved training materials."},
+  responsibilities:{title:"Your responsibilities",description:"Review the participation standards attached to your membership."},
+  profile:{title:"Your profile",description:"View your programme details and manage your payout information."}
+ };
  return <main className="min-h-screen bg-[#f5f3ea] pb-10 text-[#203b2b]">
   <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
    <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e6e7db] bg-[#fffefa] px-5 py-4 shadow-sm">
