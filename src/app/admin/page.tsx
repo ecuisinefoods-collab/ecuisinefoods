@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import {
   Activity, BarChart3, ChevronRight, CircleDollarSign, ClipboardList,
-  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Truck, Users, Wallet,
+  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
 } from "lucide-react";
 
 type AdminProfile = {
@@ -184,6 +184,7 @@ export default function AdminPage() {
   const quickLinks = [
     { label: "Customer orders", description: "Review and process customer orders.", href: "/admin/orders", icon: ShoppingBag, roles: ["owner","store_manager","order_officer","finance_officer","analyst"] },
     { label: "Products & inventory", description: "Maintain product details, pack sizes and available stock.", href: "/admin/products", icon: Package, roles: ["owner","store_manager"] },
+    { label: "Stockist directory", description: "Add stockists and maintain their contact and location details.", href: "/admin/stockists", icon: Store, roles: ["owner","store_manager"] },
     { label: "Affiliate applications", description: "Review applicants and activate affiliate dashboards.", href: "/admin/affiliates", icon: Users, roles: ["owner","store_manager","marketing_manager"] },
     { label: "Affiliate team", description: "Monitor affiliate engagement and follow-ups.", href: "/admin/affiliate-manager", icon: ClipboardList, roles: ["owner","affiliate_manager"] },
     { label: "Promotions & banners", description: "Manage active campaigns and storefront promotions.", href: "/admin/promotions", icon: Megaphone, roles: ["owner","marketing_manager"] },
@@ -221,6 +222,7 @@ export default function AdminPage() {
               <div className="admin-dashboard-hero-actions">
                 <Link href="/admin/orders" className="admin-dashboard-hero-action admin-dashboard-hero-action--primary"><ShoppingBag size={16}/> Open orders</Link>
                 {(profile.role === "owner" || profile.role === "store_manager") && <Link href="/admin/products" className="admin-dashboard-hero-action"><Package size={16}/> Products & stock</Link>}
+                {(profile.role === "owner" || profile.role === "store_manager") && <Link href="/admin/stockists" className="admin-dashboard-hero-action"><Store size={16}/> Stockists</Link>}
                 {(profile.role === "owner" || profile.role === "store_manager" || profile.role === "marketing_manager") && <Link href="/admin/affiliates" className="admin-dashboard-hero-action"><Users size={16}/> Affiliates</Link>}
               </div>
             </div>
