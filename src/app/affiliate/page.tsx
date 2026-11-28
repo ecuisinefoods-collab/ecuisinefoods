@@ -1,7 +1,7 @@
 "use client";
 import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowUpRight,BadgeCheck,BookOpen,Boxes,CheckCircle2,CircleDollarSign,FileText,LoaderCircle,LogOut,Megaphone,RefreshCw,Send,ShieldCheck,Target,TrendingUp,Wallet } from "lucide-react";
+import { ArrowUpRight,BadgeCheck,BookOpen,Boxes,CheckCircle2,ChevronRight,CircleDollarSign,ClipboardList,FileText,LayoutDashboard,LoaderCircle,LogOut,Megaphone,RefreshCw,Send,ShieldCheck,Target,TrendingUp,Trophy,UserRound,Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type Member={id:string;affiliate_code:string;affiliate_model:"reseller"|"commission";level:string;status:string;programme_start_date:string};
