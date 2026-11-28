@@ -19,6 +19,7 @@ const responsibilities = [
 export function AffiliateProgrammeApplicationForm() {
   const [fullName,setFullName]=useState("");
   const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
   const [phone,setPhone]=useState("");
   const [location,setLocation]=useState("");
   const [model,setModel]=useState<"reseller"|"commission">("reseller");
@@ -34,8 +35,12 @@ export function AffiliateProgrammeApplicationForm() {
     setError("");
     if (website.trim()) { setSuccess(true); return; }
     if (!accepted) { setError("Please read and accept the Affiliate Responsibilities & Commitment before submitting."); return; }
-    if (!supabase) { setError("Applications are temporarily unavailable. Please email ecuisinefoods@gmail.com."); return; }
+    if (!supabase) { setError("Registration is temporarily unavailable. Please email ecuisinefoods@gmail.com."); return; }
+    if (password.length < 8) { setError("Please choose a password with at least 8 characters."); return; }
     setBusy(true);
+    const {data:authData,error:authError}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{emailRedirectTo:`${window.location.origin}/affiliate`,data:{full_name:fullName.trim()}}});
+    if(authError){setBusy(false);setError(authError.message.includes("already registered")?"An account may already exist for this email. Please sign in or reset your password instead.":authError.message);return;}
+    if(authData.user?.identities?.length===0){setBusy(false);setError("An account already exists for this email. Please sign in or reset your password.");return;}
     const {error:submitError}=await supabase.from("affiliate_program_applications").insert({
       full_name:fullName.trim(),
       email:email.trim().toLowerCase(),
@@ -48,22 +53,22 @@ export function AffiliateProgrammeApplicationForm() {
       responsibilities_accepted_at:new Date().toISOString()
     });
     setBusy(false);
-    if(submitError){setError("We could not submit your application. Please try again or email ecuisinefoods@gmail.com. If this continues, the programme team may need to finish enabling the updated application form.");return;}
+    if(submitError){setError("Your sign-up account may have been created, but we could not complete your affiliate registration. Please contact ecuisinefoods@gmail.com before trying again.");return;}
     setSuccess(true);
-    setFullName("");setEmail("");setPhone("");setLocation("");setNote("");setAccepted(false);
+    setFullName("");setEmail("");setPassword("");setPhone("");setLocation("");setNote("");setAccepted(false);
   }
 
   if(success) return <div role="status" className="rounded-3xl border border-[#dce9dc] bg-white p-7 shadow-xl shadow-[#163b28]/[.06] sm:p-9">
     <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#e7f3e8] text-[#176044]"><CheckCircle2 size={27}/></span>
-    <h2 className="mt-5 text-2xl font-black text-[#173c2b]">Your application has been received.</h2>
-    <p className="mt-3 text-sm leading-7 text-[#66796c]">Thank you for your interest in the eCuisinefoods Affiliate Programme. Our team will review your details and contact you about the next steps. Submission does not mean automatic approval.</p>
-    <button type="button" onClick={()=>setSuccess(false)} className="mt-6 rounded-xl border border-[#dce5db] px-4 py-3 text-xs font-bold text-[#315b43]">Submit another application</button>
+    <h2 className="mt-5 text-2xl font-black text-[#173c2b]">Your registration has been received.</h2>
+    <p className="mt-3 text-sm leading-7 text-[#66796c]">Thank you for creating your affiliate account. Please check your email to confirm your address. Your registration will remain pending until management reviews and approves it. Account creation does not activate affiliate membership.</p>
+    <button type="button" onClick={()=>setSuccess(false)} className="mt-6 rounded-xl border border-[#dce5db] px-4 py-3 text-xs font-bold text-[#315b43]">Register another affiliate</button>
   </div>;
 
   return <form onSubmit={submit} className="rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
-    <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Application</p>
-    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Tell us how you would like to participate</h2>
-    <p className="mt-2 text-xs leading-6 text-[#748277]">Choose the model that best describes your interest. Final commercial terms are confirmed individually after review.</p>
+    <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Create your affiliate account</p>
+    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the eCuisinefoods Affiliate Programme</h2>
+    <p className="mt-2 text-xs leading-6 text-[#748277]">Choose your preferred affiliate model, create your sign-in details and review the responsibilities before registering. Final commercial terms are confirmed after approval.</p>
     <fieldset className="mt-6 grid gap-3 sm:grid-cols-2">
       <legend className="mb-3 text-xs font-bold text-[#405648]">Preferred affiliate model</legend>
       <label className={`cursor-pointer rounded-2xl border p-4 ${model==="reseller"?"border-[#2f7650] bg-[#f0f6ee]":"border-[#dce5db] bg-white"}`}>
@@ -84,6 +89,9 @@ export function AffiliateProgrammeApplicationForm() {
       <label className="text-xs font-bold text-[#405648]">Email address *
         <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="you@example.com"/>
       </label>
+      <label className="text-xs font-bold text-[#405648]">Create password *
+        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="At least 8 characters"/>
+      </label>
       <label className="text-xs font-bold text-[#405648]">Phone / WhatsApp *
         <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="+234 ..."/>
       </label>
@@ -98,7 +106,7 @@ export function AffiliateProgrammeApplicationForm() {
     <section className="mt-7 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 shrink-0 text-[#477554]" size={22}/>
-        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before applying</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing to the brand and its community, not only making sales. Please read the expectations below. Specific activity schedules and campaign instructions will be communicated by the programme team.</p></div>
+        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing to the brand and its community, not only making sales. Please read the expectations below. Specific activity schedules and campaign instructions will be communicated by the programme team.</p></div>
       </div>
       <div className="mt-5 space-y-4">
         {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e7f0e4] text-[10px] font-black text-[#315b43]">{index+1}</span><div><p className="text-xs font-extrabold text-[#294232]">{title}</p><p className="mt-1 text-xs leading-5 text-[#718174]">{description}</p></div></div>)}
@@ -113,8 +121,8 @@ export function AffiliateProgrammeApplicationForm() {
     <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
     {error?<p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</p>:null}
     <button type="submit" disabled={busy||!accepted} className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#084f39] disabled:opacity-50 sm:w-auto">
-      {busy?<><LoaderCircle size={16} className="animate-spin"/> Submitting…</>:<>Submit application <Send size={15}/></>}
+      {busy?<><LoaderCircle size={16} className="animate-spin"/> Creating account…</>:<>Create account & register <Send size={15}/></>}
     </button>
-    <p className="mt-4 text-[10px] leading-5 text-[#8c998d]">We collect only the information needed to review your application. Bank details are not requested on this public form. All applications are subject to management approval.</p>
+    <p className="mt-4 text-[10px] leading-5 text-[#8c998d]">We collect only the information needed to review your application. Bank details are not requested on this public form. All registrations are subject to management approval. Your account remains pending until approved.</p>
   </form>;
 }
