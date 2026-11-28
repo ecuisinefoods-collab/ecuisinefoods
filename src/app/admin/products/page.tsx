@@ -2,12 +2,13 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Eye, EyeOff, LoaderCircle, Package, Pencil, Plus, Save, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Eye, EyeOff, ImagePlus, LoaderCircle, Package, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BrandLogoUploader } from "@/components/brand-logo-uploader";
 
 type Variant = { id: string; product_id: string; pack_size: string; price: number; sale_price: number | null; sale_starts_at: string | null; sale_ends_at: string | null; stock_quantity: number };
-type Product = { id: string; name: string; slug: string; category: string; short_description: string | null; description: string | null; ingredients: string | null; highlights: string[] | null; usage_instructions: string | null; storage_instructions: string | null; allergy_info: string | null; nutrition_info: unknown; image_url: string | null; is_featured: boolean; is_active: boolean; product_variants: Variant[] };
+type GalleryImage = { id: string; url: string; storage_path: string; alt_text: string };
+type Product = { id: string; name: string; slug: string; category: string; short_description: string | null; description: string | null; ingredients: string | null; highlights: string[] | null; usage_instructions: string | null; storage_instructions: string | null; allergy_info: string | null; nutrition_info: unknown; image_url: string | null; gallery_images: GalleryImage[] | null; is_featured: boolean; is_active: boolean; product_variants: Variant[] };
 type ProductDraft = { name: string; slug: string; category: string; short_description: string; description: string; ingredients: string; highlights: string; usage_instructions: string; storage_instructions: string; allergy_info: string; nutrition_info: string; image_url: string; is_featured: boolean; is_active: boolean };
 type VariantDraft = { pack_size: string; price: string; stock_quantity: string; discount_percent: string; sale_starts_at: string; sale_ends_at: string };
 const blankProduct: ProductDraft = { name: "", slug: "", category: "Tom Brown / Cereal", short_description: "", description: "", ingredients: "", highlights: "", usage_instructions: "", storage_instructions: "", allergy_info: "", nutrition_info: "", image_url: "", is_featured: false, is_active: true };
@@ -30,6 +31,7 @@ export default function ProductsAdminPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState<Record<string, boolean>>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "paused">("all");
   const filteredProducts = products.filter(product => {
@@ -49,7 +51,7 @@ export default function ProductsAdminPage() {
     }
     setAuthorized(true);
     setRole(profile.role);
-    const { data, error: queryError } = await supabase.from("products").select("id,name,slug,category,short_description,description,ingredients,highlights,usage_instructions,storage_instructions,allergy_info,nutrition_info,image_url,is_featured,is_active,product_variants(id,product_id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)").order("created_at", { ascending: false });
+    const { data, error: queryError } = await supabase.from("products").select("id,name,slug,category,short_description,description,ingredients,highlights,usage_instructions,storage_instructions,allergy_info,nutrition_info,image_url,gallery_images,is_featured,is_active,product_variants(id,product_id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)").order("created_at", { ascending: false });
     if (queryError) setError(queryError.message);
     else setProducts((data ?? []) as Product[]);
     setLoading(false);
@@ -72,6 +74,137 @@ export default function ProductsAdminPage() {
     if (uploadError) setError(uploadError.message);
     else { const { data } = supabase.storage.from("product-images").getPublicUrl(path); setDraft(current => ({ ...current, image_url: data.publicUrl })); setMessage("Image uploaded. Save the product to publish it."); }
     setUploadingImage(false);
+  };
+
+  const galleryFor = (product: Product): GalleryImage[] =>
+    Array.isArray(product.gallery_images)
+      ? product.gallery_images.filter(image => image && typeof image.url === "string" && typeof image.storage_path === "string")
+      : [];
+
+  const uploadProductGalleryImages = async (productId: string, fileList: FileList | null) => {
+    if (!supabase || !authorized || !fileList?.length) return;
+    const files = Array.from(fileList);
+    const invalidFile = files.find(file =>
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024
+    );
+    if (invalidFile) {
+      setError("Gallery images must be JPEG, PNG or WebP files, each no larger than 5 MB.");
+      return;
+    }
+    const product = products.find(item => item.id === productId);
+    if (!product) {
+      setError("Refresh the catalogue and try again.");
+      return;
+    }
+
+    setGalleryUploading(current => ({ ...current, [productId]: true }));
+    setError("");
+    setMessage("");
+    const existing = galleryFor(product);
+    const uploaded: GalleryImage[] = [];
+    let uploadFailure = "";
+
+    for (const file of files) {
+      const id = crypto.randomUUID();
+      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const storagePath = `products/${productId}/gallery/${id}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(storagePath, file, {
+          cacheControl: "31536000",
+          upsert: false,
+          contentType: file.type,
+        });
+      if (uploadError) {
+        uploadFailure = uploadError.message;
+        break;
+      }
+      const { data } = supabase.storage.from("product-images").getPublicUrl(storagePath);
+      uploaded.push({
+        id,
+        url: data.publicUrl,
+        storage_path: storagePath,
+        alt_text: `${product.name} — product image ${existing.length + uploaded.length + 1}`,
+      });
+    }
+
+    if (uploaded.length) {
+      const { error: saveError } = await supabase
+        .from("products")
+        .update({ gallery_images: [...existing, ...uploaded], updated_at: new Date().toISOString() })
+        .eq("id", productId)
+        .select("id")
+        .single();
+      if (saveError) {
+        const { error: cleanupError } = await supabase.storage
+          .from("product-images")
+          .remove(uploaded.map(image => image.storage_path));
+        setError(
+          cleanupError
+            ? "The gallery could not be saved, and uploaded files need cleanup: " + saveError.message
+            : "The gallery could not be saved. The temporary uploads were removed: " + saveError.message
+        );
+      } else {
+        setMessage(uploaded.length + " additional image" + (uploaded.length === 1 ? "" : "s") + " added to " + product.name + ".");
+        await load();
+      }
+    }
+    if (uploadFailure) setError(uploadFailure);
+    setGalleryUploading(current => ({ ...current, [productId]: false }));
+  };
+
+  const reorderGalleryImage = async (product: Product, index: number, direction: -1 | 1) => {
+    if (!supabase || !authorized) return;
+    const images = galleryFor(product);
+    const target = index + direction;
+    if (target < 0 || target >= images.length) return;
+    const next = [...images];
+    [next[index], next[target]] = [next[target], next[index]];
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ gallery_images: next, updated_at: new Date().toISOString() })
+      .eq("id", product.id);
+    if (updateError) setError(updateError.message);
+    else {
+      setMessage("Product gallery order updated.");
+      await load();
+    }
+  };
+
+  const saveGalleryAltText = async (product: Product, image: GalleryImage, value: string) => {
+    if (!supabase || !authorized) return;
+    const altText = value.trim() || product.name;
+    if (altText === image.alt_text) return;
+    const next = galleryFor(product).map(item =>
+      item.id === image.id ? { ...item, alt_text: altText } : item
+    );
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ gallery_images: next, updated_at: new Date().toISOString() })
+      .eq("id", product.id);
+    if (updateError) setError(updateError.message);
+    else {
+      setMessage("Image description updated.");
+      await load();
+    }
+  };
+
+  const removeGalleryImage = async (product: Product, image: GalleryImage) => {
+    if (!supabase || !authorized) return;
+    if (!window.confirm("Remove this image from the product gallery?")) return;
+    const next = galleryFor(product).filter(item => item.id !== image.id);
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ gallery_images: next, updated_at: new Date().toISOString() })
+      .eq("id", product.id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    const { error: removeError } = await supabase.storage.from("product-images").remove([image.storage_path]);
+    if (removeError) setError("The image was removed from the gallery, but its stored file could not be deleted: " + removeError.message);
+    else setMessage("Image removed from the product gallery.");
+    await load();
   };
 
   const saveProduct = async (event: FormEvent<HTMLFormElement>) => {
@@ -207,6 +340,61 @@ export default function ProductsAdminPage() {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] text-[#849080]">Discounts apply to this pack size only. Leave discount at 0 for the regular price.</p><div className="flex gap-2"><button disabled={saving} className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#245b42] px-3 py-2 text-[10px] font-bold text-white"><Plus size={12}/>{editingVariants[product.id]?"Update this pack":"Add pack to this product"}</button>{editingVariants[product.id]&&<button type="button" onClick={()=>cancelVariantEdit(product.id)} className="text-[10px] font-bold text-[#738071]">Cancel edit</button>}</div></div>
             </form>
+          </div>
+          <div className="mt-4 border-t border-[#edf0eb] pt-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-bold text-[#405744]">Product image gallery</h4>
+                <p className="mt-1 text-[10px] text-[#899487]">These extra photos appear when customers open this product. The main product photo above remains the catalogue cover.</p>
+              </div>
+              <span className="rounded-full bg-[#eef4eb] px-3 py-1.5 text-[10px] font-bold text-[#42664a]">{galleryFor(product).length} additional</span>
+            </div>
+            <label className="flex min-h-16 cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-[#b9cbb6] bg-[#f7faf5] px-4 py-4 text-center text-xs font-semibold text-[#42664a] transition hover:bg-[#eef5eb]">
+              {galleryUploading[product.id] ? <LoaderCircle size={17} className="animate-spin"/> : <ImagePlus size={18}/>}
+              <span>{galleryUploading[product.id] ? "Uploading gallery images…" : "Choose multiple product images"}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                disabled={Boolean(galleryUploading[product.id])}
+                onChange={event => {
+                  const selectedFiles = event.target.files;
+                  void uploadProductGalleryImages(product.id, selectedFiles);
+                  event.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+            <p className="mt-2 text-[10px] leading-4 text-[#899487]">You can select several photos at once. JPEG, PNG and WebP are supported, up to 5 MB per image.</p>
+            {galleryFor(product).length > 0 ? (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {galleryFor(product).map((image, index) => (
+                  <div key={image.id} className="min-w-0 overflow-hidden rounded-xl border border-[#e5ebe2] bg-[#fbfcfa]">
+                    <div className="relative aspect-square bg-[#f1f5ed]">
+                      <img src={image.url} alt={image.alt_text || product.name} className="h-full w-full object-contain p-2"/>
+                      <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-1 text-[9px] font-bold text-[#42664a] shadow-sm">{index + 1}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-1 border-t border-[#edf0eb] p-2">
+                      <input
+                        type="text"
+                        maxLength={180}
+                        defaultValue={image.alt_text || product.name}
+                        aria-label={`Image description for ${product.name}, image ${index + 1}`}
+                        onBlur={event => void saveGalleryAltText(product, image, event.currentTarget.value)}
+                        className="min-w-0 w-full rounded-md border border-transparent bg-transparent px-1 py-1 text-[9px] font-semibold text-[#667565] outline-none focus:border-[#cbdcc7] focus:bg-white"
+                      />
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button type="button" onClick={() => void reorderGalleryImage(product, index, -1)} disabled={index === 0} aria-label="Move image earlier" className="grid h-7 w-7 place-items-center rounded-md border border-[#dfe7dc] bg-white text-[#42664a] disabled:opacity-30"><ArrowUp size={12}/></button>
+                        <button type="button" onClick={() => void reorderGalleryImage(product, index, 1)} disabled={index === galleryFor(product).length - 1} aria-label="Move image later" className="grid h-7 w-7 place-items-center rounded-md border border-[#dfe7dc] bg-white text-[#42664a] disabled:opacity-30"><ArrowDown size={12}/></button>
+                        <button type="button" onClick={() => void removeGalleryImage(product, image)} aria-label="Remove image from gallery" className="grid h-7 w-7 place-items-center rounded-md border border-[#f0dfdc] bg-white text-[#a05f54]"><X size={12}/></button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 rounded-xl bg-[#f8faf6] px-3 py-3 text-center text-[10px] text-[#899487]">No additional images yet. Upload more views of this product here.</p>
+            )}
           </div>
         </article>)}
       </section>

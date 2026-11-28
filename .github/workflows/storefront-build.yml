@@ -28,5 +28,9 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Lint product gallery and admin editor
+        run: npx eslint src/app/admin/products/page.tsx 'src/app/products/[slug]/page.tsx' src/components/product-image-gallery.tsx
       - name: Build Next.js application
         run: npm run build:ci
