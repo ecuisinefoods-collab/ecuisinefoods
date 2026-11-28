@@ -23,6 +23,7 @@ const groups: NavGroup[] = [
   ]},
   { label: "Sales & fulfilment", icon: ShoppingBag, items: [
     { label: "Customer orders", href: "/admin/orders", icon: ClipboardList, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
+    { label: "Stockist directory", href: "/admin/stockists", icon: Store, roles: ["owner", "store_manager"] },
     { label: "Manual & offline sales", href: "/admin/manual-sales", icon: ShoppingBag, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
     { label: "Delivery setup", href: "/admin/delivery", icon: Truck, roles: ["owner", "store_manager"] },
     { label: "Pickup locations", href: "/admin/pickups", icon: MapPin, roles: ["owner", "store_manager"] },
