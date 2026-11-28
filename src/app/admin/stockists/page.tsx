@@ -48,7 +48,6 @@ export default function StockistsPage() {
   const [form, setForm] = useState<StockistForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [role, setRole] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -78,7 +77,6 @@ export default function StockistsPage() {
       return;
     }
     setCurrentUserId(user.id);
-    setRole(admin.role);
     const { data, error: queryError } = await supabase
       .from("stockists")
       .select("id,stockist_code,business_name,contact_person,phone,email,state,city,address,notes,status,created_at,updated_at")
