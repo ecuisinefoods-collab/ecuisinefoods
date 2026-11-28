@@ -52,7 +52,7 @@ export default function AffiliatePortalPage(){
    const accountEmail=session.user.email?.trim().toLowerCase();
    if(accountEmail){
     await supabase.rpc("claim_ecuisine_affiliate_application");
-    const {data:application,error:applicationError}=await supabase.from("affiliate_program_applications").select("id,full_name,email,requested_model,status,created_at").eq("user_id",session.user.id).maybeSingle();
+    const {data:application,error:applicationError}=await supabase.from("affiliate_program_applications").select("id,full_name,email,requested_model,status,created_at").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(applicationError){setError("We could not load your application. Please refresh or contact the programme team.");setLoading(false);return;}
     if(application){setApplicant(application as Application);setMember(null);setLoading(false);return;}
    }
