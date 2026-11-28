@@ -2426,6 +2426,12 @@ html, body {
     top: auto;
   }
   .affiliate-portal-shell > div { padding-inline: 18px; }
+  .affiliate-portal-shell input:not([type="checkbox"]):not([type="radio"]),
+  .affiliate-portal-shell select,
+  .affiliate-portal-shell textarea,
+  .admin-layout-content input:not([type="checkbox"]):not([type="radio"]),
+  .admin-layout-content select,
+  .admin-layout-content textarea { min-height: 44px; }
 }
 
 @media (max-width: 639px) {
@@ -2475,13 +2481,13 @@ html, body {
     width: 100%;
     justify-content: flex-start;
   }
-  .affiliate-portal-shell form button[type="submit"] {
+  .affiliate-portal-shell form button {
     width: 100%;
     min-height: 46px;
     justify-content: center;
   }
   .admin-global-mobile-top { flex-wrap: wrap; }
-  .admin-global-mobile-menu { grid-template-columns: 1fr; }
+  .admin-global-mobile-nav .admin-global-mobile-menu { grid-template-columns: 1fr; }
   .admin-global-mobile-group:has(nav) { grid-column: 1 / -1; }
   .admin-global-mobile-group-toggle { min-height: 44px; }
   .admin-global-mobile-nav .admin-global-mobile-group nav .admin-global-link { min-height: 44px; }
