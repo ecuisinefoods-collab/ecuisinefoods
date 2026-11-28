@@ -192,7 +192,7 @@ export default function AdminPage() {
     { label: "Reports & analytics", description: "Review business activity and performance trends.", href: "/admin/analytics", icon: BarChart3, roles: ["owner","store_manager","finance_officer","analyst"] },
   ].filter(item => item.roles.includes(profile.role));
 
-  const firstName = profile.display_name?.trim().split(/\\s+/)[0] || (profile.role === "owner" ? "there" : "there");
+  const firstName = profile.display_name?.trim().split(/\s+/)[0] || "there";
 
 
 
