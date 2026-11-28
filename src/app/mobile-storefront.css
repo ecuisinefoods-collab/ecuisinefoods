@@ -461,3 +461,25 @@
   .ec-shop-page .cartArtwork,
   .ec-shop-page .cartNote { animation: none !important; }
 }
+
+
+@media (max-width: 639px) {
+  /* When only one live product exists, let it read as an intentional feature. */
+  .ec-product-grid > article:only-child {
+    grid-column: 1 / -1;
+    width: min(100%, 380px);
+    justify-self: center;
+  }
+  .ec-product-grid > article:only-child .ec-product-card-image {
+    aspect-ratio: 1 / .78 !important;
+    padding: 15px !important;
+  }
+  .ec-product-grid > article:only-child > div:last-child { padding: 16px !important; }
+  .ec-product-grid > article:only-child h3 { font-size: 16px; line-height: 1.3; }
+  .ec-product-grid > article:only-child p.line-clamp-2 { font-size: 11px; }
+  .ec-product-grid > article:only-child .whitespace-nowrap { font-size: 19px !important; }
+  .ec-product-grid > article:only-child .ec-shop-buy-button {
+    min-height: 47px;
+    font-size: 10px;
+  }
+}
