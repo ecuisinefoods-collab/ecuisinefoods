@@ -240,7 +240,7 @@ export default async function HomePage() {
             <div><p className="ec-kicker">Customer favourites</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Best sellers & featured</h2><p className="mt-2 text-sm text-[#748277]">Discover the products currently available in our store.</p></div>
             <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop all <ArrowRight size={14} /></Link>
           </div>
-          {featured.length ? <div className="mt-6"><ProductCatalog products={catalog(featured)} /></div> : <div className="ec-home-empty mt-6"><ShoppingBasket size={25} /><strong>Our first collection is taking shape.</strong><span>New products will appear here as they are added to the shop.</span><Link href="/shop">Visit the shop <ArrowRight size={14} /></Link></div>}
+          {featured.length ? <div className="mt-6"><ProductCatalog products={catalog(featured)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><ShoppingBasket size={25} /><strong>Our first collection is taking shape.</strong><span>New products will appear here as they are added to the shop.</span><Link href="/shop">Visit the shop <ArrowRight size={14} /></Link></div>}
         </div>
       </section>
 
@@ -262,7 +262,7 @@ export default async function HomePage() {
             <div><p className="ec-kicker">Fresh from the catalogue</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">New arrivals</h2><p className="mt-2 text-sm text-[#748277]">See what's new at eCuisine.</p></div>
             <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Explore all <ArrowRight size={14} /></Link>
           </div>
-          {latest.length ? <div className="mt-6"><ProductCatalog products={catalog(latest)} /></div> : <div className="ec-home-empty mt-6"><Sparkles size={25} /><strong>New products are on the way.</strong><span>We'll show new arrivals here as soon as they are available.</span></div>}
+          {latest.length ? <div className="mt-6"><ProductCatalog products={catalog(latest)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><Sparkles size={25} /><strong>New products are on the way.</strong><span>We'll show new arrivals here as soon as they are available.</span></div>}
         </div>
       </section>
 
@@ -272,7 +272,7 @@ export default async function HomePage() {
             <div><p className="ec-kicker">Worth a closer look</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Special offers & discounts</h2></div>
             <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop deals <ArrowRight size={14} /></Link>
           </div>
-          {discounted.length ? <div className="mt-6"><ProductCatalog products={catalog(discounted)} /></div> : <div className="ec-home-empty mt-6"><BadgePercent size={25} /><strong>There are no product markdowns right now.</strong><span>Check back for special prices and limited-time deals.</span></div>}
+          {discounted.length ? <div className="mt-6"><ProductCatalog products={catalog(discounted)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><BadgePercent size={25} /><strong>There are no product markdowns right now.</strong><span>Check back for special prices and limited-time deals.</span></div>}
         </div>
       </section>
 
