@@ -37,7 +37,7 @@ type ApprovalResult = {
 };
 
 const reviewStatuses: Exclude<ApplicationStatus, "approved">[] = ["submitted","under_review","rejected","withdrawn"];
-const label = (value:string) => value.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+const label = (value:string) => value.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 
 export default function AffiliateRegistrationsPage() {
   const [items,setItems]=useState<Application[]>([]);
