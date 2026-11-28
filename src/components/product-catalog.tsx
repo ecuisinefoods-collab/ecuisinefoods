@@ -13,7 +13,7 @@ const KEY = "ecuisinefoods-cart-v1";
 function readCart(): CartItem[] { try { return JSON.parse(localStorage.getItem(KEY) || "[]") as CartItem[]; } catch { return []; } }
 const money = (n:number) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
-export function ProductCatalog({ products, initialCategory = "All products", initialSearch = "" }: { products: Product[]; initialCategory?: string; initialSearch?: string }) {
+export function ProductCatalog({ products, initialCategory = "All products", initialSearch = "", showToolbar = true }: { products: Product[]; initialCategory?: string; initialSearch?: string; showToolbar?: boolean }) {
   const [cart,setCart]=useState<CartItem[]>([]);
   const [filter,setFilter]=useState(initialCategory);
   const [availability,setAvailability]=useState<"all"|"in-stock"|"on-sale">("all");
@@ -85,7 +85,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
   const remainingSelectedStock=selectedVariant?Math.max(0,selectedVariant.stock_quantity-selectedAlreadyInCart):0;
 
   return <><div className="ec-catalogue">
-    <div className="ec-catalogue-toolbar rounded-3xl border bg-white p-3 shadow-sm sm:p-4">
+    {showToolbar && <div className="ec-catalogue-toolbar rounded-3xl border bg-white p-3 shadow-sm sm:p-4">
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_auto]">
         <label className="ec-catalogue-search flex min-w-0 items-center gap-3 rounded-2xl border px-4 py-3.5">
           <Search size={18} className="shrink-0"/>
@@ -112,7 +112,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
         {([{id:"all",label:"All availability"},{id:"in-stock",label:"In stock"},{id:"on-sale",label:"On offer"}] as const).map(option=><button type="button" key={option.id} onClick={()=>setAvailability(option.id)} aria-pressed={availability===option.id} className={"ec-availability-chip "+(availability===option.id?"is-active":"")}>{option.label}</button>)}
         {(filter!=="All products"||availability!=="all"||search)&&<button type="button" onClick={()=>{setSearch("");setFilter("All products");setAvailability("all");}} className="ml-auto text-[11px] font-extrabold text-[#9a792e]">Reset filters</button>}
       </div>
-    </div>
+    </div>}
 
     {notice&&<p role="status" className="mt-4 flex items-center gap-2 rounded-2xl border border-[#dcebd8] bg-[#f1f8ed] px-4 py-3 text-sm font-semibold text-[#245b42]"><Check size={16}/>{notice}</p>}
 
