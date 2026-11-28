@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { ProductCatalog } from "@/components/product-catalog";
 import { CustomerReviews } from "@/components/customer-reviews";
+import { ProductImageGallery, type ProductGalleryImage } from "@/components/product-image-gallery";
 
 export const dynamic="force-dynamic";
 
@@ -16,9 +17,19 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
   const {slug}=await params;
   if(!supabase)notFound();
   const {data:product}=await supabase.from("products")
-    .select("id,name,slug,category,short_description,description,highlights,ingredients,nutrition_info,usage_instructions,storage_instructions,allergy_info,image_url,is_featured,product_variants(id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)")
+    .select("id,name,slug,category,short_description,description,highlights,ingredients,nutrition_info,usage_instructions,storage_instructions,allergy_info,image_url,gallery_images,is_featured,product_variants(id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)")
     .eq("slug",slug).eq("is_active",true).maybeSingle();
   if(!product)notFound();
+
+  const additionalImages = Array.isArray(product.gallery_images)
+    ? (product.gallery_images as ProductGalleryImage[]).filter(image =>
+        image && typeof image.url === "string" && /^https?:\\/\\//i.test(image.url)
+      )
+    : [];
+  const galleryImages: ProductGalleryImage[] = [
+    ...(product.image_url ? [{ id: "cover", url: product.image_url, alt_text: product.name }] : []),
+    ...additionalImages.filter(image => image.url !== product.image_url),
+  ];
 
   const variants=(product.product_variants??[]) as Variant[];
   const available=variants.filter(variant=>variant.stock_quantity>0);
@@ -47,13 +58,10 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
 
       <div className="ec-product-detail-grid mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:items-start xl:gap-8">
         <div className="ec-product-gallery rounded-[1.8rem] border p-2 shadow-sm sm:p-3 xl:p-4">
-          <div className="ec-product-image-stage relative flex aspect-[1.08/1] min-h-[340px] items-center justify-center overflow-hidden rounded-[1.35rem] p-3 sm:min-h-[520px] sm:p-5 xl:min-h-[680px] xl:p-7">
-            <div className="ec-product-image-orb"/>
-            {product.image_url
-              ?<img src={product.image_url} alt={product.name} className="relative z-10 max-h-[640px] w-full max-w-full object-contain drop-shadow-[0_24px_24px_rgba(34,36,22,.18)]"/>
-              :<div className="relative z-10 max-w-sm text-center"><span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white text-[#087f5b] shadow-lg"><PackageCheck size={34}/></span><p className="mt-5 text-[10px] font-black uppercase tracking-[.22em] text-[#9a792e]">eCuisinefoods product</p><p className="mt-2 text-2xl font-black text-[#315b43]">{product.name}</p><p className="mt-2 text-xs font-semibold text-[#8a9689]">Product photography coming soon</p></div>}
-            <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider text-[#48624d]"><Leaf size={12}/> {product.category}</span>
-            {product.is_featured&&<span className="absolute bottom-4 left-4 inline-flex items-center gap-1 rounded-full bg-[#fff1bf] px-3 py-2 text-[9px] font-black text-[#7c5a0b]"><Sparkles size={11}/> Featured product</span>}
+          <div className="relative">
+            <ProductImageGallery images={galleryImages} productName={product.name}/>
+            <span className="absolute left-4 top-4 z-30 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider text-[#48624d]"><Leaf size={12}/> {product.category}</span>
+            {product.is_featured&&<span className="absolute bottom-4 left-4 z-30 inline-flex items-center gap-1 rounded-full bg-[#fff1bf] px-3 py-2 text-[9px] font-black text-[#7c5a0b]"><Sparkles size={11}/> Featured product</span>}
           </div>
           <div className="ec-product-gallery-note mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3">
             <span className="inline-flex items-center gap-2 text-[10px] font-bold text-[#69806b]"><ShieldCheck size={14}/> Product details from eCuisinefoods</span>
