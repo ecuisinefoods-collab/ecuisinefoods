@@ -135,9 +135,17 @@ export default function ProductsAdminPage() {
         .eq("id", productId)
         .select("id")
         .single();
-      if (saveError) setError("Images uploaded, but the gallery could not be saved: " + saveError.message);
-      else {
-        setMessage(`${uploaded.length} additional image${uploaded.length === 1 ? "" : "s"} added to ${product.name}.`);
+      if (saveError) {
+        const { error: cleanupError } = await supabase.storage
+          .from("product-images")
+          .remove(uploaded.map(image => image.storage_path));
+        setError(
+          cleanupError
+            ? "The gallery could not be saved, and uploaded files need cleanup: " + saveError.message
+            : "The gallery could not be saved. The temporary uploads were removed: " + saveError.message
+        );
+      } else {
+        setMessage(uploaded.length + " additional image" + (uploaded.length === 1 ? "" : "s") + " added to " + product.name + ".");
         await load();
       }
     }
