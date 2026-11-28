@@ -163,6 +163,24 @@ export default function ProductsAdminPage() {
     }
   };
 
+  const saveGalleryAltText = async (product: Product, image: GalleryImage, value: string) => {
+    if (!supabase || !authorized) return;
+    const altText = value.trim() || product.name;
+    if (altText === image.alt_text) return;
+    const next = galleryFor(product).map(item =>
+      item.id === image.id ? { ...item, alt_text: altText } : item
+    );
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ gallery_images: next, updated_at: new Date().toISOString() })
+      .eq("id", product.id);
+    if (updateError) setError(updateError.message);
+    else {
+      setMessage("Image description updated.");
+      await load();
+    }
+  };
+
   const removeGalleryImage = async (product: Product, image: GalleryImage) => {
     if (!supabase || !authorized) return;
     if (!window.confirm("Remove this image from the product gallery?")) return;
@@ -349,7 +367,14 @@ export default function ProductsAdminPage() {
                       <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-1 text-[9px] font-bold text-[#42664a] shadow-sm">{index + 1}</span>
                     </div>
                     <div className="flex items-center justify-between gap-1 border-t border-[#edf0eb] p-2">
-                      <span className="min-w-0 truncate text-[9px] font-semibold text-[#667565]">{image.alt_text || product.name}</span>
+                      <input
+                        type="text"
+                        maxLength={180}
+                        defaultValue={image.alt_text || product.name}
+                        aria-label={`Image description for ${product.name}, image ${index + 1}`}
+                        onBlur={event => void saveGalleryAltText(product, image, event.currentTarget.value)}
+                        className="min-w-0 w-full rounded-md border border-transparent bg-transparent px-1 py-1 text-[9px] font-semibold text-[#667565] outline-none focus:border-[#cbdcc7] focus:bg-white"
+                      />
                       <div className="flex shrink-0 items-center gap-1">
                         <button type="button" onClick={() => void reorderGalleryImage(product, index, -1)} disabled={index === 0} aria-label="Move image earlier" className="grid h-7 w-7 place-items-center rounded-md border border-[#dfe7dc] bg-white text-[#42664a] disabled:opacity-30"><ArrowUp size={12}/></button>
                         <button type="button" onClick={() => void reorderGalleryImage(product, index, 1)} disabled={index === galleryFor(product).length - 1} aria-label="Move image later" className="grid h-7 w-7 place-items-center rounded-md border border-[#dfe7dc] bg-white text-[#42664a] disabled:opacity-30"><ArrowDown size={12}/></button>
