@@ -16,45 +16,42 @@ type NavGroup = { label: string; icon: LucideIcon; items: NavItem[] };
 
 const staffRoles = ["owner", "store_manager", "finance_officer", "marketing_manager", "order_officer", "analyst", "affiliate_manager"];
 const groups: NavGroup[] = [
-  { label: "Operations & Production", icon: Boxes, items: [
+  { label: "Products & inventory", icon: Boxes, items: [
     { label: "Products & pack sizes", href: "/admin/products", icon: Package, roles: ["owner", "store_manager"] },
     { label: "Inventory & stock movements", href: "/admin/inventory", icon: Boxes, roles: ["owner", "store_manager", "analyst"] },
     { label: "Production batches", href: "/admin/production", icon: Activity, roles: ["owner", "store_manager", "analyst"] },
   ]},
-  { label: "Sales & Customer Relations", icon: ShoppingBag, items: [
+  { label: "Sales & fulfilment", icon: ShoppingBag, items: [
     { label: "Customer orders", href: "/admin/orders", icon: ClipboardList, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
     { label: "Manual & offline sales", href: "/admin/manual-sales", icon: ShoppingBag, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
-    { label: "Customer reviews", href: "/admin/reviews", icon: Star, roles: ["owner", "store_manager"] },
     { label: "Delivery setup", href: "/admin/delivery", icon: Truck, roles: ["owner", "store_manager"] },
     { label: "Pickup locations", href: "/admin/pickups", icon: MapPin, roles: ["owner", "store_manager"] },
     { label: "Checkout payment settings", href: "/admin/payments", icon: CreditCard, roles: ["owner", "store_manager"] },
-    { label: "Sales counter baseline", href: "/admin/sales-counter", icon: Activity, roles: ["owner"] },
+    { label: "Customer reviews", href: "/admin/reviews", icon: Star, roles: ["owner", "store_manager"] },
   ]},
-  { label: "Finance & Accounts", icon: Wallet, items: [
-    { label: "Financial records", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },
+  { label: "Affiliate programme", icon: Users, items: [
+    { label: "Applications & approvals", href: "/admin/affiliates", icon: ClipboardList, roles: ["owner", "store_manager", "marketing_manager"] },
+    { label: "Affiliate team & follow-ups", href: "/admin/affiliate-manager", icon: Users, roles: ["owner", "affiliate_manager"] },
+    { label: "Targets & rewards", href: "/admin/affiliate-performance", icon: Trophy, roles: ["owner"] },
+    { label: "Payout administration", href: "/admin/affiliate-payouts", icon: Wallet, roles: ["owner"] },
   ]},
-  { label: "Marketing & Growth", icon: Megaphone, items: [
+  { label: "Brand & marketing", icon: Megaphone, items: [
     { label: "Promotions & banners", href: "/admin/promotions", icon: Megaphone, roles: ["owner", "marketing_manager"] },
     { label: "Coupons", href: "/admin/coupons", icon: Tags, roles: ["owner", "marketing_manager"] },
     { label: "Media library", href: "/admin/storefront/media", icon: ImageIcon, roles: ["owner", "store_manager", "marketing_manager"] },
     { label: "Storefront editor", href: "/admin/storefront", icon: LayoutDashboard, roles: ["owner", "store_manager"] },
     { label: "Our story", href: "/admin/story", icon: Store, roles: ["owner", "store_manager", "marketing_manager"] },
-    { label: "Partnerships", href: "/admin/partnerships", icon: Handshake, roles: ["owner", "store_manager", "marketing_manager"] },
-    { label: "Affiliate programme", href: "/admin/affiliates", icon: Users, roles: ["owner", "store_manager", "marketing_manager"] },
-    { label: "Affiliate Sales & Growth", href: "/admin/affiliate-manager", icon: ClipboardList, roles: ["owner", "affiliate_manager"] },
-    { label: "Affiliate targets & rewards", href: "/admin/affiliate-performance", icon: Trophy, roles: ["owner"] },
-    { label: "Affiliate payout details", href: "/admin/affiliate-payouts", icon: Wallet, roles: ["owner"] },
-    { label: "Legacy partner records", href: "/admin/partners", icon: ClipboardList, roles: ["owner"] },
+    { label: "Partnership enquiries", href: "/admin/partnerships", icon: Handshake, roles: ["owner", "store_manager", "marketing_manager"] },
   ]},
-  { label: "Procurement & Supply", icon: Truck, items: [
-    { label: "Suppliers & raw materials", href: "/admin/procurement", icon: Truck, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
-  ] },
-  { label: "Administration & Human Resources", icon: ShieldCheck, items: [
-    { label: "Staff activities, meetings & tasks", href: "/admin/activities", icon: CalendarDays, roles: staffRoles },
+  { label: "Finance & accounts", icon: Wallet, items: [
+    { label: "Financial records", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },
+  ]},
+  { label: "People & administration", icon: ShieldCheck, items: [
+    { label: "Staff activities & tasks", href: "/admin/activities", icon: CalendarDays, roles: staffRoles },
     { label: "Team & permissions", href: "/admin/team", icon: ShieldCheck, roles: ["owner"] },
   ]},
-  { label: "Organisation-wide tools", icon: BarChart3, items: [
-    { label: "Central analytics", href: "/admin/analytics", icon: BarChart3, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
+  { label: "Insights & reports", icon: BarChart3, items: [
+    { label: "Business analytics", href: "/admin/analytics", icon: BarChart3, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
     { label: "Data exports", href: "/admin/exports", icon: Database, roles: ["owner"] },
     { label: "AI assistant & knowledge", href: "/admin/assistant", icon: Bot, roles: ["owner", "store_manager", "order_officer"] },
   ]},
@@ -114,21 +111,21 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const visibleGroups = groups.map(group => ({
     ...group,
     items: group.items.filter(item => !item.roles || item.roles.includes(identity?.role || "")),
-  })).filter(group => group.items.length > 0 || (identity?.role === "owner" && group.label === "Procurement & Supply"));
+  })).filter(group => group.items.length > 0);
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(href + "/");
 
   const renderGroupLinks = (group: NavGroup, mobile = false) => (
     <nav aria-label={group.label}>
-      {group.items.length ? group.items.map(item => (
+      {group.items.map(item => (
         <Link key={item.href} href={item.href} className={[
           "admin-global-link", isActive(item.href) ? "is-active" : "",
           mobile ? "admin-global-mobile-link" : "",
         ].filter(Boolean).join(" ")}>
           <item.icon size={16}/><span>{item.label}</span>
         </Link>
-      )) : <p className="px-4 py-3 text-xs leading-5 text-[#879487]">Supplier and purchase records will be added here. The department is ready for future use.</p>}
+      ))}
     </nav>
   );
 
@@ -139,7 +136,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           <aside className="admin-global-sidebar" aria-label="Admin workspace navigation">
             <Link href="/admin" className="admin-global-brand">
               <span className="admin-global-brand-mark">e</span>
-              <span><strong>eCuisine</strong><small>Founder workspace</small></span>
+              <span><strong>eCuisinefoods</strong><small>Business workspace</small></span>
             </Link>
             <div className="admin-global-overview">
               <span className="admin-global-section-label">Workspace</span>
@@ -168,7 +165,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           </aside>
           <div className="admin-global-mobile-nav">
             <div className="admin-global-mobile-top">
-              <Link href="/admin" className="admin-global-mobile-brand"><span className="admin-global-brand-mark">e</span><strong>eCuisine Admin</strong></Link>
+              <Link href="/admin" className="admin-global-mobile-brand"><span className="admin-global-brand-mark">e</span><strong>eCuisinefoods</strong></Link>
               <span className="admin-global-mobile-role">{roleName(identity?.role || "admin")}</span>
             </div>
             <div className="admin-global-mobile-menu" aria-label="Admin menu">
