@@ -151,7 +151,7 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
 .admin-global-mobile-link.is-active,.admin-global-mobile-overview.is-active { background:rgba(255,255,255,.15)!important; color:#fff!important; }
 @media (min-width:1024px) {
   .admin-global-sidebar { width:276px!important; }
-  .admin-layout-content { margin-left:276px!important; }
+  .admin-shell-has-sidebar .admin-layout-content { padding-left:276px!important; }
 }
 @media (max-width:1023px) {
   .admin-global-mobile-nav { border-bottom:1px solid rgba(255,255,255,.1); }
