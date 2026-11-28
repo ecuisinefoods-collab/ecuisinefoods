@@ -2335,3 +2335,202 @@ input[type="submit"]:active:not(:disabled) {
   .admin-global-mobile-group-toggle,
   .admin-global-mobile-group-toggle .admin-global-group-chevron { transition:none!important; }
 }
+
+
+/* Cross-device layout optimisation: storefront, admin workspace and affiliate portal */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.ec-storefront,
+.ec-shop-page,
+.ec-product-page,
+.admin-shell-has-sidebar,
+.admin-layout-content,
+.affiliate-portal-shell {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-layout-content {
+  width: 100%;
+  overflow-x: clip;
+}
+.admin-layout-content > *,
+.admin-layout-content main,
+.affiliate-portal-shell section,
+.affiliate-portal-shell aside {
+  min-width: 0;
+}
+.site-header > div { width: 100%; min-width: 0; }
+.site-header nav {
+  min-width: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.site-header nav::-webkit-scrollbar { display: none; }
+.ec-storefront img,
+.ec-storefront video,
+.admin-layout-content img {
+  max-width: 100%;
+}
+.affiliate-portal-shell nav {
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.affiliate-portal-shell nav button { min-height: 44px; }
+.affiliate-portal-shell input,
+.affiliate-portal-shell select,
+.affiliate-portal-shell textarea,
+.admin-layout-content input,
+.admin-layout-content select,
+.admin-layout-content textarea {
+  max-width: 100%;
+}
+.admin-layout-content .overflow-x-auto {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.admin-layout-content table { max-width: 100%; }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Tablet storefront header: brand/actions above a full-width search and nav row. */
+  .site-header > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px 16px;
+  }
+  .site-header > div > .brand-lockup { grid-column: 1; grid-row: 1; min-width: 0; }
+  .site-header > div > form[role="search"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    order: initial;
+  }
+  .site-header > div > div { grid-column: 2; grid-row: 1; order: initial; }
+  .site-header > div > nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    order: initial;
+    justify-content: flex-start;
+  }
+  .admin-dashboard-root .admin-topbar-premium {
+    position: relative;
+    top: auto;
+  }
+  .admin-layout-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .affiliate-portal-shell > div { padding-inline: 18px; }
+  .affiliate-portal-shell input:not([type="checkbox"]):not([type="radio"]),
+  .affiliate-portal-shell select,
+  .affiliate-portal-shell textarea,
+  .admin-layout-content input:not([type="checkbox"]):not([type="radio"]),
+  .admin-layout-content select,
+  .admin-layout-content textarea { min-height: 44px; }
+}
+
+@media (max-width: 639px) {
+  .site-header > div {
+    gap: 10px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .site-header .brand-lockup { min-width: 0; }
+  .site-header .brand-lockup img {
+    max-width: min(40vw, 145px);
+    height: auto;
+  }
+  .site-header form[role="search"] {
+    min-width: 0;
+    max-width: none;
+    min-height: 44px;
+  }
+  .site-header form[role="search"] input { min-width: 0; font-size: 16px; }
+  .site-header nav { justify-content: flex-start; padding-inline: 3px; }
+  body:has(.mobile-store-nav) {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .mobile-store-nav { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
+
+  /* Touch-friendly controls and calm spacing on smaller phones. */
+  .ec-storefront input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .ec-storefront select,
+  .ec-storefront textarea,
+  .affiliate-portal-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .affiliate-portal-shell select,
+  .affiliate-portal-shell textarea,
+  .admin-layout-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .admin-layout-content select,
+  .admin-layout-content textarea {
+    font-size: 16px;
+  }
+  .affiliate-portal-shell > div {
+    padding: 12px 12px 20px;
+  }
+  .affiliate-portal-shell header {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+  .affiliate-portal-shell header > div:last-child {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .affiliate-portal-shell form button {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+  }
+  .admin-global-mobile-top { flex-wrap: wrap; }
+  .admin-global-mobile-nav .admin-global-mobile-menu { grid-template-columns: 1fr; }
+  .admin-global-mobile-group:has(nav) { grid-column: 1 / -1; }
+  .admin-global-mobile-group-toggle { min-height: 44px; }
+  .admin-global-mobile-nav .admin-global-mobile-group nav .admin-global-link { min-height: 44px; }
+  .admin-dashboard-root .admin-topbar-premium {
+    position: relative;
+    top: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .admin-dashboard-page .admin-dashboard-content { padding: 16px 12px 24px; }
+  .admin-dashboard-hero { margin-bottom: 20px; }
+  .admin-dashboard-section-heading { flex-wrap: wrap; gap: 10px; }
+  .admin-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-dashboard-metric { min-height: 118px; padding: 13px; }
+  .admin-dashboard-metric-value { font-size: clamp(18px, 5.8vw, 23px); }
+  .admin-layout-content .overflow-x-auto { width: 100%; }
+  .admin-layout-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .brand-lockup { gap: 8px; }
+  .site-header .brand-lockup .brand-emblem { width: 36px; height: 36px; }
+  .admin-global-mobile-top { padding-inline: 12px; }
+  .admin-global-mobile-menu { padding-inline: 12px; }
+  .affiliate-portal-shell > div { padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header nav,
+  .affiliate-portal-shell nav,
+  .admin-layout-content .overflow-x-auto { scroll-behavior: auto; }
+}
