@@ -26,7 +26,7 @@ export function SiteHeader() {
      <button type="submit" className="rounded-full bg-[#087f5b] px-3 py-1.5 text-[10px] font-extrabold text-white hover:bg-[#07543f]">Search</button>
     </form>
     <div className="site-header-actions order-2 flex items-center gap-2 sm:order-3">
-     <Link href="/account" aria-label="My account" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#dce8df] px-3 py-2.5 text-xs font-bold text-[#07543f] transition hover:bg-[#edf7ef]">
+     <Link href="/account" aria-label="My account" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#dce8df] px-3 py-2.5 text-xs font-bold text-[#07543f] transition hover:bg-[#edf7ef] sm:h-auto sm:w-auto">
       <UserRound size={16}/> <span className="hidden sm:inline">My account</span>
      </Link>
      <Link href="/cart" aria-label="Shopping cart" className="inline-flex items-center gap-2 rounded-full bg-[#087f5b] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#07543f]">
