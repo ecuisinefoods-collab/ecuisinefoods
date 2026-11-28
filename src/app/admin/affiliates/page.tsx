@@ -26,7 +26,7 @@ type Application = {
 const statuses: ApplicationStatus[] = ["submitted","under_review","approved","rejected","withdrawn"];
 const label = (value:string) => value.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 
-export default function AffiliateApplicationsPage() {
+export default function AffiliateRegistrationsPage() {
   const [items,setItems]=useState<Application[]>([]);
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState("");
@@ -38,7 +38,7 @@ export default function AffiliateApplicationsPage() {
     const {data:{session}}=await supabase.auth.getSession();
     if(!session){setError("Please sign in through the admin dashboard.");setLoading(false);return;}
     const {data:profile,error:profileError}=await supabase.from("admin_profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
-    if(profileError||!profile?.is_active||profile.role!=="owner"){setError("Only the account owner can review affiliate programme applications.");setLoading(false);return;}
+    if(profileError||!profile?.is_active||profile.role!=="owner"){setError("Only the account owner can review affiliate programme registrations.");setLoading(false);return;}
     setRole(profile.role);
     const {data,error:queryError}=await supabase.from("affiliate_program_applications").select("id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at").order("created_at",{ascending:false}).limit(250);
     if(queryError)setError(queryError.message);
