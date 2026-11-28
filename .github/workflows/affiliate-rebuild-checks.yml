@@ -72,11 +72,17 @@ jobs:
             supabase/migrations/20261128154500_affiliate_program_compliance_actions.sql \
             supabase/migrations/20261128160000_affiliate_program_referral_tracking.sql \
             supabase/migrations/20261128161000_affiliate_program_activation_commitment.sql \
-            supabase/migrations/20261128170000_retire_legacy_affiliate_application_access.sql
+            supabase/migrations/20261128170000_retire_legacy_affiliate_application_access.sql \
+            supabase/migrations/20261128185137_claim_affiliate_application_for_verified_account.sql \
+            supabase/migrations/20261128190532_prevent_duplicate_affiliate_application_claims.sql \
+            supabase/migrations/20261128190953_approve_and_activate_affiliate_application.sql \
+            supabase/migrations/20261128191103_private_affiliate_approval_and_backfill.sql
           do
             echo "Applying $migration"
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Assert expected tables and RPCs exist
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "select to_regclass('public.affiliate_program_members'), to_regclass('public.affiliate_program_manager_followups'), to_regprocedure('public.get_affiliate_program_leaderboard(date)'), to_regprocedure('public.get_affiliate_program_manager_roster(date)'), to_regclass('public.affiliate_program_participation_log'), to_regclass('public.affiliate_program_compliance_actions'), to_regprocedure('public.record_affiliate_program_referral_click(text,text,text)'), to_regprocedure('public.attach_affiliate_program_referral_to_order(bigint,text,text,text,text,text)'), to_regprocedure('public.affiliate_program_owner_set_member_status(uuid,text,text)'), (select column_name from information_schema.columns where table_schema='public' and table_name='affiliate_program_order_attributions' and column_name='tracking_code_hash'), (select column_name from information_schema.columns where table_schema='public' and table_name='affiliate_program_order_attributions' and column_name='tracking_code');"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "select to_regclass('public.affiliate_program_members'), to_regclass('public.affiliate_program_manager_followups'), to_regprocedure('public.get_affiliate_program_leaderboard(date)'), to_regprocedure('public.get_affiliate_program_manager_roster(date)'), to_regclass('public.affiliate_program_participation_log'), to_regclass('public.affiliate_program_compliance_actions'), to_regprocedure('public.record_affiliate_program_referral_click(text,text,text)'), to_regprocedure('public.attach_affiliate_program_referral_to_order(bigint,text,text,text,text,text)'), to_regprocedure('public.affiliate_program_owner_set_member_status(uuid,text,text)'), (select column_name from information_schema.columns where table_schema='public' and table_name='affiliate_program_order_attributions' and column_name='tracking_code_hash'), (select column_name from information_schema.columns where table_schema='public' and table_name='affiliate_program_order_attributions' and column_name='tracking_code'), to_regprocedure('public.claim_ecuisine_affiliate_application()'), to_regprocedure('public.affiliate_program_approve_application(uuid)'), to_regprocedure('private.affiliate_program_approve_application(uuid)');"
+      - name: Test owner approval activates an affiliate dashboard
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/affiliate-approval-activation-test.sql
