@@ -23,7 +23,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
 
   const additionalImages = Array.isArray(product.gallery_images)
     ? (product.gallery_images as ProductGalleryImage[]).filter(image =>
-        image && typeof image.url === "string" && /^https?:\\/\\//i.test(image.url)
+        image && typeof image.url === "string" && (image.url.startsWith("https://") || image.url.startsWith("http://"))
       )
     : [];
   const galleryImages: ProductGalleryImage[] = [
