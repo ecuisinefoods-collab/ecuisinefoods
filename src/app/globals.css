@@ -2425,6 +2425,13 @@ html, body {
     position: relative;
     top: auto;
   }
+  .admin-layout-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
   .affiliate-portal-shell > div { padding-inline: 18px; }
   .affiliate-portal-shell input:not([type="checkbox"]):not([type="radio"]),
   .affiliate-portal-shell select,
