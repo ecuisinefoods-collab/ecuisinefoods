@@ -2534,3 +2534,38 @@ html, body {
   .affiliate-portal-shell nav,
   .admin-layout-content .overflow-x-auto { scroll-behavior: auto; }
 }
+
+
+/* Product detail gallery: selectable image thumbnails with clear focus and active states. */
+.ec-product-gallery-view { min-width: 0; }
+.ec-product-gallery-thumbnails {
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bfd0bc transparent;
+}
+.ec-product-gallery-thumbnail {
+  border-color: #e3eadd;
+  box-shadow: 0 3px 10px rgba(30,72,41,.045);
+}
+.ec-product-gallery-thumbnail:hover {
+  border-color: #a9c5a6;
+  transform: translateY(-1px);
+}
+.ec-product-gallery-thumbnail.is-active {
+  border-color: #087f5b;
+  box-shadow: 0 0 0 2px rgba(8,127,91,.14), 0 6px 15px rgba(30,72,41,.08);
+}
+.ec-product-gallery-thumbnail:focus-visible,
+.ec-gallery-arrow:focus-visible {
+  outline: 3px solid rgba(242,198,77,.9);
+  outline-offset: 3px;
+}
+@media(max-width:639px){
+  .ec-product-gallery-thumbnails { gap: 8px; margin-top: 10px; }
+  .ec-product-gallery-thumbnail { width: 64px; height: 64px; border-radius: 11px; }
+  .ec-gallery-arrow { width: 34px; height: 34px; }
+  .ec-product-image-stage { border-radius: 16px; }
+}
+@media(prefers-reduced-motion:reduce){
+  .ec-product-gallery-thumbnail { transition:none!important; }
+}
