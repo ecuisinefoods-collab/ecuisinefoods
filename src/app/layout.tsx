@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
 import "./globals.css";
+import "./mobile-storefront.css";
 import { DiscountMascot } from "@/components/discount-mascot";
 import { MobileStoreNav } from "@/components/mobile-store-nav";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
