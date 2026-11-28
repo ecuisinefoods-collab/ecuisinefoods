@@ -98,7 +98,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
 
       <section id="reviews" className="mt-10 scroll-mt-28 sm:mt-14"><CustomerReviews productId={product.id}/></section>
 
-      {related.length>0&&<section className="mt-12 sm:mt-16"><div className="mb-5"><p className="ec-product-section-kicker">Keep exploring</p><h2 className="mt-2 text-2xl font-black text-[#173e2d] sm:text-3xl">More from {product.category}</h2></div><ProductCatalog products={related}/></section>}
+      {related.length>0&&<section className="mt-12 sm:mt-16"><div className="mb-5"><p className="ec-product-section-kicker">Keep exploring</p><h2 className="mt-2 text-2xl font-black text-[#173e2d] sm:text-3xl">More from {product.category}</h2></div><ProductCatalog products={related} showToolbar={false}/></section>}
       <div className="ec-product-assurance mt-10 flex items-start gap-3 rounded-2xl border p-5 sm:p-6"><ShieldCheck size={20} className="mt-0.5 shrink-0 text-[#47724e]"/><p className="text-sm leading-6 text-[#5d705f]">Your cart and checkout check the latest product stock before an order request is saved. Product prices, available pack sizes and any active sale are shown before you add the item.</p></div>
     </section>
   </main>;
