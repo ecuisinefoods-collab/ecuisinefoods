@@ -16,10 +16,10 @@ export default function AffiliatesPage() {
             <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl">Grow through trusted relationships. Build sales together.</h1>
             <p className="mt-5 max-w-xl text-sm leading-7 text-[#d4e0d5] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#affiliate-application" className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-5 py-3.5 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Apply to join <ArrowRight size={15}/></a>
+              <a href="#affiliate-registration" className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-5 py-3.5 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Sign up to join <ArrowRight size={15}/></a>
               <Link href="/about" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-xs font-bold text-white transition hover:bg-white/10">Discover eCuisinefoods</Link>
             </div>
-            <p className="mt-5 text-[11px] leading-5 text-[#a9bcae]">Every application is reviewed. Programme terms and access are confirmed by management before participation begins.</p>
+            <p className="mt-5 text-[11px] leading-5 text-[#a9bcae]">Create your account, confirm your email and await management approval before participating as an active affiliate.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <article className="rounded-3xl border border-white/10 bg-white/[.06] p-5 backdrop-blur">
@@ -55,11 +55,11 @@ export default function AffiliatesPage() {
         </div>
       </section>
 
-      <section id="affiliate-application" className="mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-5 pb-14 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
+      <section id="affiliate-registration" className="mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-5 pb-14 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
         <div className="lg:sticky lg:top-28">
           <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Start here</p>
           <h2 className="mt-3 text-3xl font-black leading-tight tracking-tight text-[#173c2b]">Let’s build meaningful growth together.</h2>
-          <p className="mt-4 text-sm leading-7 text-[#718174]">Choose the affiliate model that best suits you and send us your details. Our team will review your application and contact you about the next steps.</p>
+          <p className="mt-4 text-sm leading-7 text-[#718174]">Choose the affiliate model that best suits you and create your account. Your registration will be reviewed by management before your affiliate membership is activated.</p>
           <div className="mt-6 rounded-2xl border border-[#e2eadf] bg-[#edf4e9] p-5">
             <div className="flex items-center gap-2 text-sm font-extrabold text-[#315b3e]"><ShieldCheck size={16}/> Your information stays protected</div>
             <p className="mt-2 text-xs leading-6 text-[#6e806f]">Bank details are not collected on this public form. They are requested separately only when needed through an authorised process.</p>
