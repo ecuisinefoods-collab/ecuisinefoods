@@ -14,7 +14,7 @@ const searchPrompts = [
  "What would you like today?",
 ];
 
-export function SiteHeader({ hideSearch = false, hideActions = false, brandContent }: { hideSearch?: boolean; hideActions?: boolean; brandContent?: ReactNode }) {
+export function SiteHeader({ hideSearch = false, hideActions = false, hideNavigation = false, brandContent }: { hideSearch?: boolean; hideActions?: boolean; hideNavigation?: boolean; brandContent?: ReactNode }) {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [cartCount,setCartCount]=useState(0);
  const [search,setSearch]=useState("");
@@ -166,9 +166,11 @@ export function SiteHeader({ hideSearch = false, hideActions = false, brandConte
     </div>}
    </div>
 
+   {!hideNavigation && (
    <nav aria-label="Main navigation" className="site-header-desktop-nav mx-auto hidden w-full max-w-7xl items-center justify-center gap-x-7 overflow-x-auto border-t border-[#e9e3d2] px-5 pb-2 pt-2 text-xs font-bold text-[#435348] sm:flex">
     <Link className="nav-link" href="/">Home</Link><Link className="nav-link" href="/shop">Shop</Link><Link className="nav-link" href="/about">Our story</Link><Link className="nav-link" href="/faq">FAQs</Link><Link className="nav-link" href="/track">Track order</Link><Link className="nav-link" href="/contact">Contact</Link>
    </nav>
+   )}
   </header>
  );
 }

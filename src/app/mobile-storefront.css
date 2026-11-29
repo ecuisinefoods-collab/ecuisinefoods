@@ -4132,3 +4132,64 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     text-wrap:balance;
   }
 }
+
+
+/* Dedicated affiliate landing header: no storefront navigation, centred programme identity. */
+.affiliate-page .site-header {
+  background:linear-gradient(110deg,#101b15 0%,#173727 52%,#101b15 100%)!important;
+  border-bottom:1px solid rgba(205,174,111,.28)!important;
+  box-shadow:0 8px 24px rgba(10,25,17,.16);
+}
+.affiliate-page .site-header-main-row {
+  min-height:76px;
+  justify-content:center!important;
+}
+.affiliate-page .site-header .site-header-brand-content {
+  display:flex!important;
+  width:100%!important;
+  min-height:62px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:visible!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow {
+  min-height:42px!important;
+  padding:11px 23px!important;
+  gap:11px!important;
+  border:1px solid rgba(224,195,129,.72)!important;
+  background:linear-gradient(135deg,rgba(238,215,158,.13),rgba(255,255,255,.035))!important;
+  color:#f4dfaa!important;
+  box-shadow:0 7px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  font-size:11px!important;
+  letter-spacing:.2em!important;
+  text-shadow:0 1px 10px rgba(0,0,0,.22);
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+  color:#e8cb8b!important;
+  width:16px!important;
+  height:16px!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow-label {
+  color:#f4dfaa!important;
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header-main-row {
+    min-height:60px!important;
+    padding:7px 10px!important;
+  }
+  .affiliate-page .site-header .site-header-brand-content {
+    min-height:46px!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow {
+    min-height:36px!important;
+    max-width:calc(100vw - 32px)!important;
+    padding:8px 15px!important;
+    gap:8px!important;
+    font-size:9px!important;
+    letter-spacing:.15em!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+    width:14px!important;
+    height:14px!important;
+  }
+}
