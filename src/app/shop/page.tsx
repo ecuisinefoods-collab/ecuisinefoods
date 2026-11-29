@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { ProductCatalog } from "@/components/product-catalog";
 import { supabase } from "@/lib/supabase";
-import { ArrowLeft, ArrowRight, BadgePercent, ShoppingBasket } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShoppingBasket } from "lucide-react";
 import Link from "next/link";
 import styles from "./shop-cart-hero.module.css";
 import { shopCartImageSrc } from "./cart-image";
@@ -102,8 +102,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
     <section id="products" className="ec-shop-catalogue-section scroll-mt-28 py-10 sm:py-14">
       <div className="mx-auto max-w-7xl px-5">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="ec-shop-section-kicker">Shop the collection</p><h2 className="mt-2 text-3xl font-black tracking-tight text-[#183d2b] sm:text-4xl">Products available now</h2><p className="mt-2 text-sm text-[#758276]">Current prices and pack availability are taken from our live catalogue.</p></div>
-          <div className="flex flex-wrap gap-2 text-[10px] font-bold text-[#6d7e70]"><span className="rounded-full border border-[#dce8d8] bg-white px-3 py-2"><BadgePercent size={12} className="mr-1 inline"/> Live offers where available</span><span className="rounded-full border border-[#dce8d8] bg-white px-3 py-2">Prices in Nigerian naira</span></div>
+          <div><p className="ec-shop-section-kicker">Shop the collection</p><h2 className="mt-2 text-3xl font-black tracking-tight text-[#183d2b] sm:text-4xl">Products available now</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[#758276]">Explore our collection, view product details and choose the pack that works for you.</p></div>
         </div>
         <ProductCatalog products={catalog} initialCategory={initialCategory} initialSearch={initialSearch}/>
         {!products.length&&<p className="mt-5 text-center text-xs text-[#849184]">Our active product range will appear here as products are made available.</p>}
