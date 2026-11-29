@@ -16,18 +16,20 @@ export function ShopCartArtwork({
 }) {
   const gallery = images.filter(Boolean);
   const [activeIndex, setActiveIndex] = useState(0);
+  const galleryKey = gallery.join("|");
+  const galleryLength = gallery.length;
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [gallery.join("|")]);
+  }, [galleryKey]);
 
   useEffect(() => {
-    if (gallery.length < 2) return;
+    if (galleryLength < 2) return;
     const interval = window.setInterval(() => {
-      setActiveIndex(index => (index + 1) % gallery.length);
+      setActiveIndex(index => (index + 1) % galleryLength);
     }, 5500);
     return () => window.clearInterval(interval);
-  }, [gallery.length]);
+  }, [galleryLength]);
 
   if (!gallery.length) return null;
   const image = gallery[activeIndex % gallery.length];
