@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake, ChartNoAxesCombined, Boxes } from "lucide-react";
+import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake, TrendingUp, Boxes } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-programme-application-form";
 
@@ -28,7 +28,7 @@ export default function AffiliatesPage() {
                 <p className="mt-1 text-[10px] leading-5 text-[#b9cbbd]">Serve customers through authorised stock arrangements.</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#0d3022]/55 p-4 text-center">
-                <ChartNoAxesCombined size={19} className="mx-auto text-[#e7c96e]"/>
+                <TrendingUp size={19} className="mx-auto text-[#e7c96e]"/>
                 <p className="mt-2 text-xs font-extrabold text-white">Customer referrals</p>
                 <p className="mt-1 text-[10px] leading-5 text-[#b9cbbd]">Share your referral link and earn on eligible sales.</p>
               </div>
