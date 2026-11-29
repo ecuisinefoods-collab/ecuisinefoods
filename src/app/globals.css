@@ -3109,3 +3109,39 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .ec-page-loading-toast__spinner { animation: none; border-top-color: #087f5b; }
 }
+
+
+/* Stable product-card layout: keep the image link compact and the price/Buy action in view. */
+.ec-product-card {
+  display: flex !important;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column !important;
+}
+.ec-product-card > .ec-product-card-link {
+  display: block !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+.ec-product-card .ec-product-card-image {
+  display: flex;
+  width: 100%;
+}
+.ec-product-card .ec-product-card-content {
+  display: flex !important;
+  min-width: 0;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+}
+.ec-product-card .ec-product-card-price {
+  min-height: 24px;
+  align-items: baseline;
+}
+.ec-product-card .ec-product-card-cta {
+  display: inline-flex !important;
+  width: 100%;
+  min-height: 44px;
+  flex: 0 0 auto;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
