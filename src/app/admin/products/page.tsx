@@ -311,7 +311,7 @@ export default function ProductsAdminPage() {
         await load();
       }
     } else {
-      setMessage("Only this product's details were updated. Its pack size, price and stock remain independently editable below.");
+      setMessage("Only this product's details were updated. Its pack size, price and availability remain independently editable below.");
       setDraft(blankProduct);
       setEditing(null);
       await load();
