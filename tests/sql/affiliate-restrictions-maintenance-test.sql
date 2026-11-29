@@ -106,7 +106,7 @@ begin
   begin
     perform public.affiliate_program_reactivate_own_account();
   exception when others then
-    if position('Only an account voluntarily deactivated by its member' in sqlerrm)=0 then raise; end if;
+    if position('Only an inactive affiliate membership can be reactivated' in sqlerrm)=0 then raise; end if;
     v_denied := true;
   end;
   if not v_denied then raise exception 'A member incorrectly self-reactivated a management restriction.'; end if;
