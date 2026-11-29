@@ -1261,3 +1261,47 @@
   .ec-shop-page .ec-shop-category { min-height: 130px !important; padding: 10px !important; }
 }
 
+
+
+/* Final mobile category treatment: compact, wrapping pills rather than large tiles. */
+@media (max-width: 639px) {
+  .ec-storefront .ec-category-word-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    gap: 8px !important;
+    margin-top: 15px !important;
+  }
+  .ec-storefront .ec-category-word {
+    display: inline-flex !important;
+    width: auto !important;
+    min-width: 0;
+    min-height: 34px !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 8px 12px !important;
+    border: 1px solid rgba(198,163,74,.3) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg,#fff 0%,#f7f3e8 100%) !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+  }
+  .ec-storefront .ec-category-word__index,
+  .ec-storefront .ec-category-word__description,
+  .ec-storefront .ec-category-word__action {
+    display: none !important;
+  }
+  .ec-storefront .ec-category-word__name {
+    display: inline !important;
+    max-width: none !important;
+    color: #07543f !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  .ec-storefront .ec-category-word--coming { opacity: .72; }
+}
