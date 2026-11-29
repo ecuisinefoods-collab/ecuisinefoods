@@ -3983,3 +3983,25 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     line-height:1.45;
   }
 }
+
+
+.affiliate-page .affiliate-community-rotator__indicators {
+  min-height:6px;
+}
+.affiliate-page .affiliate-community-rotator__indicator {
+  display:block;
+  width:5px;
+  height:5px;
+  border-radius:999px;
+  background:rgba(231,207,151,.32);
+  transition:width .25s ease,background .25s ease,opacity .25s ease;
+}
+.affiliate-page .affiliate-community-rotator__indicator.is-active {
+  width:18px;
+  background:#e7cf97;
+}
+@media(prefers-reduced-motion:reduce) {
+  .affiliate-page .affiliate-community-rotator__indicator {
+    transition:none!important;
+  }
+}
