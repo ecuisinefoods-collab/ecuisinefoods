@@ -30,7 +30,7 @@ export default function AffiliatesPage() {
             <p className="mt-3 max-w-xl text-xs leading-7 text-[#c5d4c7] sm:text-sm">Once your account is approved, you can participate in both product reselling and customer referrals. Your membership gives you access to both opportunities, with guidance and programme terms provided by the team.</p>
           </div>
           <div className="affiliate-hero__actions mt-8 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => setRegistrationOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-6 py-4 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Create your affiliate account <ArrowRight size={15}/></button>
+            <button type="button" onClick={() => setRegistrationOpen(true)} className="affiliate-create-account-btn inline-flex items-center gap-3 rounded-full px-7 py-4 text-xs font-extrabold transition">Create your affiliate account <ArrowRight size={15}/></button>
             <Link href="/affiliate" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-4 text-xs font-bold text-white transition hover:bg-white/10">Sign in</Link>
           </div>
         </div>
