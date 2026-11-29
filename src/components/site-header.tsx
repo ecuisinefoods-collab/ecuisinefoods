@@ -18,7 +18,7 @@ export function SiteHeader() {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [search,setSearch]=useState("");
  const [searchFocused,setSearchFocused]=useState(false);
- const [promptIndex,setPromptIndex]=useState(0);
+ const [animatedPrompt,setAnimatedPrompt]=useState("");
  const router=useRouter();
 
  useEffect(()=>{
@@ -49,11 +49,49 @@ export function SiteHeader() {
  },[]);
 
  useEffect(()=>{
-  if(searchFocused||search.trim())return;
-  const timer=window.setInterval(()=>{
-   setPromptIndex(current=>(current+1)%searchPrompts.length);
-  },3200);
-  return()=>window.clearInterval(timer);
+  if(searchFocused||search.trim()){
+   setAnimatedPrompt("");
+   return;
+  }
+
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduceMotion){
+   setAnimatedPrompt(searchPrompts[0]);
+   return;
+  }
+
+  let prompt=0;
+  let character=0;
+  let deleting=false;
+  let timer:number|undefined;
+
+  const animate=()=>{
+   const current=searchPrompts[prompt];
+   if(!deleting){
+    character=Math.min(character+1,current.length);
+    setAnimatedPrompt(current.slice(0,character));
+    if(character===current.length){
+     deleting=true;
+     timer=window.setTimeout(animate,1500);
+    }else{
+     timer=window.setTimeout(animate,48);
+    }
+   }else{
+    character=Math.max(0,character-1);
+    setAnimatedPrompt(current.slice(0,character));
+    if(character===0){
+     deleting=false;
+     prompt=(prompt+1)%searchPrompts.length;
+     timer=window.setTimeout(animate,320);
+    }else{
+     timer=window.setTimeout(animate,24);
+    }
+   }
+  };
+
+  setAnimatedPrompt("");
+  timer=window.setTimeout(animate,350);
+  return()=>{if(timer!==undefined)window.clearTimeout(timer);};
  },[searchFocused,search]);
 
  function submitSearch(event:React.FormEvent<HTMLFormElement>){
@@ -73,15 +111,22 @@ export function SiteHeader() {
 
     <form onSubmit={submitSearch} role="search" className="site-header-search mx-auto flex min-w-0 w-full max-w-[360px] flex-1 items-center gap-2 rounded-full border border-[#d8dfd2] bg-[#f7f3e8] px-2 py-1.5 sm:px-3">
      <Search size={16} className="shrink-0 text-[#07543f]" aria-hidden="true"/>
-     <input
-      value={search}
-      onChange={e=>setSearch(e.target.value)}
-      onFocus={()=>setSearchFocused(true)}
-      onBlur={()=>setSearchFocused(false)}
-      aria-label="Search products"
-      placeholder={searchPrompts[promptIndex]}
-      className="site-header-search-input min-w-0 flex-1 bg-transparent px-1 text-[11px] font-medium tracking-[0.01em] text-[#07543f] outline-none placeholder:font-medium placeholder:tracking-[0.015em] placeholder:text-[#7b897c] sm:text-xs"
-     />
+     <div className="relative min-w-0 flex-1">
+      <input
+       value={search}
+       onChange={e=>setSearch(e.target.value)}
+       onFocus={()=>setSearchFocused(true)}
+       onBlur={()=>setSearchFocused(false)}
+       aria-label="Search products"
+       placeholder=""
+       className="site-header-search-input relative z-[1] min-w-0 w-full bg-transparent px-1 text-[11px] font-medium tracking-[0.01em] text-[#07543f] outline-none placeholder:font-medium placeholder:tracking-[0.015em] placeholder:text-[#7b897c] sm:text-xs"
+      />
+      {!searchFocused&&!search.trim()&&(
+       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1 z-[2] flex max-w-[calc(100%-8px)] items-center overflow-hidden whitespace-nowrap text-[11px] font-medium tracking-[0.01em] text-[#7b897c] sm:text-xs">
+        <span className="truncate">{animatedPrompt}</span><span className="site-header-search-typing-caret ml-[2px] inline-block h-[14px] w-[1.5px] shrink-0 rounded-full bg-[#087f5b]"/>
+       </span>
+      )}
+     </div>
      <button type="submit" aria-label="Search" title="Search" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#087f5b] text-white transition hover:bg-[#07543f]">
       <Search size={15}/>
      </button>
