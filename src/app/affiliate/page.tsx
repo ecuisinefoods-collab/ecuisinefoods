@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import {
   BadgeCheck, CheckCircle2, ChevronRight, Copy, LoaderCircle, LogOut,
-  RefreshCw, Send, ShieldCheck, Trophy, Wallet,
+  RefreshCw, Send, ShieldCheck, Trophy, Wallet, MessageCircle, Instagram, Facebook, ExternalLink, Sparkles,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -60,7 +60,14 @@ type LeaderboardRow = {
   approved_units: number;
   target_assigned: boolean;
   target_achieved: boolean;
+  points_total: number;
+  social_points: number;
+  whatsapp_points: number;
+  community_points: number;
+  referral_points: number;
+  sale_points: number;
 };
+type CommunityLink = { id: string; platform: string; label: string; url: string };
 type ComplianceAction = {
   id: string;
   action_type: string;
@@ -109,6 +116,8 @@ export default function AffiliatePortalPage() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
+  const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
+  const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0 });
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
   const [payout, setPayout] = useState<Payout>(null);
@@ -235,7 +244,7 @@ export default function AffiliatePortalPage() {
       return;
     }
 
-    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult] = await Promise.all([
+    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult] = await Promise.all([
       supabase.from("affiliate_program_sales")
         .select("id,sale_number,sale_date,payment_status,status,review_note,affiliate_program_sale_items(id,quantity,products(name),product_variants(pack_size))")
         .eq("member_id", currentMember.id)
@@ -250,22 +259,24 @@ export default function AffiliatePortalPage() {
         .select("id,name,product_variants(id,pack_size,price)")
         .eq("is_active", true)
         .order("name"),
-      supabase.rpc("get_affiliate_program_leaderboard", { p_period_month: monthStart() }),
+      supabase.rpc("get_affiliate_program_points_leaderboard", { p_period_month: monthStart() }),
       supabase.from("affiliate_program_compliance_actions")
         .select("id,action_type,action_note,created_at")
         .eq("member_id", currentMember.id)
         .order("created_at", { ascending: false })
         .limit(10),
       supabase.rpc("get_affiliate_program_own_payout_details"),
+      supabase.from("affiliate_program_portal_settings").select("community_links").eq("id", "default").maybeSingle(),
     ]);
 
-    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error) {
+    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error || settingsResult.error) {
       setError("Some dashboard information could not be loaded. Refresh or contact the programme team.");
     }
 
     setSales((saleResult.data || []) as unknown as Sale[]);
     setTransfers((transferResult.data || []) as Transfer[]);
     setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
+    setCommunityLinks(Array.isArray(settingsResult.data?.community_links) ? settingsResult.data.community_links as CommunityLink[] : []);
     setComplianceActions((actionsResult.data || []) as ComplianceAction[]);
 
     const productRows = (productResult.data || []) as unknown as {
@@ -305,6 +316,21 @@ export default function AffiliatePortalPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Lagos", year: "numeric", month: "numeric" }).formatToParts(new Date());
+      const year = Number(parts.find(part => part.type === "year")?.value);
+      const month = Number(parts.find(part => part.type === "month")?.value);
+      const monthEnd = Date.UTC(year, month, 1) - 60 * 60 * 1000;
+      const remaining = Math.max(0, monthEnd - Date.now());
+      const totalMinutes = Math.floor(remaining / 60000);
+      setMonthCountdown({ days: Math.floor(totalMinutes / 1440), hours: Math.floor((totalMinutes % 1440) / 60), minutes: totalMinutes % 60 });
+    };
+    updateCountdown();
+    const interval = window.setInterval(updateCountdown, 60000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -661,6 +687,18 @@ export default function AffiliatePortalPage() {
           </button>
         </div>
 
+        {communityLinks.length > 0 && (
+          <section className="mb-5 rounded-2xl border border-[#303030] bg-black p-4 sm:p-5">
+            <div className="flex items-center gap-2"><MessageCircle size={18} className="text-[#65d18a]"/><div><h2 className="text-sm font-black text-white">Stay connected</h2><p className="mt-1 text-[10px] text-[#aaa]">Join the official affiliate community and follow approved updates.</p></div></div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {communityLinks.map(link => {
+                const Icon = link.platform.toLowerCase() === "instagram" ? Instagram : link.platform.toLowerCase() === "facebook" ? Facebook : MessageCircle;
+                return <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#3b3b3b] bg-[#090909] px-4 py-2.5 text-xs font-bold text-white transition hover:border-[#888]"><Icon size={15} className={link.platform.toLowerCase() === "whatsapp" ? "text-[#65d18a]" : "text-[#ddd]"}/>{link.label}<ExternalLink size={12} className="text-[#888]"/></a>;
+              })}
+            </div>
+          </section>
+        )}
+
         <nav aria-label="Affiliate tasks" className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#e3e7dc] bg-[#fffefa] p-2 shadow-sm">
           <button type="button" aria-pressed={activeTab === "leaderboard"} onClick={() => setActiveTab("leaderboard")} className={"flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-extrabold transition " + (activeTab === "leaderboard" ? "bg-[#173f2e] text-white shadow-sm" : "text-[#657666] hover:bg-[#f1f5ed]")}>
             <Trophy size={16}/> Leaderboard
@@ -674,70 +712,63 @@ export default function AffiliatePortalPage() {
         {notice && <p role="status" className="mb-4 rounded-xl border border-[#d6e6d3] bg-[#eef5e9] px-4 py-3 text-xs font-medium text-[#315b43]">{notice}</p>}
 
         {activeTab === "leaderboard" && (
-          <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+          <section className="rounded-2xl border border-[#303030] bg-black p-4 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Monthly performance</p>
-                <h1 className="mt-1 text-2xl font-black tracking-tight text-[#1c422e] sm:text-3xl">Affiliate leaderboard</h1>
-                <p className="mt-1 text-xs text-[#788678]">{monthLabel()} · Only approved, fully paid sales count.</p>
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#c2a66a]">Monthly challenge · {monthLabel()}</p>
+                <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">Affiliate leaderboard</h1>
+                <p className="mt-1 text-xs text-[#aaa]">Earn points through verified activity, successful referrals and completed sales.</p>
               </div>
-              <button type="button" onClick={() => setActiveTab("record")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0f6849] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b543b]">
-                <Send size={14}/>Sales & referrals
-              </button>
+              <div className="rounded-xl border border-[#3a3325] bg-[#0b0a08] px-4 py-3 text-right">
+                <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#c2a66a]">Month ends in</p>
+                <p className="mt-1 text-xl font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m</p>
+              </div>
             </div>
-
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <article className="rounded-xl bg-[#f5f8f2] p-4">
-                <p className="text-[9px] font-black uppercase tracking-wide text-[#7f907f]">Your current rank</p>
-                <p className="mt-1 text-2xl font-black text-[#21432f]">{ownLeaderboardRow ? "#" + ownLeaderboardRow.rank_position : "—"}</p>
-              </article>
-              <article className="rounded-xl bg-[#f5f8f2] p-4">
-                <p className="text-[9px] font-black uppercase tracking-wide text-[#7f907f]">Verified products sold</p>
-                <p className="mt-1 text-2xl font-black text-[#21432f]">{verifiedUnits}</p>
-              </article>
-              <article className="rounded-xl bg-[#f5f8f2] p-4">
-                <p className="text-[9px] font-black uppercase tracking-wide text-[#7f907f]">Sales awaiting review</p>
-                <p className="mt-1 text-2xl font-black text-[#21432f]">{pendingSales}</p>
-              </article>
+              <article className="rounded-xl border border-[#333] bg-[#080808] p-4"><p className="text-[9px] font-bold uppercase tracking-wide text-[#999]">Your current position</p><p className="mt-1 text-3xl font-black text-white">{ownLeaderboardRow ? "#" + ownLeaderboardRow.rank_position : "—"}</p></article>
+              <article className="rounded-xl border border-[#333] bg-[#080808] p-4"><p className="text-[9px] font-bold uppercase tracking-wide text-[#999]">Your points this month</p><p className="mt-1 text-3xl font-black text-[#e4c77e]">{ownLeaderboardRow?.points_total ?? 0}</p></article>
+              <article className="rounded-xl border border-[#333] bg-[#080808] p-4"><p className="text-[9px] font-bold uppercase tracking-wide text-[#999]">Verified product units</p><p className="mt-1 text-3xl font-black text-white">{verifiedUnits}</p></article>
             </div>
-
-            <div className="mt-5 flex items-center justify-between gap-3 border-b border-[#e9eee5] pb-3">
-              <div>
-                <h2 className="text-sm font-black text-[#24452f]">Monthly rankings</h2>
-                <p className="mt-1 text-[10px] text-[#899687]">Rankings are calculated from verified sales under the programme rules.</p>
+            {ownLeaderboardRow && (
+              <div className="mt-4 rounded-xl border border-[#383126] bg-[#090806] p-4">
+                <div className="flex items-center gap-2"><Sparkles size={15} className="text-[#e4c77e]"/><h2 className="text-xs font-black text-white">Your points breakdown</h2></div>
+                <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] sm:grid-cols-5">
+                  {[["Social engagement",ownLeaderboardRow.social_points],["WhatsApp sharing",ownLeaderboardRow.whatsapp_points],["Community",ownLeaderboardRow.community_points],["Referrals",ownLeaderboardRow.referral_points],["Sales",ownLeaderboardRow.sale_points]].map(([name,value])=><div key={String(name)}><p className="text-[#999]">{name}</p><p className="mt-1 text-base font-black text-white">{value}</p></div>)}
+                </div>
               </div>
-              <span className="text-[10px] font-bold text-[#80907f]">{leaderboard.length} affiliates</span>
+            )}
+            <div className="mt-6 flex items-center justify-between gap-3 border-b border-[#303030] pb-3">
+              <div><h2 className="text-sm font-black text-white">Top performers</h2><p className="mt-1 text-[10px] text-[#999]">Ranked by total points earned this month.</p></div>
+              <span className="text-[10px] font-bold text-[#999]">{leaderboard.length} affiliates</span>
             </div>
-
-            <div className="mt-3 space-y-2">
-              {leaderboard.length ? leaderboard.map(row => {
-                const isYou = row.affiliate_code === member.affiliate_code;
-                return (
-                  <article key={row.affiliate_code} className={"grid grid-cols-[38px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-3 sm:grid-cols-[42px_minmax(0,1fr)_115px_130px] sm:px-4 " + (isYou ? "border-[#b9d2b7] bg-[#f0f7ed]" : "border-[#edf0e9] bg-[#fbfcfa]")}>
-                    <span className={"grid h-9 w-9 place-items-center rounded-full text-xs font-black " + (row.rank_position <= 3 ? "bg-[#f7edcf] text-[#826426]" : "bg-[#eaf1e7] text-[#315b43]")}>#{row.rank_position}</span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <b className="truncate text-xs text-[#2b4934]">{row.display_name}</b>
-                        {isYou && <span className="rounded-full bg-[#dcebd8] px-2 py-0.5 text-[8px] font-black uppercase text-[#315b43]">You</span>}
-                      </div>
-                      <p className="mt-1 truncate text-[10px] text-[#879487]">{row.affiliate_code} · {label(row.level)}</p>
-                    </div>
-                    <div className="col-start-2 sm:col-start-3">
-                      <p className="text-[9px] font-bold uppercase text-[#91a091] sm:hidden">Products sold</p>
-                      <p className="text-xs font-black text-[#315b43]">{row.approved_units} units</p>
-                    </div>
-                    <div className="col-start-3 row-start-1 text-right sm:col-start-4">
-                      <span className={"inline-flex rounded-full px-2.5 py-1 text-[9px] font-bold " + (row.target_achieved ? "bg-[#e8f3e5] text-[#3b7247]" : row.target_assigned ? "bg-[#f6f1e3] text-[#8b7138]" : "bg-[#f2f4ef] text-[#849184]")}>
-                        {row.target_achieved ? "Target achieved" : row.target_assigned ? "In progress" : "No target"}
-                      </span>
-                    </div>
+            {leaderboard.length >= 1 ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {leaderboard.slice(0,3).map(row => (
+                  <article key={row.affiliate_code} className={"relative overflow-hidden rounded-2xl border p-4 " + (row.rank_position===1 ? "border-[#8e7138] bg-[#100d06] sm:-translate-y-2" : "border-[#343434] bg-[#080808]")}>
+                    <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#c2a66a]">{row.rank_position===1 ? "Champion" : row.rank_position===2 ? "Runner-up" : "Third place"}</p>
+                    <div className="mt-3 flex items-center justify-between gap-2"><span className="grid h-10 w-10 place-items-center rounded-full border border-[#62502c] bg-[#171108] text-sm font-black text-[#e4c77e]">#{row.rank_position}</span><Trophy size={20} className="text-[#d5b66e]"/></div>
+                    <p className="mt-4 truncate text-base font-black text-white">{row.display_name}{row.affiliate_code===member.affiliate_code ? " · You" : ""}</p>
+                    <p className="mt-1 text-[10px] text-[#999]">{row.affiliate_code} · {label(row.level)}</p>
+                    <p className="mt-4 text-3xl font-black tabular-nums text-[#e4c77e]">{row.points_total}<span className="ml-1 text-[10px] font-bold text-[#aaa]">pts</span></p>
+                    <p className="mt-1 text-[10px] text-[#999]">{row.approved_units} product units · {row.approved_sales_amount.toLocaleString("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0})} verified sales value</p>
                   </article>
-                );
-              }) : (
-                <p className="rounded-xl bg-[#f7f9f5] p-5 text-center text-xs text-[#879487]">The leaderboard will appear when verified sales have been recorded.</p>
-              )}
+                ))}
+              </div>
+            ) : <p className="mt-4 rounded-xl border border-dashed border-[#333] p-6 text-center text-xs text-[#999]">The monthly leaderboard will appear as qualifying activity is recorded.</p>}
+            {leaderboard.length > 3 && (
+              <div className="mt-4 overflow-hidden rounded-xl border border-[#303030]">
+                {leaderboard.slice(3).map(row => <article key={row.affiliate_code} className={"grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-[#252525] px-3 py-3 last:border-0 sm:grid-cols-[44px_minmax(0,1fr)_110px_110px] " + (row.affiliate_code===member.affiliate_code ? "bg-[#111]" : "bg-black")}>
+                  <span className="grid h-8 w-8 place-items-center rounded-full border border-[#383838] text-xs font-black text-[#ddd]">#{row.rank_position}</span>
+                  <div className="min-w-0"><p className="truncate text-xs font-bold text-white">{row.display_name}{row.affiliate_code===member.affiliate_code ? " · You" : ""}</p><p className="mt-1 text-[9px] text-[#888]">{row.affiliate_code} · {label(row.level)}</p></div>
+                  <p className="text-right text-sm font-black text-[#e4c77e]">{row.points_total} pts</p><p className="hidden text-right text-[10px] text-[#999] sm:block">{row.approved_units} units</p>
+                </article>)}
+              </div>
+            )}
+            <div className="mt-5 rounded-xl border border-[#2c2c2c] bg-[#080808] p-4">
+              <p className="text-xs font-black text-white">Every action counts. Every month is a fresh opportunity.</p>
+              <p className="mt-2 text-[10px] leading-6 text-[#aaa]">Earn points by engaging with official social media content, sharing approved WhatsApp updates, contributing to the affiliate community, bringing in new customers and completing verified product sales. Points are calculated from eligible records only. A sale earns points after management approval and full payment confirmation; referral points are awarded for uniquely attributed customers, not clicks. Keep showing up consistently—the next position is always within reach.</p>
+              <p className="mt-2 text-[9px] text-[#777]">Pending or rejected sales and unverified activities do not count. Rankings refresh when you refresh your dashboard.</p>
             </div>
-            <p className="mt-4 text-[10px] leading-5 text-[#89968a]">Pending or rejected sales do not count. Your rank updates after management verifies eligible sales.</p>
           </section>
         )}
 
