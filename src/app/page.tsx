@@ -76,7 +76,7 @@ function categoryDescription(category: string) {
 export default async function HomePage() {
   let products: Product[] = [];
   let completedProductUnits = 0;
-  let historicalSalesBaseline = 2500;
+  let historicalSalesBaseline = 1500;
   let storeLogoUrl: string | null = null;
   let config: StoreConfig = { ...defaults };
 
