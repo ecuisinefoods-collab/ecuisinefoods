@@ -3171,3 +3171,14 @@ html, body {
 .ec-shop-page .ec-shop-category:hover span:first-child {
   animation: none !important;
 }
+
+
+/* Keep the entire homepage category section still on initial page load. */
+.ec-storefront .ec-category-section .ec-section-intro,
+.ec-storefront .ec-category-section .ec-section-intro * {
+  animation: none !important;
+  animation-delay: 0s !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
