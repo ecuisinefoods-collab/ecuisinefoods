@@ -5,7 +5,7 @@ import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-progra
 
 export default function AffiliateRegistrationPage() {
   return (
-    <main className="affiliate-page affiliate-registration-page min-h-screen bg-[#f6f8f3] text-[#203b2b]">
+    <main className="affiliate-page affiliate-registration-page min-h-screen bg-[#111b16] text-[#fffaf0]">
       <SiteHeader
         hideSearch
         hideActions
