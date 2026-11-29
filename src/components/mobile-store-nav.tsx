@@ -63,6 +63,7 @@ const items = [
 
 export function MobileStoreNav() {
   const pathname = usePathname();
+  const isAffiliatePage = pathname === "/affiliate" || pathname.startsWith("/affiliate/") || pathname === "/affiliates" || pathname.startsWith("/affiliates/");
   const [cartCount,setCartCount]=useState(0);
 
   useEffect(()=>{
@@ -82,6 +83,8 @@ export function MobileStoreNav() {
       window.removeEventListener("pageshow",syncCartCount);
     };
   },[]);
+
+  if (isAffiliatePage) return null;
 
   return (
     <nav aria-label="Mobile shopping navigation" className="mobile-store-nav fixed inset-x-0 bottom-0 z-[60] grid grid-cols-5 px-2 pt-2 sm:hidden">
