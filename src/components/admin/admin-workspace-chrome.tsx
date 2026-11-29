@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, BarChart3, Bot, Boxes, CalendarDays, ChevronDown, ClipboardList, CreditCard, Handshake, Trophy,
-  LayoutDashboard, MapPin, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Wallet,
-  Database, Star, Image as ImageIcon, Tags, Users, Menu, X, type LucideIcon,
+  BarChart3, Bot, Boxes, CalendarDays, ChevronDown, ClipboardList, CreditCard, Trophy,
+  LayoutDashboard, MapPin, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Wallet,
+  Database, Image as ImageIcon, Users, Menu, X, type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -19,30 +19,26 @@ const groups: NavGroup[] = [
   { label: "Products & inventory", icon: Boxes, items: [
     { label: "Products & pack sizes", href: "/admin/products", icon: Package, roles: ["owner", "store_manager"] },
     { label: "Inventory & stock movements", href: "/admin/inventory", icon: Boxes, roles: ["owner", "store_manager", "analyst"] },
-    { label: "Production batches", href: "/admin/production", icon: Activity, roles: ["owner", "store_manager", "analyst"] },
   ]},
   { label: "Sales & fulfilment", icon: ShoppingBag, items: [
     { label: "Customer orders", href: "/admin/orders", icon: ClipboardList, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
     { label: "Stockist directory", href: "/admin/stockists", icon: Store, roles: ["owner", "store_manager"] },
-    { label: "Manual & offline sales", href: "/admin/manual-sales", icon: ShoppingBag, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
     { label: "Delivery setup", href: "/admin/delivery", icon: Truck, roles: ["owner", "store_manager"] },
     { label: "Pickup locations", href: "/admin/pickups", icon: MapPin, roles: ["owner", "store_manager"] },
     { label: "Checkout payment settings", href: "/admin/payments", icon: CreditCard, roles: ["owner", "store_manager"] },
-    { label: "Customer reviews", href: "/admin/reviews", icon: Star, roles: ["owner", "store_manager"] },
   ]},
   { label: "Affiliate programme", icon: Users, items: [
     { label: "Applications & approvals", href: "/admin/affiliates", icon: ClipboardList, roles: ["owner", "store_manager", "marketing_manager"] },
-    { label: "Affiliate team & follow-ups", href: "/admin/affiliate-manager", icon: Users, roles: ["owner", "affiliate_manager"] },
+    { label: "Affiliate team & account controls", href: "/admin/affiliate-manager", icon: Users, roles: ["owner", "affiliate_manager"] },
+    { label: "Sales verification", href: "/admin/affiliate-sales", icon: ClipboardList, roles: ["owner"] },
     { label: "Targets & rewards", href: "/admin/affiliate-performance", icon: Trophy, roles: ["owner"] },
     { label: "Payout administration", href: "/admin/affiliate-payouts", icon: Wallet, roles: ["owner"] },
+    { label: "Portal & maintenance settings", href: "/admin/affiliate-community", icon: Settings, roles: ["owner"] },
   ]},
   { label: "Brand & marketing", icon: Megaphone, items: [
     { label: "Promotions & banners", href: "/admin/promotions", icon: Megaphone, roles: ["owner", "marketing_manager"] },
-    { label: "Coupons", href: "/admin/coupons", icon: Tags, roles: ["owner", "marketing_manager"] },
     { label: "Media library", href: "/admin/storefront/media", icon: ImageIcon, roles: ["owner", "store_manager", "marketing_manager"] },
     { label: "Storefront editor", href: "/admin/storefront", icon: LayoutDashboard, roles: ["owner", "store_manager"] },
-    { label: "Our story", href: "/admin/story", icon: Store, roles: ["owner", "store_manager", "marketing_manager"] },
-    { label: "Partnership enquiries", href: "/admin/partnerships", icon: Handshake, roles: ["owner", "store_manager", "marketing_manager"] },
   ]},
   { label: "Finance & accounts", icon: Wallet, items: [
     { label: "Financial records", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },

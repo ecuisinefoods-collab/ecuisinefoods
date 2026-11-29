@@ -127,7 +127,7 @@ export function AffiliateProgrammeApplicationForm() {
 
     <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
     {error?<p role="alert" className="mt-3 rounded-lg border border-red-900 bg-[#2a1111] px-3 py-2.5 text-xs text-red-200">{error}</p>:null}
-    <button type="submit" disabled={busy||!accepted} className="affiliate-registration-submit mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-black transition hover:bg-[#e6e6e6] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm">
+    <button type="submit" disabled={busy||!accepted} style={{ backgroundColor: "#f1eee5", color: "#111412" }} className="affiliate-registration-submit mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f1eee5] px-5 py-2.5 text-xs font-extrabold !text-[#111412] transition hover:bg-[#e1ddcf] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm">
       {busy?<><LoaderCircle size={15} className="animate-spin"/> Creating account…</>:<>Create account & register <Send size={14}/></>}
     </button>
   </form>

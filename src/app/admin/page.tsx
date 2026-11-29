@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import {
   Activity, BarChart3, ChevronRight, CircleDollarSign, ClipboardList,
-  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
+  LogOut, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
 } from "lucide-react";
 
 type AdminProfile = {
@@ -142,7 +142,7 @@ export default function AdminPage() {
         <section className="w-full max-w-md rounded-[2rem] border border-[#e4e9df] bg-white p-7 shadow-xl shadow-[#1b3825]/5 sm:p-9">
           <div className="mb-8 flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#1d4b34] text-xl font-black text-white">e</div>
-            <div><p className="text-lg font-extrabold tracking-tight text-[#1b3b2a]">eCuisine</p><p className="text-xs text-[#7b887c]">Business control centre</p></div>
+            <div><p className="text-lg font-extrabold tracking-tight text-[#1b3b2a]">eCuisine Foods</p><p className="text-xs text-[#7b887c]">Business control centre</p></div>
           </div>
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#8b9a85]">Secure administrator access</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#193b2a]">{mode === "signup" ? "Set up your owner access." : "Welcome back."}</h1>
@@ -195,14 +195,13 @@ export default function AdminPage() {
     { label: "Applications & approvals", description: "Review new applicants and activate approved members.", href: "/admin/affiliates", icon: Users },
     { label: "Team & account controls", description: "Manage affiliate follow-ups, restrictions and account history.", href: "/admin/affiliate-manager#affiliate-account-controls", icon: ShieldCheck },
     { label: "Sales verification", description: "Verify submitted sales, receipts and payment status.", href: "/admin/affiliate-sales", icon: ClipboardList },
-    { label: "Performance & rewards", description: "Manage targets, levels, rewards and affiliate payouts.", href: "/admin/affiliate-performance", icon: BarChart3 },
+    { label: "Performance & rewards", description: "Manage targets, levels and rewards.", href: "/admin/affiliate-performance", icon: BarChart3 },
+    { label: "Payout administration", description: "Review and process approved affiliate payouts.", href: "/admin/affiliate-payouts", icon: Wallet },
+    { label: "Portal & maintenance settings", description: "Manage the affiliate community links and switch member maintenance mode on or off.", href: "/admin/affiliate-community", icon: Settings },
   ];
   const affiliateMoreLinks = [
-    { label: "Payout administration", href: "/admin/affiliate-payouts" },
     { label: "Stock transfers", href: "/admin/affiliate-stock" },
-    { label: "Community & portal settings", href: "/admin/affiliate-community" },
-    { label: "Appeals & history", href: "/admin/affiliate-appeals" },
-    { label: "Team permissions", href: "/admin/team" },
+    { label: "Appeals & account history", href: "/admin/affiliate-appeals" },
   ];
 
   const firstName = profile.display_name?.trim().split(/\s+/)[0] || "there";
@@ -214,7 +213,7 @@ export default function AdminPage() {
       <section>
         <header className="admin-topbar-premium sticky top-0 z-10 flex items-center justify-between border-b px-5 py-4 backdrop-blur sm:px-8">
           <div>
-            <p className="admin-topbar-kicker text-[10px] font-bold uppercase tracking-[.18em]">eCuisine business workspace</p>
+            <p className="admin-topbar-kicker text-[10px] font-bold uppercase tracking-[.18em]">eCuisine Foods · business workspace</p>
             <h1 className="admin-topbar-title mt-1 text-lg font-bold">{profile.role === "owner" ? "Founder workspace" : "Department workspace"}</h1>
           </div>
           <div className="flex items-center gap-3">

@@ -3306,3 +3306,156 @@ html, body {
 @media (prefers-reduced-motion:reduce) {
   .admin-mobile-drawer-backdrop,.admin-global-mobile-menu,.admin-global-mobile-group-toggle { transition:none!important; }
 }
+
+
+/* Mobile-first admin refinement and stronger contrast for the founder workspace. */
+@media (max-width: 1023px) {
+  .admin-global-mobile-nav {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 80 !important;
+    min-height: 58px !important;
+    border-bottom: 1px solid #303536 !important;
+    background: rgba(15, 18, 19, .97) !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.22) !important;
+  }
+  .admin-dashboard-root .admin-topbar-premium {
+    position: relative !important;
+    top: auto !important;
+    z-index: 5 !important;
+  }
+  .admin-dashboard-page .admin-dashboard-content {
+    padding: 18px 14px 28px !important;
+  }
+  .admin-dashboard-page .admin-dashboard-hero {
+    border-radius: 20px !important;
+    padding: 22px 18px !important;
+  }
+  .admin-dashboard-page .admin-dashboard-hero-actions {
+    display: flex !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .admin-dashboard-page .admin-dashboard-hero-action {
+    min-height: 40px !important;
+    padding: 9px 11px !important;
+    font-size: 10px !important;
+  }
+}
+@media (max-width: 639px) {
+  .admin-global-mobile-role { display: none !important; }
+  .admin-global-mobile-top { min-height: 58px !important; padding: 8px 12px !important; }
+  .admin-dashboard-page .admin-dashboard-section-heading {
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  .admin-dashboard-page .admin-dashboard-section-heading > div {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .admin-dashboard-page .admin-dashboard-metrics {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .admin-dashboard-page .admin-dashboard-metric {
+    min-height: 96px !important;
+  }
+  .admin-dashboard-page .admin-dashboard-tool {
+    padding: 13px !important;
+  }
+}
+.admin-dashboard-page {
+  background: #0b0e0f !important;
+  color: #edf0eb !important;
+}
+.admin-dashboard-page .admin-topbar-premium {
+  border-color: #282e2d !important;
+  background: rgba(11,14,15,.94) !important;
+}
+.admin-dashboard-page .admin-topbar-kicker,
+.admin-dashboard-page .admin-dashboard-section-heading p,
+.admin-dashboard-page .admin-dashboard-metric-note,
+.admin-dashboard-page .admin-dashboard-footnote {
+  color: #a5ada6 !important;
+}
+.admin-dashboard-page .admin-topbar-title,
+.admin-dashboard-page .admin-dashboard-section-heading h2 {
+  color: #f1f2ed !important;
+}
+.admin-dashboard-page .admin-dashboard-section-eyebrow {
+  color: #c9b57e !important;
+}
+.admin-dashboard-page .admin-connection-pill,
+.admin-dashboard-page .admin-dashboard-tool-count {
+  border-color: #3a403d !important;
+  background: #171c1c !important;
+  color: #d4d8d1 !important;
+}
+.admin-dashboard-page .admin-dashboard-metric,
+.admin-dashboard-page .admin-dashboard-tool,
+.admin-dashboard-page .admin-dashboard-orders,
+.admin-dashboard-page .admin-affiliate-secondary-tools {
+  border-color: #2b3230 !important;
+  background: #151a1a !important;
+  color: #eef0eb !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.16) !important;
+}
+.admin-dashboard-page .admin-dashboard-metric-label,
+.admin-dashboard-page .admin-dashboard-tool strong,
+.admin-dashboard-page .admin-dashboard-order-row p,
+.admin-dashboard-page .admin-dashboard-section-heading h2 {
+  color: #f0f2ed !important;
+}
+.admin-dashboard-page .admin-dashboard-tool small,
+.admin-dashboard-page .admin-dashboard-order-row .text-\[10px\] {
+  color: #a5ada6 !important;
+}
+.admin-dashboard-page .admin-dashboard-tool:hover {
+  border-color: rgba(201,181,126,.5) !important;
+  background: #1c2221 !important;
+}
+.admin-dashboard-page .admin-affiliate-secondary-tools summary {
+  color: #e6e8e1 !important;
+}
+.admin-dashboard-page .admin-affiliate-secondary-tools > div {
+  border-color: #303734 !important;
+}
+.admin-dashboard-page .admin-affiliate-secondary-tools a {
+  border-color: #3a403d !important;
+  background: #1b2020 !important;
+  color: #d9ded7 !important;
+}
+.admin-dashboard-page .admin-dashboard-orders .divide-y {
+  border-color: #303734 !important;
+}
+.admin-dashboard-page .admin-dashboard-order-row {
+  border-color: #303734 !important;
+}
+.admin-dashboard-page .admin-dashboard-hero {
+  border: 1px solid rgba(201,181,126,.18) !important;
+  background: radial-gradient(ellipse at 88% 10%,rgba(201,181,126,.14),transparent 34%),linear-gradient(115deg,#171d1c,#202725 70%,#17201c) !important;
+  box-shadow: 0 18px 45px rgba(0,0,0,.24) !important;
+}
+.admin-dashboard-page .admin-signout {
+  border-color: #3b423f !important;
+  background: #171c1c !important;
+  color: #e8ebe5 !important;
+}
+.admin-dashboard-page .admin-role-pill {
+  background: #22251f !important;
+  color: #d6c18b !important;
+}
+
+/* Calm, accessible tap and keyboard states in the affiliate portal. */
+.affiliate-portal-shell :is(button,a,select,input,textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+.affiliate-portal-shell :is(button,a,select,input,textarea):focus-visible {
+  outline: 1px solid #8f9d92 !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+}
+.affiliate-portal-shell :is(button,a,select,input,textarea):focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
