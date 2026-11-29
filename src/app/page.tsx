@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, BadgePercent, CheckCircle2, ChevronRight, Facebook, Headphones, Instagram, MessageCircle, Music2, ShieldCheck, ShoppingBasket, Sparkles, Sprout, Star, Truck, Youtube } from "lucide-react";
+import { ArrowRight, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Sparkles, Sprout, Star, Youtube } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ProductCatalog } from "@/components/product-catalog";
-import { PromoCarousel } from "@/components/promo-carousel";
 import { SiteHeader } from "@/components/site-header";
 import { SalesCounter } from "@/components/sales-counter";
 
@@ -49,12 +48,6 @@ const defaults: StoreConfig = {
 
 const catalog = (items: Product[]) =>
   items as unknown as Parameters<typeof ProductCatalog>[0]["products"];
-
-function hasDiscount(product: Product) {
-  return (product.product_variants ?? []).some(variant =>
-    Number(variant.sale_price) > 0 && Number(variant.sale_price) < Number(variant.price)
-  );
-}
 
 const comingSoonCategories = [
   { name: "Grains & staples", description: "Everyday pantry essentials" },
@@ -110,7 +103,6 @@ export default async function HomePage() {
   config.hero_description = "Thoughtful food choices for everyday living.";
 
   const featured = products.filter(product => product.is_featured).slice(0, 8);
-  const discounted = products.filter(hasDiscount).slice(0, 8);
   const latest = [...products].sort((a, b) =>
     new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
   ).slice(0, 8);
@@ -171,14 +163,6 @@ export default async function HomePage() {
 
 
 
-      <section className="mx-auto max-w-7xl px-5 pb-5">
-        <div className="ec-section-intro mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div><p className="ec-kicker">A little something special</p><h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Offers & good finds</h2></div>
-          <Link href="/shop" className="inline-flex items-center gap-2 text-xs font-extrabold text-[#087f5b]">Browse the shop <ArrowRight size={14} /></Link>
-        </div>
-        <PromoCarousel />
-      </section>
-
       <section className="ec-category-section py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5">
           <div className="ec-section-intro flex items-end justify-between gap-4">
@@ -223,18 +207,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="ec-offer-section py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="ec-offer-banner relative overflow-hidden rounded-[1.8rem] p-6 sm:p-9">
-            <div className="relative z-10 grid items-center gap-6 md:grid-cols-[1fr_auto]">
-              <div><p className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em]"><BadgePercent size={15} /> Special offers</p><h2 className="mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl">Good choices. Great finds.</h2><p className="mt-3 max-w-xl text-sm leading-6">Keep an eye on this space for active discounts, new deals and seasonal offers from eCuisine.</p></div>
-              <Link href="/shop" className="ec-offer-cta inline-flex w-fit items-center gap-3 rounded-xl px-6 py-3.5 text-xs font-extrabold shadow-lg">See current offers <ArrowRight size={15} /></Link>
-            </div>
-            <span className="ec-offer-decoration absolute -right-8 -top-12 h-64 w-64 rounded-full border-[35px]" />
-          </div>
-        </div>
-      </section>
-
             {newArrivals.length > 0 && <section className="bg-[#fff] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5">
           <div className="ec-section-intro flex items-end justify-between gap-4">
@@ -245,27 +217,12 @@ export default async function HomePage() {
         </div>
       </section>}
 
-      <section className="ec-discount-section py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="ec-section-intro flex items-end justify-between gap-4">
-            <div><p className="ec-kicker">Worth a closer look</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Special offers & discounts</h2></div>
-            <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop deals <ArrowRight size={14} /></Link>
-          </div>
-          {discounted.length ? <div className="mt-6"><ProductCatalog products={catalog(discounted)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><BadgePercent size={25} /><strong>There are no product markdowns right now.</strong><span>Check back for special prices and limited-time deals.</span></div>}
-        </div>
-      </section>
-
       <section className="ec-why-section py-14 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-9 px-5 md:grid-cols-[.95fr_1.05fr] md:items-center">
-          <div><p className="ec-kicker">Why eCuisine</p><h2 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{config.promise_title}</h2><p className="mt-4 max-w-xl text-sm leading-7 text-[#68786c]">{config.promise_description}</p><Link href="/about" className="ec-primary-cta mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-extrabold">Our vision & story <ArrowRight size={15} /></Link></div>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { icon: CheckCircle2, title: "Thoughtful choices", detail: "We put care into the products we bring to the store." },
-              { icon: ShieldCheck, title: "Clear information", detail: "Prices, pack sizes and availability are shown before checkout." },
-              { icon: Truck, title: "Local convenience", detail: "Home delivery and collection options are available at checkout." },
-              { icon: Headphones, title: "Human support", detail: "Our team is reachable when you need help." }
-            ].map(item => <article key={item.title} className="ec-why-card rounded-2xl border bg-white p-4 sm:p-5"><span className="ec-why-icon grid h-10 w-10 place-items-center rounded-xl"><item.icon size={19} /></span><h3 className="mt-4 text-xs font-extrabold sm:text-sm">{item.title}</h3><p className="mt-2 text-[10px] leading-5 text-[#7d897f] sm:text-xs">{item.detail}</p></article>)}
-          </div>
+        <div className="mx-auto max-w-4xl px-5 text-center">
+          <p className="ec-kicker">Why eCuisinefoods</p>
+          <h2 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{config.promise_title}</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#68786c]">{config.promise_description}</p>
+          <Link href="/about" className="ec-primary-cta mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-extrabold">Our vision & story <ArrowRight size={15} /></Link>
         </div>
       </section>
 
@@ -286,8 +243,9 @@ export default async function HomePage() {
                 ? <img src={storeLogoUrl} alt="eCuisinefoods — Good food, better living" className="ec-footer-brand__logo h-16 w-auto max-w-[280px] object-contain" />
                 : <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-[#e2bb50] bg-[#087f5b] text-2xl font-black italic text-[#fff0a8] shadow-md" aria-hidden="true">e</span>}
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-[#65786a]">Thoughtful food choices, made with purpose and care.</p>
-            <a href="https://wa.me/2348080942328" target="_blank" rel="noreferrer" className="ec-footer-contact mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold">
+            <p className="mt-4 max-w-xs text-sm leading-6 text-[#65786a]">Good food, better living. Thoughtful choices for everyday life.</p>
+            <a href="mailto:ecuisinefoods@gmail.com" className="ec-footer-contact mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold"><span aria-hidden="true">✉</span> ecuisinefoods@gmail.com</a>
+            <a href="https://wa.me/2348080942328" target="_blank" rel="noreferrer" className="ec-footer-contact mt-2 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold">
               <MessageCircle size={15} /> +234 808 094 2328
             </a>
           </div>
@@ -326,7 +284,7 @@ export default async function HomePage() {
 
           <div className="ec-footer-group">
             <h3>Follow our journey</h3>
-            <p className="mt-3 max-w-[230px] text-xs leading-5 text-[#718174]">A little inspiration, updates and new finds from eCuisine.</p>
+            <p className="mt-3 max-w-[230px] text-xs leading-5 text-[#718174]">Follow eCuisinefoods for brand updates, product news and everyday inspiration.</p>
             <div className="ec-footer-socials mt-5">
               {[
                 { url: config.social_facebook, label: "Facebook", Icon: Facebook, style: "facebook" },
@@ -345,7 +303,7 @@ export default async function HomePage() {
         </div>
         <div className="ec-store-footer__bottom">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-center sm:flex-row sm:text-left">
-            <span>© {new Date().getFullYear()} eCuisine. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} eCuisinefoods. All rights reserved.</span>
             <span className="font-semibold text-[#7b8c7e]">Good food. Better living.</span>
           </div>
         </div>
