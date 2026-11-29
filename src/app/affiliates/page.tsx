@@ -5,9 +5,9 @@ import { AffiliateHeadlineTypewriter } from "@/components/affiliate-headline-typ
 
 export default function AffiliatesPage() {
   return (
-    <main className="affiliate-page min-h-screen bg-[#f6f8f3] text-[#203b2b]">
+    <main className="affiliate-page min-h-screen bg-[#111b16] text-[#fffaf0]">
       <SiteHeader hideSearch hideActions hideNavigation brandContent={<span aria-label="Our Affiliate Program" className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Our Affiliate Program</span></span>} />
-      <section className="affiliate-hero relative isolate overflow-hidden bg-[#102b20] px-5 py-20 text-white sm:py-28">
+      <section className="affiliate-hero relative isolate overflow-hidden bg-[#111b16] px-5 py-20 text-white sm:py-28">
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-36 left-[12%] h-80 w-80 rounded-full border border-[#e3c66f]/20" />
         <div className="affiliate-hero__inner relative mx-auto flex max-w-4xl flex-col items-center text-center">
