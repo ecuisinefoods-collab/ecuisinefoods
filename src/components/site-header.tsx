@@ -123,7 +123,7 @@ export function SiteHeader({ hideSearch = false, hideActions = false, brandLabel
   <header className="site-header sticky top-0 z-40 border-b border-[#e9e4d8] bg-white/95 backdrop-blur-xl">
    <div className="site-header-main-row mx-auto flex w-full max-w-7xl min-w-0 items-center gap-2 px-3 py-2 sm:gap-4 sm:px-5 sm:py-3">
     {brandLabel
-     ? <div className="brand-lockup site-header-brand-label flex min-w-0 shrink-0 items-center" aria-label={brandLabel}>{brandLabel}</div>
+     ? <div className="brand-lockup site-header-brand-label flex min-w-0 shrink-0 items-center whitespace-nowrap text-[11px] font-black uppercase tracking-[.16em] text-[#174b35] sm:text-sm" aria-label={brandLabel}>{brandLabel}</div>
      : <Link href="/" className="brand-lockup flex shrink-0 items-center gap-2" aria-label="eCuisine Foods home">
       {logoUrl
        ? <img src={logoUrl} alt="eCuisine Foods — Good food, better living" className="h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px]"/>
