@@ -77,10 +77,11 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
           </div>
           <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-.04em] text-[#173e2d] sm:text-[2.6rem]">{product.name}</h1>
           {product.short_description&&<p className="mt-4 text-base font-semibold leading-7 text-[#4e6a52]">{product.short_description}</p>}
-          {product.description&&<p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#6d796e]">{product.description}</p>}
-          {!product.description&&!product.short_description&&<p className="mt-4 text-sm leading-7 text-[#7a887a]">We are preparing more information for this product. For product questions, ingredients or availability, please contact our team before ordering.</p>}
 
           <ProductPurchasePanel productId={product.id} productName={product.name} productImage={product.image_url??null} variants={variants}/>
+
+          {product.description&&<p className="mt-5 whitespace-pre-line text-sm leading-7 text-[#6d796e]">{product.description}</p>}
+          {!product.description&&!product.short_description&&<p className="mt-5 text-sm leading-7 text-[#7a887a]">We are preparing more information for this product. For product questions, ingredients or availability, please contact our team before ordering.</p>}
 
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="ec-product-promise rounded-xl p-3"><PackageCheck size={17}/><p className="mt-2 text-[10px] font-extrabold text-[#36523c]">Availability</p><p className="mt-1 text-[9px] leading-4 text-[#829083]">{available.length>0?"Available to order":"Currently out of stock"}</p></div>
