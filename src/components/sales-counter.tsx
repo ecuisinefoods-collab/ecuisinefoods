@@ -10,11 +10,11 @@ const JOURNEY_NOTES = [
   "Growing through every customer story."
 ];
 
-export function SalesCounter({ total, historicalBaseline = 2500 }: { total: number; historicalBaseline?: number }) {
+export function SalesCounter({ total, historicalBaseline = 1500 }: { total: number; historicalBaseline?: number }) {
   const [count, setCount] = useState(0);
   const [activeNote, setActiveNote] = useState(0);
   const websiteSales = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0));
-  const baseline = Math.max(0, Math.floor(Number.isFinite(historicalBaseline) ? historicalBaseline : 2500));
+  const baseline = Math.max(0, Math.floor(Number.isFinite(historicalBaseline) ? historicalBaseline : 1500));
   const allTimeSales = baseline + websiteSales;
   const display = new Intl.NumberFormat("en-NG").format(count);
 
@@ -50,7 +50,7 @@ export function SalesCounter({ total, historicalBaseline = 2500 }: { total: numb
   return (
     <section className="ec-journey-quiet" aria-label="eCuisine products sold milestone">
       <div className="ec-journey-quiet__story">
-        <span className="ec-journey-quiet__eyebrow">The eCuisine journey</span>
+        <span className="ec-journey-quiet__eyebrow">eCuisine</span>
         <span className="ec-journey-quiet__title">Every order is part of our story.</span>
         <span className="ec-journey-quiet__ticker" key={activeNote} aria-live="polite">
           {JOURNEY_NOTES[activeNote]}
