@@ -5,13 +5,11 @@ import { ArrowLeft,ExternalLink,LoaderCircle,Plus,Save,Trash2,Users } from "luci
 import { supabase } from "@/lib/supabase";
 type CommunityLink={id:string;platform:string;label:string;url:string};
 type Points={social_media_engagement:number;whatsapp_status:number;affiliate_group_participation:number;referral:number;sale:number};
-const defaults:Points={social_media_engagement:0,whatsapp_status:0,affiliate_group_participation:0,referral:0,sale:0};
-const activities:{key:keyof Points;title:string;detail:string}[]=[
-{key:"social_media_engagement",title:"Social media engagement",detail:"Each verified participation entry."},
-{key:"whatsapp_status",title:"WhatsApp status sharing",detail:"Each approved status-sharing activity recorded."},
-{key:"affiliate_group_participation",title:"Affiliate community participation",detail:"Each verified contribution in the affiliate group."},
-{key:"referral",title:"Successful customer referral",detail:"Each uniquely attributed customer with a completed, paid order; clicks and unpaid orders do not earn points."},
-{key:"sale",title:"Completed product sale",detail:"Each approved, fully paid affiliate sale record; pending or rejected sales do not count."}
+const defaults:Points={social_media_engagement:1,whatsapp_status:1,affiliate_group_participation:1,referral:1,sale:3};
+const activities:{title:string;detail:string;valueKey:keyof Points}[]=[
+{title:"Verified engagement",detail:"One point for each completed social media engagement, approved WhatsApp status share or constructive affiliate-group participation.",valueKey:"social_media_engagement"},
+{title:"Successful customer referral",detail:"One point when a uniquely attributed customer completes and pays for an order.",valueKey:"referral"},
+{title:"Approved product sale",detail:"Three points for each affiliate sale approved by management with payment confirmed.",valueKey:"sale"}
 ];
 const validUrl=(value:string)=>{try{const parsed=new URL(value);return parsed.protocol==="https:"||parsed.protocol==="http:";}catch{return false;}};
 export default function AffiliateCommunitySettingsPage(){
@@ -49,8 +47,21 @@ return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div
 <label className="text-[10px] font-bold text-[#ccc]">Button label<input required value={newLink.label} onChange={e=>setNewLink(v=>({...v,label:e.target.value}))} placeholder="Main WhatsApp community" className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 text-sm text-white placeholder:text-[#777]"/></label>
 <label className="text-[10px] font-bold text-[#ccc]">Group or profile URL<input required type="url" value={newLink.url} onChange={e=>setNewLink(v=>({...v,url:e.target.value}))} placeholder="https://" className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 text-sm text-white placeholder:text-[#777]"/></label>
 <button className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white bg-white px-4 text-xs font-black text-black"><Plus size={15}/>Add link</button></form></section>
-<section className="mt-5 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7"><h2 className="text-lg font-black">Monthly leaderboard points</h2><p className="mt-1 text-xs leading-5 text-[#aaa]">Only activities recorded as completed, unique referred customers and approved fully paid sales count. Points are awarded per qualifying activity or sale record, not per product unit.</p>
-<form onSubmit={save} className="mt-5"><div className="divide-y divide-[#292929]">{activities.map(item=><label key={item.key} className="grid gap-2 py-4 sm:grid-cols-[1fr_180px] sm:items-center"><span><b className="block text-sm">{item.title}</b><span className="mt-1 block text-[10px] leading-5 text-[#999]">{item.detail}</span></span><span className="relative"><input type="number" min="0" max="1000000" step="1" value={points[item.key]} onChange={e=>setPoints(v=>({...v,[item.key]:Number(e.target.value)}))} className="min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 pr-16 text-sm font-bold text-white"/><span className="absolute right-3 top-3 text-[10px] text-[#888]">points</span></span></label>)}</div>
-<div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#303030] pt-5"><p className="max-w-xl text-[10px] leading-5 text-[#999]">Changing a point value changes the current month’s displayed score using the recorded eligible activity for that month.</p><button disabled={saving} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-black disabled:opacity-50">{saving?<LoaderCircle size={15} className="animate-spin"/>:<Save size={15}/>}Save settings</button></div></form></section>
+<section className="mt-5 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7">
+<h2 className="text-lg font-black">Monthly leaderboard scoring</h2>
+<p className="mt-1 text-xs leading-5 text-[#aaa]">The monthly competition follows the programme’s fixed scoring rules.</p>
+<form onSubmit={save} className="mt-5">
+<div className="divide-y divide-[#292929]">
+{activities.map(item=><div key={item.title} className="grid gap-2 py-4 sm:grid-cols-[1fr_120px] sm:items-center">
+<span><b className="block text-sm">{item.title}</b><span className="mt-1 block text-[10px] leading-5 text-[#999]">{item.detail}</span></span>
+<span className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#3d3d3d] bg-black px-3 text-sm font-black text-[#e4c77e]">{points[item.valueKey]} point{points[item.valueKey]===1?"":"s"}</span>
+</div>)}
+</div>
+<div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#303030] pt-5">
+<p className="max-w-xl text-[10px] leading-5 text-[#999]">The affiliate with the highest verified total at the end of the month will be recognised as that month’s winner. Any reward is announced separately by programme management.</p>
+<button disabled={saving} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-black disabled:opacity-50">{saving?<LoaderCircle size={15} className="animate-spin"/>:<Save size={15}/>}Save community links</button>
+</div>
+</form>
+</section>
 </div></main>;
 }
