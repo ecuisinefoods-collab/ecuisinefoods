@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 const RESPONSIBILITIES_VERSION = "2026-11-v2";
 const responsibilities = [
   ["Social media engagement", "Engage meaningfully with official eCuisinefoods content through appropriate likes, comments, shares and approved promotional activity."],
-  ["WhatsApp status participation", "Take part in designated status-sharing activities using approved brand content and campaign materials."],
+  ["WhatsApp status participation", "Take part in designated status-sharing activities using approved brand content and programme communications."],
   ["Affiliate community participation", "Stay connected to the official affiliate WhatsApp community, respond to important programme communications and work respectfully with the team."],
   ["Brand representation", "Follow eCuisinefoods brand guidelines, protect customer information and represent the business respectfully and honestly."]
 ] as const;
@@ -89,7 +89,7 @@ export function AffiliateProgrammeApplicationForm() {
     <section className="mt-7 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 shrink-0 text-[#477554]" size={22}/>
-        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing to the brand and its community, not only making sales. Please read the expectations below. Important programme updates and instructions will be communicated by the programme team.</p></div>
+        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing positively to the brand and its community. Please read the expectations below. Important programme updates and instructions will be communicated by the programme team.</p></div>
       </div>
       <div className="mt-5 space-y-4">
         {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e7f0e4] text-[10px] font-black text-[#315b43]">{index+1}</span><div><p className="text-xs font-extrabold text-[#294232]">{title}</p><p className="mt-1 text-xs leading-5 text-[#718174]">{description}</p></div></div>)}
