@@ -3186,7 +3186,7 @@ html, body {
 
 /* Affiliate portal: use a quiet, neutral keyboard focus state instead of the global gold ring. */
 .affiliate-portal-shell :is(button, a, select, input, textarea):focus-visible {
-  outline: 2px solid #f3f3f3 !important;
+  outline: 1px solid #c7ae72 !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
 }
@@ -3196,4 +3196,113 @@ html, body {
 }
 .affiliate-portal-shell .affiliate-section-tile {
   -webkit-tap-highlight-color: transparent;
+}
+
+
+/* eCuisine Foods admin workspace: calm, compact navigation and a premium charcoal shell. */
+@media (min-width:1024px) {
+  .admin-global-sidebar {
+    background:linear-gradient(180deg,#151718 0%,#101213 58%,#0b0d0e 100%)!important;
+    border-right:1px solid rgba(205,178,111,.25)!important;
+    box-shadow:12px 0 34px rgba(0,0,0,.18)!important;
+  }
+  .admin-global-brand strong,
+  .admin-global-sidebar-footer strong { color:#f4f4f0!important; }
+  .admin-global-brand small,
+  .admin-global-sidebar-footer small { color:#a9aaa4!important; }
+  .admin-global-section-label { color:#b9b6a9!important; }
+  .admin-global-link { color:#d0d2cd!important; }
+  .admin-global-link:hover { background:rgba(255,255,255,.075)!important; color:#fff!important; }
+  .admin-global-link.is-active {
+    background:linear-gradient(110deg,#e0ce9c,#b89a55)!important;
+    border-color:rgba(255,239,195,.4)!important;
+    color:#181818!important;
+    box-shadow:0 6px 18px rgba(0,0,0,.18)!important;
+  }
+  .admin-global-group-toggle { background:rgba(255,255,255,.035)!important; border-color:rgba(255,255,255,.08)!important; color:#f0f0eb!important; }
+  .admin-global-group-toggle:hover,.admin-global-group-toggle.is-expanded { background:rgba(255,255,255,.09)!important; border-color:rgba(205,178,111,.35)!important; }
+  .admin-global-group-icon { background:rgba(205,178,111,.1)!important; color:#d8c18b!important; border-color:rgba(205,178,111,.18)!important; }
+  .admin-global-group-copy strong { color:#f0f0eb!important; }
+  .admin-global-group-copy small { color:#a6a69e!important; }
+  .admin-global-nav-group nav { border-left-color:rgba(205,178,111,.24)!important; }
+}
+
+.admin-global-mobile-nav { display:none; }
+@media (max-width:1023px) {
+  .admin-global-mobile-nav {
+    position:sticky!important;top:0!important;z-index:60!important;display:block!important;
+    border-bottom:1px solid #282b2a!important;background:rgba(16,18,19,.97)!important;
+    box-shadow:0 6px 20px rgba(0,0,0,.18)!important;backdrop-filter:blur(18px)!important;
+  }
+  .admin-global-mobile-top {
+    display:flex!important;min-height:58px!important;align-items:center!important;justify-content:space-between!important;
+    gap:10px!important;padding:8px 14px!important;
+  }
+  .admin-global-mobile-brand { display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important; }
+  .admin-global-mobile-brand .admin-global-brand-mark {
+    width:34px!important;height:34px!important;border-radius:11px!important;
+    background:#c7ad6f!important;color:#171819!important;font-size:19px!important;
+  }
+  .admin-global-mobile-brand-copy { display:block!important;min-width:0!important; }
+  .admin-global-mobile-brand-copy strong { display:block!important;color:#f5f5f0!important;font-size:13px!important;font-weight:850!important; }
+  .admin-global-mobile-brand-copy small { display:block!important;margin-top:2px!important;color:#a4a8a3!important;font-size:8px!important;letter-spacing:.08em!important;text-transform:uppercase!important; }
+  .admin-global-mobile-actions { display:flex!important;align-items:center!important;gap:10px!important; }
+  .admin-global-mobile-role { color:#c7bd9e!important;font-size:9px!important;font-weight:750!important;text-transform:capitalize!important; }
+  .admin-global-mobile-menu-button {
+    display:grid!important;width:38px!important;height:38px!important;flex:none!important;place-items:center!important;
+    border:1px solid #3d403e!important;border-radius:11px!important;background:#1d2020!important;color:#f4f3ec!important;
+  }
+  .admin-global-mobile-menu-button:focus-visible { outline:1px solid #c7ae72!important;outline-offset:2px!important; }
+  .admin-mobile-drawer-backdrop {
+    position:fixed!important;inset:0!important;z-index:100!important;display:flex!important;
+    align-items:stretch!important;justify-content:flex-start!important;background:rgba(0,0,0,.62)!important;
+    backdrop-filter:blur(3px)!important;
+  }
+  .admin-mobile-drawer {
+    display:flex!important;width:min(350px,88vw)!important;height:100dvh!important;max-height:100dvh!important;
+    flex-direction:column!important;overflow:hidden!important;border-right:1px solid rgba(205,178,111,.24)!important;
+    background:#111415!important;box-shadow:22px 0 55px rgba(0,0,0,.35)!important;
+  }
+  .admin-mobile-drawer-header {
+    display:flex!important;min-height:66px!important;align-items:center!important;justify-content:space-between!important;
+    gap:10px!important;padding:12px 14px!important;border-bottom:1px solid #2c302e!important;
+  }
+  .admin-global-mobile-menu {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;padding:12px!important;
+  }
+  .admin-global-mobile-overview,.admin-global-mobile-group-toggle {
+    display:flex!important;width:100%!important;min-height:44px!important;align-items:center!important;gap:9px!important;
+    border:1px solid #303635!important;border-radius:11px!important;padding:10px 11px!important;
+    background:#191d1d!important;color:#dfe2dc!important;font-size:11px!important;font-weight:800!important;text-align:left!important;
+  }
+  .admin-global-mobile-overview.is-active,.admin-global-mobile-group-toggle.is-expanded {
+    border-color:rgba(205,178,111,.55)!important;background:#28251c!important;color:#f0db9f!important;
+  }
+  .admin-global-mobile-group { min-width:0!important; }
+  .admin-global-mobile-group:has(nav) { grid-column:auto!important; }
+  .admin-global-mobile-group-toggle > span { flex:1!important;min-width:0!important; }
+  .admin-global-mobile-group-toggle > svg:first-child { flex:none!important;color:#cfb77c!important; }
+  .admin-global-mobile-group-toggle .admin-global-group-chevron { flex:none!important;margin-left:auto!important;color:#9ea49f!important; }
+  .admin-global-mobile-nav .admin-global-mobile-group nav {
+    display:grid!important;gap:4px!important;margin:6px 0 0!important;border:1px solid #303634!important;
+    border-radius:11px!important;padding:7px!important;background:#0e1111!important;
+  }
+  .admin-global-mobile-nav .admin-global-mobile-group nav .admin-global-link {
+    display:flex!important;min-height:40px!important;align-items:center!important;border:1px solid transparent!important;
+    border-radius:9px!important;padding:8px 9px!important;background:transparent!important;color:#c4cac4!important;font-size:10px!important;
+  }
+  .admin-global-mobile-nav .admin-global-mobile-group nav .admin-global-link.is-active {
+    border-color:rgba(205,178,111,.4)!important;background:#28251c!important;color:#f0db9f!important;
+  }
+  .admin-global-mobile-nav .admin-global-mobile-menu { grid-template-columns:minmax(0,1fr)!important; }
+  .admin-global-mobile-nav .admin-global-mobile-group:has(nav) { grid-column:auto!important; }
+  .admin-global-group-toggle:focus-visible,.admin-global-mobile-group-toggle:focus-visible { outline:1px solid #c7ae72!important;outline-offset:2px!important; }
+  .admin-dashboard-root .admin-topbar-premium { top:58px!important; }
+}
+@media (max-width:639px) {
+  .admin-dashboard-root .admin-topbar-premium { top:auto!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-mobile-drawer-backdrop,.admin-global-mobile-menu,.admin-global-mobile-group-toggle { transition:none!important; }
 }
