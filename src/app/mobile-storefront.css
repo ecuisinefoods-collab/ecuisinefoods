@@ -684,3 +684,26 @@
     display: none !important;
   }
 }
+
+
+/* Mobile hero: keep the supplied background video visible instead of swapping to a still. */
+@media (max-width: 639px) {
+  .ec-storefront .ec-home-hero--video .ec-hero-video {
+    display: block !important;
+    visibility: visible;
+    opacity: 1;
+    object-fit: cover;
+    object-position: center center;
+  }
+  .ec-storefront .ec-home-hero--video .ec-hero-fallback {
+    display: none !important;
+  }
+  .ec-storefront .ec-home-hero--video .ec-hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(5,43,29,.66),
+      rgba(7,65,42,.58) 62%,
+      rgba(7,65,42,.52)
+    );
+  }
+}
