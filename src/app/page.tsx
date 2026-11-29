@@ -79,8 +79,6 @@ export default async function HomePage() {
     ]);
 
     const raw = settingsResult.data?.find(row => row.setting_key === "storefront_config")?.setting_value;
-    const logo = settingsResult.data?.find(row => row.setting_key === "store_logo_url")?.setting_value;
-    if (typeof logo === "string" && /^https?:\/\//i.test(logo)) storeLogoUrl = logo;
     if (raw) {
       try { config = { ...defaults, ...JSON.parse(raw) }; } catch { config = { ...defaults }; }
     }
