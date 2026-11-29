@@ -126,10 +126,6 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
           const variants=product.product_variants??[];
           const available=variants.some(variant=>variant.stock_quantity>0);
           const discount=saleLabel(product);
-          const prices=variants.map(getEffectivePrice).filter(price=>Number.isFinite(price)&&price>0);
-          const startingPrice=prices.length?Math.min(...prices):null;
-          const highestPrice=prices.length?Math.max(...prices):null;
-          const packSizes=Array.from(new Set(variants.map(variant=>variant.pack_size).filter(Boolean)));
           return <article key={product.id} className="ec-product-card group overflow-hidden rounded-[1.45rem] border bg-white transition duration-300">
             <Link href={"/products/"+product.slug} className="ec-product-card-image relative flex aspect-[4/3] items-center justify-center overflow-hidden p-5">
               {product.image_url
