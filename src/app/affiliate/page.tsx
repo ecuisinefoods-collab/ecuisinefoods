@@ -361,9 +361,10 @@ export default function AffiliatePortalPage() {
   // Check the signed-in member's own status periodically so an owner restriction
   // is reflected in an already-open dashboard without requiring a manual refresh.
   useEffect(() => {
-    if (!supabase || !member || member.status !== "active") return;
+    const client = supabase;
+    if (!client || !member || member.status !== "active") return;
     const checkAccountStatus = async () => {
-      const { data: latest, error: statusError } = await supabase
+      const { data: latest, error: statusError } = await client
         .from("affiliate_program_members")
         .select("status")
         .eq("id", member.id)
