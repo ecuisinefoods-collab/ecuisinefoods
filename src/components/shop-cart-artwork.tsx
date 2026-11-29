@@ -16,15 +16,10 @@ export function ShopCartArtwork({
 }) {
   const gallery = images.filter(Boolean);
   const [activeIndex, setActiveIndex] = useState(0);
-  const galleryKey = gallery.join("|");
   const galleryLength = gallery.length;
 
   useEffect(() => {
-    setActiveIndex(0);
-  }, [galleryKey]);
-
-  useEffect(() => {
-    if (galleryLength < 2) return;
+    if (galleryLength < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = window.setInterval(() => {
       setActiveIndex(index => (index + 1) % galleryLength);
     }, 5500);
