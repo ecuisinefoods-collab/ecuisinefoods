@@ -19,10 +19,12 @@ export default function StorefrontMediaPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);\n  const [uploadingCartImage, setUploadingCartImage] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingCartImage, setUploadingCartImage] = useState(false);
   const [config, setConfig] = useState<StorefrontConfig>({});
   const [videoUrl, setVideoUrl] = useState("");
-  const [fallbackUrl, setFallbackUrl] = useState("");\n  const [cartImageUrl, setCartImageUrl] = useState("");
+  const [fallbackUrl, setFallbackUrl] = useState("");
+  const [cartImageUrl, setCartImageUrl] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -59,7 +61,8 @@ export default function StorefrontMediaPage() {
       }
       setConfig(saved);
       setVideoUrl(typeof saved.hero_video_url === "string" ? saved.hero_video_url : "");
-      setFallbackUrl(typeof saved.hero_video_fallback_url === "string" ? saved.hero_video_fallback_url : "");\n      setCartImageUrl(typeof saved.shop_cart_image_url === "string" ? saved.shop_cart_image_url : "");
+      setFallbackUrl(typeof saved.hero_video_fallback_url === "string" ? saved.hero_video_fallback_url : "");
+      setCartImageUrl(typeof saved.shop_cart_image_url === "string" ? saved.shop_cart_image_url : "");
       setAuthorized(true);
       setLoading(false);
     }
@@ -182,7 +185,8 @@ export default function StorefrontMediaPage() {
     const next: StorefrontConfig = {
       ...config,
       hero_video_url: videoUrl.trim(),
-      hero_video_fallback_url: fallbackUrl.trim(),\n      shop_cart_image_url: cartImageUrl.trim()
+      hero_video_fallback_url: fallbackUrl.trim(),
+      shop_cart_image_url: cartImageUrl.trim()
     };
     const { error: saveError } = await supabase.from("site_settings").upsert({
       setting_key: "storefront_config",
