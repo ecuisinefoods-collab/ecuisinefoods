@@ -14,7 +14,7 @@ const searchPrompts = [
  "What would you like today?",
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ hideSearch = false }: { hideSearch?: boolean }) {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [cartCount,setCartCount]=useState(0);
  const [search,setSearch]=useState("");
@@ -128,6 +128,7 @@ export function SiteHeader() {
       : <><span className="brand-emblem grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#c6a34a] bg-[#087f5b] text-xl font-black italic text-[#fff0a8] shadow-sm">e</span><span className="min-w-0"><span className="block text-[15px] font-black tracking-[-.04em] text-[#07543f] sm:text-[17px]">eCuisine Foods</span><span className="block text-[7px] font-bold uppercase tracking-[.12em] text-[#8b6b27]">Good food · Better living</span></span></>}
     </Link>
 
+    {!hideSearch && (
     <form onSubmit={submitSearch} role="search" className="site-header-search mx-auto flex min-w-0 w-full max-w-[360px] flex-1 items-center gap-2 rounded-full border border-[#d8dfd2] bg-[#f7f3e8] px-2 py-1.5 sm:px-3">
      <Search size={16} className="shrink-0 text-[#07543f]" aria-hidden="true"/>
      <div className="relative min-w-0 flex-1">
@@ -150,6 +151,7 @@ export function SiteHeader() {
       <Search size={15}/>
      </button>
     </form>
+    )}
 
     <div className="site-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
      <Link href="/account" aria-label="Create account or sign in" title="Create account or sign in" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d6dfd3] bg-white text-[#07543f] transition hover:border-[#c6a34a] hover:bg-[#f7f3e8]">

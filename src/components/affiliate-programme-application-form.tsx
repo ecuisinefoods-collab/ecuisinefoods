@@ -59,16 +59,16 @@ export function AffiliateProgrammeApplicationForm() {
     setFullName("");setEmail("");setPassword("");setConfirmPassword("");setPhone("");setLocation("");setAccepted(false);
   }
 
-  if(success) return <div role="status" className="rounded-3xl border border-[#dce9dc] bg-white p-7 shadow-xl shadow-[#163b28]/[.06] sm:p-9">
+  if(success) return <div role="status" className="affiliate-form-success rounded-3xl border border-[#dce9dc] bg-white p-7 shadow-xl shadow-[#163b28]/[.06] sm:p-9">
     <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#e7f3e8] text-[#176044]"><CheckCircle2 size={27}/></span>
     <h2 className="mt-5 text-2xl font-black text-[#173c2b]">Your registration has been received.</h2>
     <p className="mt-3 text-sm leading-7 text-[#66796c]">Thank you for creating your affiliate account. Please check your email to confirm your address. Your registration will remain pending until management reviews and approves it. Account creation does not activate affiliate membership.</p>
     <Link href="/affiliate" className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#0b6849] px-5 py-3.5 text-xs font-extrabold text-white transition hover:bg-[#084f39]">Sign in to your affiliate account</Link>
   </div>;
 
-  return <form onSubmit={submit} className="rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
+  return <form onSubmit={submit} className="affiliate-form-card rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
     <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Create your affiliate account</p>
-    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the eCuisinefoods Affiliate Programme</h2>
+    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the Affiliate Program</h2>
     <p className="mt-2 text-xs leading-6 text-[#748277]">Choose your preferred affiliate model, create your sign-in details and review the responsibilities before registering. Final commercial terms are confirmed after approval.</p>
     <fieldset className="mt-6 grid gap-3 sm:grid-cols-2">
       <legend className="mb-3 text-xs font-bold text-[#405648]">Preferred affiliate model</legend>
