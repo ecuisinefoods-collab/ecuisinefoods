@@ -202,6 +202,17 @@ export default async function HomePage() {
         <PromoCarousel />
       </section>
 
+      <section className="bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="ec-section-intro flex items-end justify-between gap-4">
+            <div><p className="ec-kicker">Customer favourites</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Best sellers & featured</h2><p className="mt-2 text-sm text-[#748277]">Discover the products currently available in our store.</p></div>
+            <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop all <ArrowRight size={14} /></Link>
+          </div>
+          {featured.length ? <div className="mt-6"><ProductCatalog products={catalog(featured)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><ShoppingBasket size={25} /><strong>Our first collection is taking shape.</strong><span>New products will appear here as they are added to the shop.</span><Link href="/shop">Visit the shop <ArrowRight size={14} /></Link></div>}
+        </div>
+      </section>
+
+
       <section className="ec-category-section py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5">
           <div className="ec-section-intro flex items-end justify-between gap-4">
@@ -232,16 +243,6 @@ export default async function HomePage() {
                 </div>
               ))}
           </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="ec-section-intro flex items-end justify-between gap-4">
-            <div><p className="ec-kicker">Customer favourites</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Best sellers & featured</h2><p className="mt-2 text-sm text-[#748277]">Discover the products currently available in our store.</p></div>
-            <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop all <ArrowRight size={14} /></Link>
-          </div>
-          {featured.length ? <div className="mt-6"><ProductCatalog products={catalog(featured)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><ShoppingBasket size={25} /><strong>Our first collection is taking shape.</strong><span>New products will appear here as they are added to the shop.</span><Link href="/shop">Visit the shop <ArrowRight size={14} /></Link></div>}
         </div>
       </section>
 

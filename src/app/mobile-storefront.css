@@ -484,3 +484,143 @@
     font-size: 10px;
   }
 }
+
+
+/* Mobile-first refinement pass — compact discovery, clearer hierarchy and admin comfort */
+@media (max-width: 639px) {
+  /* Keep the search useful without letting it dominate the header. */
+  .site-header form[role="search"] {
+    min-height: 38px !important;
+    height: 38px;
+    padding: 3px 5px 3px 11px !important;
+    border-radius: 12px !important;
+    gap: 7px;
+  }
+  .site-header form[role="search"] > svg { width: 15px; height: 15px; }
+  .site-header form[role="search"] input {
+    min-height: 30px;
+    height: 30px;
+    font-size: 16px !important;
+  }
+  .site-header form[role="search"] button {
+    min-height: 30px !important;
+    height: 30px;
+    padding: 5px 9px !important;
+    border-radius: 9px;
+    font-size: 9px !important;
+  }
+  .site-header > div { row-gap: 8px !important; padding-top: 9px !important; padding-bottom: 9px !important; }
+  .site-header .brand-lockup img { height: 35px !important; }
+  .site-header .site-header-actions a { width: 36px !important; height: 36px !important; }
+
+  /* Hero message: elegant two-line statement, never cramped or clipped. */
+  .ec-storefront .ec-home-hero .max-w-7xl { padding: 34px 17px 32px !important; }
+  .ec-storefront .ec-hero-title {
+    max-width: 10.5ch;
+    margin-top: 16px !important;
+    font-size: clamp(2.25rem, 10.2vw, 2.85rem) !important;
+    line-height: 1.02 !important;
+    letter-spacing: -.058em !important;
+    text-wrap: balance;
+  }
+  .ec-storefront .ec-hero-title .ec-typewriter-line { white-space: normal; }
+  .ec-storefront .ec-hero-description { max-width: 33rem; font-size: 12px; line-height: 1.65; }
+
+  /* Category discovery becomes a light, compact list of links instead of large cards. */
+  .ec-storefront .ec-category-section { padding-top: 27px !important; padding-bottom: 30px !important; }
+  .ec-storefront .ec-category-section .ec-section-intro h2 { font-size: 21px; }
+  .ec-storefront .ec-category-word-grid {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px !important;
+    margin-top: 15px !important;
+  }
+  .ec-storefront .ec-category-word {
+    display: inline-flex;
+    width: auto;
+    min-height: 0 !important;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 6px !important;
+    padding: 9px 11px !important;
+    border: 1px solid rgba(36,91,66,.13) !important;
+    border-radius: 999px !important;
+    background: rgba(255,255,255,.72) !important;
+    box-shadow: none !important;
+  }
+  .ec-storefront .ec-category-word__index,
+  .ec-storefront .ec-category-word__description,
+  .ec-storefront .ec-category-word__action { display: none !important; }
+  .ec-storefront .ec-category-word__name {
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .ec-storefront .ec-category-word--coming { opacity: .7; }
+
+  /* Featured and best-selling catalogue is the first product discovery section. */
+  .ec-storefront section:has(> .mx-auto > .ec-section-intro) { min-width: 0; }
+  .ec-storefront .ec-product-grid { scroll-margin-top: 100px; }
+
+  /* Admin overview, Product Studio and operational screens. */
+  .admin-glass-shell,
+  .admin-dashboard-root,
+  .admin-layout-content,
+  .admin-products-page { min-width: 0; max-width: 100%; overflow-x: clip; }
+  .admin-products-page { padding: 15px 12px 30px !important; }
+  .admin-products-page > div { min-width: 0; }
+  .admin-products-page h1 { font-size: 27px !important; line-height: 1.1; }
+  .admin-products-page section { min-width: 0; padding: 14px !important; border-radius: 17px !important; }
+  .admin-products-page form { min-width: 0; }
+  .admin-products-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .admin-products-page select,
+  .admin-products-page textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px !important;
+  }
+  .admin-products-page button,
+  .admin-dashboard-root button,
+  .admin-layout-content button { min-height: 40px; }
+  .admin-products-page .grid { min-width: 0; }
+  .admin-products-page .grid.sm\\:grid-cols-2,
+  .admin-products-page .grid.sm\\:grid-cols-3 { grid-template-columns: minmax(0,1fr) !important; }
+  .admin-products-page .flex.flex-wrap { min-width: 0; }
+  .admin-products-page .flex.shrink-0 { flex-wrap: wrap; }
+  .admin-products-page img { max-width: 100%; height: auto; }
+  .admin-dashboard-page .admin-dashboard-content { padding: 14px 12px 28px !important; }
+  .admin-dashboard-hero { padding: 19px !important; border-radius: 19px !important; }
+  .admin-dashboard-hero h2 { font-size: 25px !important; line-height: 1.15; }
+  .admin-dashboard-hero-actions { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px !important; }
+  .admin-dashboard-hero-action { min-width: 0; min-height: 44px; justify-content: center; padding: 10px 8px !important; font-size: 10px !important; }
+  .admin-dashboard-section-heading h2 { font-size: 19px; line-height: 1.2; }
+  .admin-dashboard-tool { min-width: 0; padding: 13px !important; gap: 10px; }
+  .admin-dashboard-tool strong { font-size: 12px; }
+  .admin-dashboard-tool small { font-size: 10px; line-height: 1.45; }
+  .admin-layout-content { padding-inline: 12px !important; }
+  .admin-layout-content > * { min-width: 0; }
+  .admin-layout-content .grid { min-width: 0; }
+  .admin-layout-content input:not([type="checkbox"]):not([type="radio"]),
+  .admin-layout-content select,
+  .admin-layout-content textarea { min-height: 44px; font-size: 16px !important; }
+  .admin-layout-content button { min-height: 40px; }
+  .admin-layout-content article { min-width: 0; padding: 14px !important; }
+  .admin-layout-content article > div:first-child { align-items: flex-start; }
+  .admin-layout-content article .min-w-\\[190px\\] { min-width: 0 !important; width: 100%; text-align: left; }
+  .admin-layout-content article .min-w-\\[190px\\] > div { justify-content: flex-start; }
+  .admin-layout-content article select { width: 100%; }
+  .admin-layout-content table { font-size: 11px; }
+  .admin-global-mobile-nav { max-height: min(70vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+  .admin-global-mobile-nav a { min-height: 44px; }
+}
+
+@media (max-width: 380px) {
+  .site-header form[role="search"] { gap: 5px; padding-left: 9px !important; }
+  .site-header form[role="search"] button { padding-inline: 7px !important; }
+  .ec-storefront .ec-category-word { padding: 8px 9px !important; }
+  .ec-storefront .ec-category-word__name { font-size: 9px !important; }
+  .admin-dashboard-hero-actions { grid-template-columns: minmax(0,1fr) !important; }
+  .admin-dashboard-metrics { grid-template-columns: minmax(0,1fr) !important; }
+}
