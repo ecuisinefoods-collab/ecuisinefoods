@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { getEffectivePrice, getDiscountPercent } from "@/lib/product-pricing";
@@ -17,14 +17,14 @@ export function ProductPurchasePanel({productId,productName,productImage,variant
   const [qty,setQty]=useState(1);
   const [askCheckout,setAskCheckout]=useState(false);
   const [storageError,setStorageError]=useState("");
+  const [cartItems,setCartItems]=useState<CartItem[]>([]);
+  useEffect(()=>{
+    try{setCartItems(JSON.parse(localStorage.getItem(KEY)||"[]") as CartItem[]);}catch{setCartItems([]);}
+  },[]);
   const current=variants.find(variant=>variant.id===selected);
   const lineTotal=current?getEffectivePrice(current)*qty:0;
-  const remaining=current?Math.max(0,current.stock_quantity-(()=>{
-    try {
-      const cart=JSON.parse(localStorage.getItem(KEY)||"[]") as CartItem[];
-      return cart.find(item=>item.variant_id===current.id)?.qty??0;
-    } catch { return 0; }
-  })()):0;
+  const alreadyInCart=current?cartItems.find(item=>item.variant_id===current.id)?.qty??0:0;
+  const remaining=current?Math.max(0,current.stock_quantity-alreadyInCart):0;
 
   function saveSelection() {
     if(!current||current.stock_quantity<1)return;
@@ -38,6 +38,7 @@ export function ProductPurchasePanel({productId,productName,productImage,variant
         ?cart.map(item=>item.variant_id===current.id?{...item,qty:item.qty+safeQty,price:getEffectivePrice(current),original_price:Number(current.price),stock_quantity:current.stock_quantity,image_url:productImage}:item)
         :[...cart,{variant_id:current.id,product_id:productId,name:productName,pack_size:current.pack_size,price:getEffectivePrice(current),original_price:Number(current.price),qty:safeQty,stock_quantity:current.stock_quantity,image_url:productImage}];
       localStorage.setItem(KEY,JSON.stringify(next));
+      setCartItems(next);
       setStorageError("");
       setAskCheckout(true);
     } catch {
