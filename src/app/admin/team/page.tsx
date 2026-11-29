@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, Check, ChevronDown, CircleAlert, Clock3, Mail, Plus, RefreshCw,
+  ArrowLeft, Check, ChevronDown, CircleAlert, Clock3, Plus, RefreshCw,
   ShieldCheck, Trash2, UserPlus, Users, UserX, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
