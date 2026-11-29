@@ -548,7 +548,7 @@ export default function AffiliatePortalPage() {
           <section className="affiliate-login-brand relative isolate overflow-hidden bg-[linear-gradient(145deg,#173d2b_0%,#102b20_58%,#0c2118_100%)] p-8 text-white sm:p-12">
             <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full border border-[#e9cd79]/15"/>
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full border border-[#e9cd79]/15"/>
-            <p className="relative inline-flex items-center rounded-full border border-[#e9cd79]/55 bg-[#f1d98d]/10 px-4 py-2 text-[10px] font-black uppercase tracking-[.22em] text-[#f3dc9b] shadow-[0_5px_22px_rgba(0,0,0,.12)]">eCuisinefoods · Affiliate Programme</p>
+            <p className="relative inline-flex items-center rounded-full border border-[#e9cd79]/55 bg-[#f1d98d]/10 px-4 py-2 text-[10px] font-black uppercase tracking-[.22em] text-[#f3dc9b] shadow-[0_5px_22px_rgba(0,0,0,.12)]">Our Affiliate Program</p>
             <h1 className="relative mt-9 max-w-md text-4xl font-black leading-[1.08] tracking-[-.045em] sm:text-[2.8rem]">Your sales. Your position. Clear progress.</h1>
             <p className="relative mt-5 max-w-md text-sm leading-7 text-[#d0ded2]">Your dedicated workspace to record product sales, monitor performance and follow your monthly progress.</p>
             <div className="relative mt-10 space-y-4 text-sm text-[#e0e8dd]">
