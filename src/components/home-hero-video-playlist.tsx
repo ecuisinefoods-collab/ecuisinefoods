@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 export function HomeHeroVideoPlaylist({ videos, poster }: { videos: string[]; poster?: string }) {
   const playlist = videos.filter(Boolean);
   const [activeIndex, setActiveIndex] = useState(0);
+  const playlistKey = playlist.join("|");
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [playlist.join("|")]);
+  }, [playlistKey]);
 
   if (!playlist.length) return null;
   const source = playlist[activeIndex % playlist.length];
