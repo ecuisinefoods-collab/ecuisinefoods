@@ -4005,3 +4005,56 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     transition:none!important;
   }
 }
+
+
+/* Affiliate header badge: retain the original badge and centre it in the former logo position. */
+.affiliate-page .site-header-main-row {
+  justify-content: center!important;
+}
+.affiliate-page .site-header .site-header-brand-content {
+  width: 100%;
+  justify-content: center;
+  overflow: visible;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow {
+  background: #173b2b!important;
+  color: #f0d98c!important;
+  border-color: rgba(215,185,112,.58)!important;
+}
+
+/* Continuous typewriter headline for the two approved affiliate messages. */
+.affiliate-page .affiliate-headline-typewriter {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+.affiliate-page .affiliate-headline-typewriter__caret {
+  display: inline-block;
+  width: .075em;
+  height: .88em;
+  margin-left: .09em;
+  vertical-align: -.06em;
+  border-radius: 2px;
+  background: #e7cf97;
+  animation: affiliate-typewriter-caret  .85s steps(2,end) infinite;
+}
+@keyframes affiliate-typewriter-caret {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header-main-row {
+    display: flex!important;
+    min-height: 58px;
+    padding: 10px 15px!important;
+  }
+  .affiliate-page .site-header .site-header-brand-content {
+    max-width: none;
+    overflow: visible;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .affiliate-page .affiliate-headline-typewriter__caret {
+    animation: none!important;
+    opacity: 1;
+  }
+}
