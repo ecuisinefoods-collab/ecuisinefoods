@@ -2569,3 +2569,38 @@ html, body {
 @media(prefers-reduced-motion:reduce){
   .ec-product-gallery-thumbnail { transition:none!important; }
 }
+
+
+/* Desktop category tiles: keep discovery elegant without oversized blocks. */
+@media (min-width: 768px) {
+  .ec-category-word-grid { gap: 11px; }
+  .ec-category-word {
+    min-height: 120px;
+    gap: 7px;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+  }
+  .ec-category-word__index {
+    font-size: 7px;
+    letter-spacing: .14em;
+  }
+  .ec-category-word__name {
+    font-size: clamp(15px, 1.3vw, 18px);
+    line-height: 1.1;
+  }
+  .ec-category-word__description {
+    font-size: 9px;
+    line-height: 1.42;
+  }
+  .ec-category-word__action {
+    gap: 4px;
+    font-size: 8px;
+  }
+}
+
+/* Preserve the approved eCuisine brand casing in the journey counter. */
+.ec-journey-quiet__eyebrow { text-transform: none; }
+
+@media (max-width: 640px) {
+  .ec-journey-quiet__number { font-size: clamp(27px, 7vw, 34px) !important; }
+}
