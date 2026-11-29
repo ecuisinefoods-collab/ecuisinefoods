@@ -14,7 +14,7 @@ const searchPrompts = [
  "What would you like today?",
 ];
 
-export function SiteHeader({ hideSearch = false, hideActions = false, hideNavigation = false, brandContent }: { hideSearch?: boolean; hideActions?: boolean; hideNavigation?: boolean; brandContent?: ReactNode }) {
+export function SiteHeader({ hideSearch = false, hideActions = false, hideNavigation = false, brandContent, brandAside }: { hideSearch?: boolean; hideActions?: boolean; hideNavigation?: boolean; brandContent?: ReactNode; brandAside?: ReactNode }) {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [cartCount,setCartCount]=useState(0);
  const [search,setSearch]=useState("");
@@ -129,6 +129,8 @@ export function SiteHeader({ hideSearch = false, hideActions = false, hideNaviga
        ? <img src={logoUrl} alt="eCuisine Foods — Good food, better living" className="h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px]"/>
        : <><span className="brand-emblem grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#c6a34a] bg-[#087f5b] text-xl font-black italic text-[#fff0a8] shadow-sm">e</span><span className="min-w-0"><span className="block text-[15px] font-black tracking-[-.04em] text-[#07543f] sm:text-[17px]">eCuisine Foods</span><span className="block text-[7px] font-bold uppercase tracking-[.12em] text-[#8b6b27]">Good food · Better living</span></span></>}
      </Link>}
+
+    {brandAside && <div className="site-header-brand-aside flex min-w-0 items-center justify-end">{brandAside}</div>}
 
     {!hideSearch && (
     <form onSubmit={submitSearch} role="search" className="site-header-search mx-auto flex min-w-0 w-full max-w-[360px] flex-1 items-center gap-2 rounded-full border border-[#d8dfd2] bg-[#f7f3e8] px-2 py-1.5 sm:px-3">
