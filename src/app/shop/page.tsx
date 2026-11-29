@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { ShopCartArtwork } from "@/components/shop-cart-artwork";
+import { AssistantWidget } from "@/components/assistant-widget";
 import { SiteHeader } from "@/components/site-header";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { ProductCatalog } from "@/components/product-catalog";
@@ -35,7 +36,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
   const initialSearch=Array.isArray(params.search)?params.search[0]||"":params.search||"";
   let products:Product[]=[];
   let announcement = "Good food, better living.";
-  let cartImageUrl = shopCartImageSrc;
+  let cartImageUrls = [shopCartImageSrc];
   if(supabase) {
     const [productsResult, settingsResult] = await Promise.all([
       supabase.from("products")
@@ -56,7 +57,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
   const categories=Array.from(new Set(products.map(product=>product.category).filter(Boolean)));
   const catalog=products as unknown as Parameters<typeof ProductCatalog>[0]["products"];
 
-  return <main className="ec-shop-page min-h-screen overflow-hidden bg-[#fffdf7] text-[#203329]">
+  return <><main className="ec-shop-page min-h-screen overflow-hidden bg-[#fffdf7] text-[#203329]">
     <AnnouncementBar announcement={announcement}/>
     <SiteHeader/>
 
@@ -80,15 +81,11 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
             <span className={`${styles.sparkle} ${styles.sparkleTwo}`} aria-hidden="true">✧</span>
             <span className={`${styles.sparkle} ${styles.sparkleThree}`} aria-hidden="true">✦</span>
             <span className={styles.cartGround} aria-hidden="true"/>
-            <Image
+            <ShopCartArtwork
+              images={cartImageUrls}
               className={styles.cartArtwork}
-              src={cartImageUrl}
-              alt="A glossy three-dimensional eCuisine shopping cart filled with everyday groceries"
-              width={320}
-              height={292}
-              sizes="(max-width: 767px) 54vw, 420px"
+              sizes="(max-width: 767px) 42vw, 370px"
               priority
-              unoptimized
             />
             <div className={styles.cartNote}><span className={styles.cartNoteDot}/><span>GOOD FOOD, BETTER LIVING</span></div>
 
@@ -138,5 +135,5 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
       </div>
     </section>
 
-  </main>;
+  </main><AssistantWidget /></>;
 }
