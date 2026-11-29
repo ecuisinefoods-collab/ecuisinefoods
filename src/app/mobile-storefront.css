@@ -4411,3 +4411,24 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     font-size:13px!important;
   }
 }
+
+
+/* Affiliate colour refinement: replace the green programme badge and registration hero
+   with the charcoal-and-champagne palette used on the sign-in experience. */
+.affiliate-page .site-header .affiliate-hero__eyebrow {
+  background:linear-gradient(135deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+  border-color:rgba(217,189,123,.72)!important;
+  color:#f1dfad!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow-label {
+  color:#fffaf0!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+  color:#d9bd7b!important;
+}
+.affiliate-registration-page .affiliate-registration-hero {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(207,174,103,.12),transparent 55%),
+    linear-gradient(112deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+}
