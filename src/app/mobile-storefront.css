@@ -947,3 +947,11 @@
   .mobile-store-nav__item,
   .mobile-store-nav__icon { transition: none !important; }
 }
+
+/* Animated search prompt: subtle text change, with no motion for reduced-motion users. */
+@media (max-width: 639px) {
+  .site-header-search-input::placeholder { opacity: 1; transition: opacity .22s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header-search-input::placeholder { transition: none !important; }
+}
