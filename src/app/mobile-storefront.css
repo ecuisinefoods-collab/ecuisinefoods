@@ -1488,24 +1488,24 @@
     padding-top: 25px !important;
     padding-bottom: 25px !important;
   }
-  .ec-shop-page .heroCopy > h1 {
+  .ec-shop-page .ec-shop-hero h1 {
     font-size: clamp(2rem, 8.6vw, 2.65rem) !important;
     line-height: 1.06 !important;
     letter-spacing: -.055em !important;
   }
-  .ec-shop-page .heroCopy > p:last-of-type {
+  .ec-shop-page .ec-shop-hero p.max-w-xl {
     font-size: 12px !important;
     line-height: 1.7 !important;
   }
-  .ec-shop-page .heroCopy .ec-shop-kicker {
+  .ec-shop-page .ec-shop-hero .ec-shop-kicker {
     margin-top: 18px !important;
     padding: 7px 11px !important;
     font-size: 9px !important;
   }
-  .ec-shop-page .heroCopy > div {
+  .ec-shop-page .ec-shop-hero .mt-7.flex {
     gap: 8px !important;
   }
-  .ec-shop-page .heroCopy > div a {
+  .ec-shop-page .ec-shop-hero .mt-7.flex a {
     min-height: 42px !important;
     padding: 10px 13px !important;
     border-radius: 12px !important;
@@ -1662,7 +1662,7 @@
   }
 }
 @media (max-width: 380px) {
-  .ec-shop-page .heroCopy > h1 { font-size: 1.95rem !important; }
+  .ec-shop-page .ec-shop-hero h1 { font-size: 1.95rem !important; }
   .ec-cart-page article.grid { grid-template-columns: 60px minmax(0, 1fr) !important; }
   .ec-cart-page { padding-inline: 10px !important; }
 }
