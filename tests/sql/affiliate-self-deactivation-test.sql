@@ -18,6 +18,12 @@ begin
   if not has_function_privilege('authenticated','public.affiliate_program_deactivate_own_account()','EXECUTE') then
     raise exception 'Authenticated affiliates must be able to call their own deactivation RPC.';
   end if;
+  if (select prosecdef from pg_proc where oid='public.affiliate_program_deactivate_own_account()'::regprocedure) then
+    raise exception 'The public RPC wrapper must be SECURITY INVOKER.';
+  end if;
+  if has_function_privilege('anon','private.affiliate_program_deactivate_own_account()','EXECUTE') then
+    raise exception 'Anonymous users must not execute the private deactivation helper.';
+  end if;
 end
 $$;
 
