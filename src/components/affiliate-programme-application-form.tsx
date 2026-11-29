@@ -62,28 +62,28 @@ export function AffiliateProgrammeApplicationForm() {
       <p className="mt-1.5 text-[11px] leading-[1.6] text-[#b6b6b6] sm:text-xs">{responsibilitySummary}</p>
     </section>
 
-    <div className="affiliate-registration-details-heading mt-4 border-b border-[#292929] pb-2.5">
+    <div className="affiliate-registration-details-heading mt-4 rounded-lg border border-[#303030] bg-[#191919] px-3.5 py-2.5">
       <h2 className="text-base font-extrabold text-white sm:text-xl">Your details</h2>
     </div>
 
     <div className="affiliate-registration-fields mt-3 grid gap-x-4 gap-y-2.5 sm:grid-cols-2 sm:gap-y-3">
       <label className="text-[11px] font-semibold text-white sm:text-xs">Full name *
-        <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#888]" placeholder="Your full name"/>
+        <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-white focus:border-[#888]" placeholder="Your full name"/>
       </label>
       <label className="text-[11px] font-semibold text-white sm:text-xs">Email address *
-        <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#888]" placeholder="you@example.com"/>
+        <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-white focus:border-[#888]" placeholder="you@example.com"/>
       </label>
       <label className="text-[11px] font-semibold text-white sm:text-xs">Phone / WhatsApp *
-        <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#888]" placeholder="+234 ..."/>
+        <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-white focus:border-[#888]" placeholder="+234 ..."/>
       </label>
       <label className="text-[11px] font-semibold text-white sm:text-xs">Town / State <span className="font-normal text-[#888]">(optional)</span>
-        <input maxLength={160} value={location} onChange={e=>setLocation(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#888]" placeholder="e.g. Jos, Plateau"/>
+        <input maxLength={160} value={location} onChange={e=>setLocation(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-white focus:border-[#888]" placeholder="e.g. Jos, Plateau"/>
       </label>
       <label className="text-[11px] font-semibold text-white sm:text-xs">Create password *
-        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#888]" placeholder="At least 8 characters"/>
+        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-white focus:border-[#888]" placeholder="At least 8 characters"/>
       </label>
       <label className="text-[11px] font-semibold text-white sm:text-xs">Confirm password *
-        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#888]" placeholder="Enter password again"/>
+        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] bg-[#050505] px-3 py-2.5 text-sm font-normal text-white outline-none placeholder:text-white focus:border-[#888]" placeholder="Enter password again"/>
       </label>
     </div>
 
