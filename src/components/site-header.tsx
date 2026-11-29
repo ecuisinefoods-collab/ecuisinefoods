@@ -14,7 +14,7 @@ const searchPrompts = [
  "What would you like today?",
 ];
 
-export function SiteHeader({ hideSearch = false }: { hideSearch?: boolean }) {
+export function SiteHeader({ hideSearch = false, hideActions = false }: { hideSearch?: boolean; hideActions?: boolean }) {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [cartCount,setCartCount]=useState(0);
  const [search,setSearch]=useState("");
@@ -153,7 +153,7 @@ export function SiteHeader({ hideSearch = false }: { hideSearch?: boolean }) {
     </form>
     )}
 
-    <div className="site-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
+    {!hideActions && <div className="site-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
      <Link href="/account" aria-label="Create account or sign in" title="Create account or sign in" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d6dfd3] bg-white text-[#07543f] transition hover:border-[#c6a34a] hover:bg-[#f7f3e8]">
       <UserRound size={17}/>
      </Link>
@@ -161,7 +161,7 @@ export function SiteHeader({ hideSearch = false }: { hideSearch?: boolean }) {
       <ShoppingBag size={17}/>
       {cartCount>0&&<span aria-hidden="true" className="ec-header-cart-count">{cartCount>99?"99+":cartCount}</span>}
      </Link>
-    </div>
+    </div>}
    </div>
 
    <nav aria-label="Main navigation" className="site-header-desktop-nav mx-auto hidden w-full max-w-7xl items-center justify-center gap-x-7 overflow-x-auto border-t border-[#e9e3d2] px-5 pb-2 pt-2 text-xs font-bold text-[#435348] sm:flex">
