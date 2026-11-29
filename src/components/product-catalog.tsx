@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, PackageCheck, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Trash2, Minus } from "lucide-react";
+import { ArrowRight, Check, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Trash2, Minus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getEffectivePrice, getDiscountPercent } from "@/lib/product-pricing";
 
@@ -78,7 +78,6 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
   },[products,filter,availability,search,sort]);
 
   const totalQty=cart.reduce((sum,item)=>sum+item.qty,0);
-  const stockCount=shown.reduce((sum,product)=>sum+(product.product_variants||[]).filter(variant=>variant.stock_quantity>0).length,0);
   const saleLabel=(product:Product)=>Math.max(0,...(product.product_variants??[]).map(getDiscountPercent));
   const selectedVariant=buyingProduct?.product_variants?.find(variant=>variant.id===selectedVariantId)??null;
   const selectedAlreadyInCart=selectedVariant?cart.find(item=>item.variant_id===selectedVariant.id)?.qty??0:0;
@@ -118,7 +117,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
 
     <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a792e]">Your collection</p><p className="mt-1 text-sm font-semibold text-[#344b3a]">{shown.length} {shown.length===1?"product":"products"} {search?"found":"in this view"}</p></div>
-      <p className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#849184]"><PackageCheck size={14}/>{stockCount} pack options currently in stock</p>
+      <p className="text-[11px] font-semibold text-[#849184]">Availability is updated from our live catalogue.</p>
     </div>
 
     {shown.length ? (
@@ -188,11 +187,11 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
 
           <label className="mt-6 block text-xs font-bold text-[#405443]">Pack size
             <select value={selectedVariantId} onChange={event=>{setSelectedVariantId(event.target.value);setBuyQuantity(1);}} className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-white px-4 py-3 text-sm font-semibold text-[#25392b] outline-none focus:border-[#4c805b]">
-              {buyingProduct.product_variants.map(variant=><option key={variant.id} value={variant.id} disabled={variant.stock_quantity<=0}>{variant.pack_size} · {money(getEffectivePrice(variant))}{variant.stock_quantity>0?" · "+variant.stock_quantity+" available":" · Out of stock"}</option>)}
+              {buyingProduct.product_variants.map(variant=><option key={variant.id} value={variant.id} disabled={variant.stock_quantity<=0}>{variant.pack_size} · {money(getEffectivePrice(variant))}{variant.stock_quantity>0?" · Available":" · Out of stock"}</option>)}
             </select>
           </label>
           {selectedVariant&&<div className="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-[#f1f7ed] p-4">
-            <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#71816f]">Price per pack</p><p className="mt-1 text-xl font-black tabular-nums text-[#087f5b]">{money(getEffectivePrice(selectedVariant))}</p>{getDiscountPercent(selectedVariant)>0&&<p className="mt-1 text-[10px] font-semibold text-[#ad5a3e]">{getDiscountPercent(selectedVariant)}% off · <span className="line-through">{money(Number(selectedVariant.price))}</span></p>}<p className="mt-1 text-[10px] text-[#71816f]">{remainingSelectedStock>0?remainingSelectedStock+" more available to add":selectedVariant.stock_quantity>0?"All available units are already in your cart":"Currently out of stock"}</p></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#71816f]">Price per pack</p><p className="mt-1 text-xl font-black tabular-nums text-[#087f5b]">{money(getEffectivePrice(selectedVariant))}</p>{getDiscountPercent(selectedVariant)>0&&<p className="mt-1 text-[10px] font-semibold text-[#ad5a3e]">{getDiscountPercent(selectedVariant)}% off · <span className="line-through">{money(Number(selectedVariant.price))}</span></p>}<p className="mt-1 text-[10px] text-[#71816f]">{selectedVariant.stock_quantity>0?"Available":"Out of stock"}</p></div>
             <div className="shrink-0 text-right"><p className="text-[10px] font-bold uppercase tracking-wider text-[#71816f]">Quantity</p><div className="mt-2 flex items-center gap-3">
               <button type="button" onClick={()=>setBuyQuantity(value=>Math.max(1,value-1))} disabled={buyQuantity<=1} aria-label="Decrease quantity" className="grid h-9 w-9 place-items-center rounded-full border border-[#d4e2d0] bg-white text-[#315b43] disabled:opacity-35"><Minus size={14}/></button>
               <span aria-live="polite" className="min-w-5 text-center text-base font-black tabular-nums text-[#203b2a]">{buyQuantity}</span>
@@ -277,7 +276,7 @@ export function CartPage(){
         <h2 className="font-extrabold leading-snug text-[#203329]">{item.name}</h2>
         <p className="mt-1 text-xs font-semibold text-[#7b857a]">{item.pack_size} · {money(item.price)} each</p>
         {item.original_price!=null&&item.original_price>item.price&&<p className="mt-1 text-[11px] text-[#899288] line-through">{money(item.original_price)}</p>}
-        <p className={Number(item.stock_quantity)>0?"mt-2 text-[10px] font-bold text-[#54805a]":"mt-2 text-[10px] font-bold text-[#a34b42]"}>{Number(item.stock_quantity)>0?item.stock_quantity+" available":"Out of stock or no longer available"}</p>
+        <p className={Number(item.stock_quantity)>0?"mt-2 text-[10px] font-bold text-[#54805a]":"mt-2 text-[10px] font-bold text-[#a34b42]"}>{Number(item.stock_quantity)>0?"Available":"Out of stock or no longer available"}</p>
         <div className="mt-3 flex items-center gap-2">
          <button type="button" onClick={()=>save(item.qty===1?items.filter(row=>row.variant_id!==item.variant_id):items.map(row=>row.variant_id===item.variant_id?{...row,qty:row.qty-1}:row))} className="grid h-9 w-9 place-items-center rounded-full border border-[#dce3d7] text-[#315b43] hover:bg-[#f1f7ed]" aria-label={"Decrease "+item.name+" quantity"}><Minus size={14}/></button>
          <span className="min-w-7 text-center text-sm font-black tabular-nums">{item.qty}</span>
