@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake } from "lucide-react";
+import { ArrowRight, Users, Handshake } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
-import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-programme-application-form";
 import { AffiliateHeadlineTypewriter } from "@/components/affiliate-headline-typewriter";
 
 export default function AffiliatesPage() {
   return (
-    <main className="affiliate-page min-h-screen bg-[#f6f8f3] pb-24 text-[#203b2b]">
+    <main className="affiliate-page min-h-screen bg-[#f6f8f3] text-[#203b2b]">
       <SiteHeader hideSearch hideActions hideNavigation brandContent={<span aria-label="Our Affiliate Program" className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Our Affiliate Program</span></span>} />
       <section className="affiliate-hero relative isolate overflow-hidden bg-[#102b20] px-5 py-20 text-white sm:py-28">
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full border border-white/10" />
@@ -25,24 +24,7 @@ export default function AffiliatesPage() {
           </div>
         </div>
       </section>
-      <section className="affiliate-benefits mx-auto max-w-6xl px-5 py-12 sm:py-16">
-        <div className="max-w-2xl">
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Built for sustainable growth</p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight text-[#173c2b] sm:text-4xl">A clear system. Shared progress.</h2>
-          <p className="mt-3 text-sm leading-7 text-[#718174]">The programme is designed to help affiliates understand their responsibilities, record customer sales and follow their progress with confidence.</p>
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[
-            {icon:ShieldCheck,title:"Verified sales",text:"Sales are submitted through the portal and reviewed by management. Only eligible approved sales count towards programme performance."},
-            {icon:BadgeCheck,title:"Clear progression",text:"Beginner, Intermediate and Advanced levels provide a structured path for performance and development. Targets and terms are communicated after approval."},
-            {icon:Users,title:"A supported community",text:"Programme announcements, team updates and progress guidance help affiliates stay informed and active."}
-          ].map((item,index)=><article key={item.title} className="rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-[0_12px_35px_rgba(23,61,39,.045)]">
-            <div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf4e9] text-[#356344]"><item.icon size={21}/></span><span className="text-xs font-black tracking-[.16em] text-[#b28b3d]">0{index+1}</span></div>
-            <h3 className="mt-5 text-base font-extrabold text-[#244331]">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-[#778579]">{item.text}</p>
-          </article>)}
-        </div>
-      </section>
+
     </main>
   );
 }
