@@ -482,8 +482,8 @@ export default function AffiliatePortalPage() {
 
   if (recoveryMode) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f8f2] px-4 py-12 text-[#203b2b]">
-        <section className="w-full max-w-lg rounded-[2rem] border border-white bg-white p-8 shadow-2xl sm:p-12">
+      <main className="affiliate-security-page grid min-h-screen place-items-center bg-black px-4 py-12 text-white">
+        <section className="affiliate-security-card w-full max-w-lg rounded-[2rem] border border-[#303030] bg-black p-8 text-white shadow-2xl sm:p-12">
           <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Affiliate account security</p>
           <h1 className="mt-3 text-3xl font-black">Create a new password</h1>
           <form onSubmit={updateRecoveredPassword} className="mt-8 space-y-4">
@@ -505,13 +505,13 @@ export default function AffiliatePortalPage() {
   }
 
   if (loading) {
-    return <main className="grid min-h-screen place-items-center bg-[#f5f8f2] text-sm font-semibold text-[#315b43]"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
+    return <main className="affiliate-loading-page grid min-h-screen place-items-center bg-black text-sm font-semibold text-white"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
   }
 
   if (applicant) {
     return (
-      <main className="min-h-screen bg-[#f5f8f2] px-4 py-12 text-[#203b2b]">
-        <div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-xl">
+      <main className="affiliate-applicant-page min-h-screen bg-black px-4 py-12 text-white">
+        <div className="affiliate-applicant-card mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-[#303030] bg-black shadow-xl">
           <header className="flex items-center justify-between border-b border-[#e7ece4] px-6 py-5 sm:px-9">
             <div><b className="text-sm">eCuisinefoods</b><p className="text-[10px] font-bold uppercase tracking-widest text-[#849184]">Affiliate programme</p></div>
             <button onClick={() => void signOut()} className="rounded-lg border px-3 py-2 text-xs font-bold">Sign out</button>
@@ -542,7 +542,7 @@ export default function AffiliatePortalPage() {
 
   if (!member) {
     return (
-      <main className="affiliate-login-page relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#111b16] px-4 py-10 text-[#203b2b] sm:py-14">
+      <main className="affiliate-login-page relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-10 text-white sm:py-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_12%,rgba(201,171,105,.18),transparent_38%),radial-gradient(ellipse_at_88%_88%,rgba(37,105,71,.24),transparent_42%),linear-gradient(135deg,#111b16_0%,#1a2c20_52%,#111a15_100%)]"/>
         <div className="affiliate-login-card relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-[#c8ad70]/30 bg-[#111b16] shadow-[0_28px_90px_rgba(0,0,0,.48)] lg:grid-cols-[.94fr_1.06fr]">
           <section className="affiliate-login-brand relative isolate overflow-hidden bg-[#111b16] p-8 text-white sm:p-12">
@@ -560,8 +560,7 @@ export default function AffiliatePortalPage() {
             <p className="relative mt-4 text-[10px] font-semibold uppercase tracking-[.18em] text-[#c7b783]">Good Food. Better Living.</p>
           </section>
           <section className="affiliate-login-form-panel bg-[#111b16] p-8 text-[#fffaf0] sm:p-12">
-            <p className="inline-flex items-center rounded-full border border-[#b99b5c]/35 bg-[#e9dfc6]/45 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.2em] text-[#856b35]">Affiliate Programme</p>
-            <p className="mt-7 text-[10px] font-black uppercase tracking-[.2em] text-[#e1c98c]">Member access</p>
+                        <p className="mt-7 text-[10px] font-black uppercase tracking-[.2em] text-[#e1c98c]">Member access</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight text-[#fffaf0]">Welcome back</h2>
             <p className="mt-3 text-sm leading-6 text-[#c4c6c1]">Sign in with the email address and password you registered with.</p>
             <form onSubmit={signIn} className="mt-8 space-y-4">
@@ -586,8 +585,8 @@ export default function AffiliatePortalPage() {
 
   if (member.status !== "active") {
     return (
-      <main className="min-h-screen bg-[#f5f8f2] px-4 py-12">
-        <div className="mx-auto max-w-2xl rounded-3xl bg-white p-7 shadow-xl sm:p-9">
+      <main className="affiliate-access-page min-h-screen bg-black px-4 py-12 text-white">
+        <div className="affiliate-access-card mx-auto max-w-2xl rounded-3xl border border-[#303030] bg-black p-7 text-white shadow-xl sm:p-9">
           <ShieldCheck size={34} className="text-[#a47e32]"/>
           <h1 className="mt-5 text-2xl font-black">Your affiliate access is currently {label(member.status).toLowerCase()}.</h1>
           <p className="mt-3 text-sm leading-7 text-[#788579]">Your membership status has been changed following programme review. Please read the management notes below and contact the programme team if you need clarification.</p>
@@ -612,22 +611,30 @@ export default function AffiliatePortalPage() {
     ? window.location.origin + "/shop?ref=" + encodeURIComponent(member.affiliate_code)
     : "/shop?ref=" + member.affiliate_code;
   const roleDuties = [
-    "Engage appropriately with official eCuisinefoods social posts.",
-    "Join approved WhatsApp status-sharing activities using authorised content.",
-    "Participate constructively and stay responsive in the affiliate group.",
+    "Engage genuinely and appropriately with official eCuisine Foods social content.",
+    "Share approved WhatsApp status updates and campaign materials as instructed.",
+    "Participate constructively and stay responsive in the affiliate WhatsApp group.",
+    "Learn current, approved product information and never invent product claims or details.",
+    "Engage potential customers honestly, respectfully and professionally.",
+    "Follow programme guidance, campaign instructions and updates throughout your membership.",
   ];
+  const opportunityLabel = member.affiliate_model === "both"
+    ? "Product reselling + referrals"
+    : member.affiliate_model === "reseller"
+      ? "Product reselling"
+      : "Customer referrals";
 
   return (
-    <main className="affiliate-portal-shell min-h-screen bg-[#f5f3ea] pb-12 text-[#203b2b]">
+    <main className="affiliate-portal-shell min-h-screen bg-black pb-12 text-white">
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6e7db] bg-[#fffefa] px-4 py-4 shadow-sm sm:px-5">
           <div className="min-w-0">
-            <p className="text-lg font-black tracking-tight text-[#153f2d]">eCuisinefoods</p>
+            <p className="text-lg font-black tracking-tight text-white">eCuisine Foods</p>
             <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[.18em] text-[#8a967f]">Affiliate portal</p>
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden rounded-full border border-[#dce7d8] bg-[#f2f7ef] px-3 py-2 text-[10px] font-bold text-[#3d6947] sm:inline-flex">
-              <BadgeCheck className="mr-1.5" size={13}/>Both opportunities
+              <BadgeCheck className="mr-1.5" size={13}/>{opportunityLabel}
             </span>
             <button type="button" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#dce5d9] bg-white px-3 py-2 text-xs font-bold text-[#46654a] hover:bg-[#f7faf4]">
               <RefreshCw size={14}/><span className="hidden sm:inline">Refresh</span>
@@ -638,7 +645,13 @@ export default function AffiliatePortalPage() {
           </div>
         </header>
 
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e6e7db] bg-white px-4 py-3 sm:px-5">
+        <section className="affiliate-dashboard-intro mb-4 rounded-2xl border border-[#303030] bg-black px-4 py-5 sm:px-6 sm:py-6">
+          <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#a9a9a9]">Member workspace</p>
+          <h1 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">Your affiliate workspace</h1>
+          <p className="mt-2 max-w-2xl text-xs leading-6 text-[#bdbdbd]">Track your verified sales, follow your monthly position and manage your customer referrals.</p>
+        </section>
+
+        <div className="affiliate-code-strip mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#303030] bg-black px-4 py-3 sm:px-5">
           <div>
             <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#8e783e]">Your affiliate code</p>
             <p className="mt-1 text-base font-black tracking-wider text-[#284b35]">{member.affiliate_code}</p>
