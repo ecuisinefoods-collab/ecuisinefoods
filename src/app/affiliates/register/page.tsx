@@ -1,48 +1,39 @@
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, UserRoundPlus, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-programme-application-form";
 
 export default function AffiliateRegistrationPage() {
   return (
-    <main className="affiliate-page affiliate-registration-page min-h-screen bg-[#111b16] text-[#fffaf0]">
+    <main className="affiliate-page affiliate-registration-page min-h-screen bg-[#050505] text-white">
       <SiteHeader
         hideSearch
         hideActions
         hideNavigation
-        brandContent={<span aria-label="Our Affiliate Program" className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Our Affiliate Program</span></span>}
+        brandContent={
+          <span className="affiliate-registration-placeholder" aria-label="Logo placeholder">
+            <span className="affiliate-registration-placeholder__mark">LOGO</span>
+            <span className="affiliate-registration-placeholder__label">AFFILIATE REGISTRATION</span>
+          </span>
+        }
       />
-      <section className="affiliate-registration-hero relative isolate overflow-hidden bg-[#111b16] px-5 pb-12 pt-8 text-white sm:pb-16 sm:pt-12">
-        <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -bottom-36 left-[10%] h-72 w-72 rounded-full border border-[#e3c66f]/20" />
-        <div className="relative mx-auto max-w-4xl">
-          <Link href="/affiliates" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[.07] px-4 text-xs font-bold text-[#f7f3e8] shadow-sm transition hover:border-[#d8bd7c]/70 hover:bg-white/10">
-            <ArrowLeft size={15}/> Back to Affiliate Program
+      <section className="affiliate-registration-hero relative overflow-hidden px-5 pb-8 pt-6 text-white sm:pb-10 sm:pt-8">
+        <div className="relative mx-auto max-w-5xl">
+          <Link href="/affiliates" className="affiliate-registration-back inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 px-4 text-xs font-semibold text-white transition hover:border-white/50 hover:bg-white/[.06]">
+            <ArrowLeft size={14}/> Back to Affiliate Program
           </Link>
-          <div className="mx-auto mt-8 max-w-2xl text-center sm:mt-10">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d8bd7c]/45 bg-white/[.07] px-4 py-2 text-[10px] font-black uppercase tracking-[.18em] text-[#e8d39e]">
-              <UserRoundPlus size={14}/> Affiliate registration
-            </span>
-            <h1 className="mt-5 text-3xl font-black leading-[1.08] tracking-[-.045em] text-[#fffaf0] sm:text-5xl">Create your affiliate account</h1>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#d1d9d1] sm:text-base">
-              Take the first step towards becoming part of the eCuisine Foods affiliate programme. Complete your details and review the responsibilities before submitting your application.
+          <div className="mx-auto mt-6 max-w-2xl text-center sm:mt-7">
+            <h1 className="text-3xl font-black leading-tight tracking-[-.045em] text-white sm:text-5xl">Create your affiliate account</h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#b8b8b8] sm:text-base">
+              Complete your details and review the programme commitments before applying.
             </p>
-            <div className="mx-auto mt-5 inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-4 py-2 text-[11px] font-semibold text-[#e6e9df]">
-              <ShieldCheck size={15} className="shrink-0 text-[#dfc589]"/>
-              <span>Your information and commitment are submitted securely.</span>
-            </div>
           </div>
         </div>
       </section>
-      <section className="affiliate-registration-body mx-auto max-w-3xl px-4 pb-12 pt-8 sm:px-6 sm:pt-12">
-        <div className="mx-auto mb-6 max-w-2xl text-center">
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#98783e]">Application form</p>
-          <h2 className="mt-2 text-xl font-black tracking-tight text-[#173c2b] sm:text-2xl">Your details and programme commitment</h2>
-          <p className="mt-2 text-xs leading-6 text-[#718174] sm:text-sm">Please complete each required field and confirm that you understand the affiliate responsibilities.</p>
-        </div>
+      <section className="affiliate-registration-body mx-auto max-w-4xl px-4 pb-10 pt-2 sm:px-6 sm:pb-14">
         <AffiliateProgrammeApplicationForm />
-        <p className="mt-6 text-center text-xs text-[#829084]">
-          Already have an account? <Link href="/affiliate" className="font-extrabold text-[#246447] underline decoration-[#b9cdb9] underline-offset-4">Sign in here</Link>.
+        <p className="mt-5 text-center text-xs text-[#a3a3a3]">
+          Already have an account? <Link href="/affiliate" className="font-bold text-white underline decoration-[#777] underline-offset-4 hover:text-[#d4d4d4]">Sign in</Link>
         </p>
       </section>
     </main>
