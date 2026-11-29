@@ -2604,3 +2604,52 @@ html, body {
 @media (max-width: 640px) {
   .ec-journey-quiet__number { font-size: clamp(27px, 7vw, 34px) !important; }
 }
+
+
+/* Homepage footer refinement — aligned to the storefront content/search column. */
+.ec-store-footer__main,
+.ec-store-footer__bottom > div{
+  width:min(calc(100% - 40px), 1280px)!important;
+  max-width:1280px!important;
+  margin-inline:auto!important;
+}
+.ec-store-footer__main{
+  grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.82fr)) minmax(0,1fr)!important;
+  gap:34px!important;
+  padding:54px 0 48px!important;
+}
+.ec-store-footer .ec-footer-brand p{max-width:290px!important}
+.ec-store-footer .ec-footer-group h3{font-size:10px!important;letter-spacing:.15em!important}
+.ec-store-footer .ec-footer-links{gap:13px!important;margin-top:17px!important}
+.ec-store-footer .ec-footer-links a{font-size:12px!important}
+.ec-store-footer .ec-footer-socials{gap:10px!important}
+.ec-store-footer__bottom > div{padding:18px 0!important}
+@media(max-width:1023px){
+  .ec-store-footer__main{grid-template-columns:1.2fr 1fr 1fr!important;gap:30px 24px!important}
+  .ec-store-footer .ec-footer-brand{grid-column:1/-1}
+}
+@media(max-width:639px){
+  .ec-store-footer__main,
+  .ec-store-footer__bottom > div{
+    width:calc(100% - 34px)!important;
+    max-width:520px!important;
+  }
+  .ec-store-footer__main{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:28px 18px!important;
+    padding:34px 0 28px!important;
+  }
+  .ec-store-footer .ec-footer-brand{grid-column:1/-1!important;padding-bottom:5px}
+  .ec-store-footer .ec-footer-brand__logo{max-width:min(250px,82vw)!important;max-height:64px!important}
+  .ec-store-footer .ec-footer-brand p{max-width:100%!important;font-size:12px!important;line-height:1.65!important}
+  .ec-store-footer .ec-footer-contact{width:100%;max-width:100%;justify-content:center;min-height:42px;font-size:10px!important;padding:10px 11px!important}
+  .ec-store-footer .ec-footer-group h3{font-size:9px!important;letter-spacing:.11em!important;line-height:1.4}
+  .ec-store-footer .ec-footer-links{gap:11px!important;margin-top:13px!important}
+  .ec-store-footer .ec-footer-links a{font-size:11px!important;line-height:1.45}
+  .ec-store-footer .ec-footer-group:last-child{grid-column:1/-1!important;padding-top:3px}
+  .ec-store-footer .ec-footer-group:last-child p{max-width:100%!important}
+  .ec-store-footer .ec-footer-socials{gap:9px!important;margin-top:14px!important}
+  .ec-store-footer .ec-footer-social{width:40px!important;height:40px!important;border-radius:13px!important}
+  .ec-store-footer__bottom > div{padding:16px 0 19px!important;gap:6px!important}
+  .ec-store-footer__bottom span{font-size:9px!important}
+}
