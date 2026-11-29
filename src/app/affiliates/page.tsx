@@ -3,29 +3,17 @@ import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake } from "lucide-re
 import { SiteHeader } from "@/components/site-header";
 import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-programme-application-form";
 import { AffiliateCommunityRotator } from "@/components/affiliate-community-rotator";
+import { AffiliateHeadlineTypewriter } from "@/components/affiliate-headline-typewriter";
 
 export default function AffiliatesPage() {
   return (
     <main className="affiliate-page min-h-screen bg-[#f6f8f3] pb-24 text-[#203b2b]">
-      <SiteHeader hideSearch hideActions brandLabel="our affiliate program" />
+      <SiteHeader hideSearch hideActions brandContent={<span className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Affiliate Program</span></span>} />
       <section className="affiliate-hero relative isolate overflow-hidden bg-[#102b20] px-5 py-20 text-white sm:py-28">
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-36 left-[12%] h-80 w-80 rounded-full border border-[#e3c66f]/20" />
         <div className="affiliate-hero__inner relative mx-auto flex max-w-4xl flex-col items-center text-center">
-          <span className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Affiliate Program</span></span>
-          <h1 className="affiliate-hero__title mt-7 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl" aria-label="Grow through trusted relationships. Build sales together.">{ "Grow through trusted relationships. Build sales together.".split(" ").map((word, wordIndex, words) => {
-            const characterOffset = words.slice(0, wordIndex).join(" ").length + (wordIndex > 0 ? 1 : 0);
-            return (
-              <span key={wordIndex} className="affiliate-title-word-wrap">
-                <span className="affiliate-title-word">
-                  {Array.from(word).map((character, characterIndex) => (
-                    <span key={characterIndex} className="affiliate-title-character" style={{ animationDelay: `${(characterOffset + characterIndex) * 37}ms` }}>{character}</span>
-                  ))}
-                </span>
-                {wordIndex < words.length - 1 ? " " : ""}
-              </span>
-            );
-          })}</h1>
+          <h1 className="affiliate-hero__title mt-7 min-h-[2.1em] max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl"><AffiliateHeadlineTypewriter /></h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c4c6c1] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
           <AffiliateCommunityRotator />
           <div className="affiliate-unified-card mt-9 flex w-full max-w-2xl flex-col items-center rounded-[2rem] border border-white/10 bg-white/[.07] p-7 text-center shadow-2xl shadow-black/15 backdrop-blur sm:p-9">
