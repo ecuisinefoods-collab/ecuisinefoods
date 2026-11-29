@@ -2373,3 +2373,272 @@
     line-height: 1.7 !important;
   }
 }
+
+
+/* Refined footer identity and centred brand promise. */
+.ec-footer-wordmark {
+  font-family: "Bodoni 72", "Didot", "Bodoni MT", "Iowan Old Style", "Palatino Linotype", Georgia, serif !important;
+  font-size: clamp(29px, 2.45vw, 36px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -.035em !important;
+  line-height: 1 !important;
+}
+.ec-footer-wordmark__e {
+  margin-right: 2px !important;
+  color: #e5c66f !important;
+  font-size: 1.16em !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+}
+.ec-footer-brand-message {
+  width: min(calc(100% - 64px), 1160px);
+  margin: 0 auto;
+  padding: 22px 16px 21px;
+  border-top: 1px solid rgba(237,243,231,.13);
+  text-align: center;
+}
+.ec-footer-brand-message__eyebrow {
+  margin: 0;
+  color: #d9bb69;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .23em;
+  line-height: 1.4;
+}
+.ec-footer-brand-message h2 {
+  margin: 7px 0 0;
+  color: #fff6df;
+  font-family: "Bodoni 72", "Didot", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(25px, 2.5vw, 33px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.12;
+}
+.ec-footer-brand-message > p:last-child {
+  margin: 7px 0 0;
+  color: rgba(239,243,231,.7);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* Cleaner Shop discovery select: smaller type and no tap/focus halo. */
+.ec-catalogue-sort {
+  min-width: 160px;
+  border-color: #e4eadf !important;
+  background: #fffefa !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.ec-catalogue-sort:focus-within {
+  border-color: #e4eadf !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.ec-catalogue-sort-select {
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.ec-catalogue-sort-select:focus,
+.ec-catalogue-sort-select:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ec-catalogue-sort-select optgroup {
+  color: #7a887d;
+  font-weight: 700;
+}
+@media (max-width: 639px) {
+  .ec-footer-brand-message {
+    width: calc(100% - 38px);
+    padding: 18px 8px 17px;
+  }
+  .ec-footer-brand-message h2 { font-size: 25px; }
+  .ec-footer-brand-message > p:last-child { font-size: 10px; }
+  .ec-footer-wordmark { font-size: 28px !important; }
+  .ec-catalogue-sort { min-width: 138px; min-height: 42px; padding: 10px 11px !important; }
+  .ec-catalogue-sort-select { font-size: 10px !important; }
+}
+
+/* Our Story now opens with the brand, then presents the CEO note as an editable letter. */
+.ec-story-page .ec-story-ceo__letter {
+  padding: clamp(24px, 3.6vw, 42px);
+  border: 1px solid rgba(226,211,170,.95);
+  border-radius: 26px;
+  background: #fffdf5;
+  color: #294735;
+  box-shadow: 0 22px 58px rgba(7,31,20,.2);
+}
+.ec-story-page .ec-story-ceo__letter h2 { color: #173f2c !important; }
+.ec-story-page .ec-story-ceo__letter > p { color: #a17c2b !important; }
+.ec-story-page .ec-story-ceo__letter .space-y-5 p { color: #53675a !important; }
+.ec-story-page .ec-story-ceo__letter .mt-9.border-t {
+  border-color: #e8e0c9 !important;
+}
+.ec-story-page .ec-story-ceo__letter .mt-9.border-t p:first-child { color: #173f2c !important; }
+.ec-story-page .ec-story-ceo__letter .mt-9.border-t p:last-child { color: #98752c !important; }
+
+@media (max-width: 767px) {
+  .ec-story-page .ec-story-hero { display: block !important; }
+  .ec-story-page .ec-story-hero > .relative {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 23px !important;
+    padding: 38px 18px 43px !important;
+  }
+  .ec-story-page .ec-story-hero h1 {
+    margin-top: 14px !important;
+    font-size: clamp(42px, 12vw, 53px) !important;
+    line-height: .99 !important;
+    letter-spacing: -.06em !important;
+  }
+  .ec-story-page .ec-story-hero > .relative > div:first-child > p:not(:first-child) {
+    font-size: 14px !important;
+    line-height: 1.75 !important;
+  }
+  .ec-story-page .ec-story-hero > .relative > div:first-child > div.mt-9 { margin-top: 20px !important; gap: 9px !important; }
+  .ec-story-page .ec-story-hero > .relative > div:first-child > div.mt-9 a {
+    padding: 11px 15px !important;
+    font-size: 11px !important;
+  }
+  .ec-story-page .ec-story-hero-art {
+    width: min(78%, 285px) !important;
+    max-width: 285px !important;
+    margin: 0 auto !important;
+  }
+  .ec-story-page .ec-story-mobile-ceo {
+    display: block !important;
+    width: min(calc(100% - 34px), 560px) !important;
+    margin: 0 auto !important;
+    padding: 5px 0 38px !important;
+  }
+  .ec-story-mobile-ceo__letter {
+    position: relative;
+    overflow: hidden;
+    padding: 20px 18px 21px;
+    border: 1px solid #e8dfc6;
+    border-radius: 21px;
+    background: linear-gradient(155deg, #fffefa 0%, #fffdf6 72%, #f8f3e8 100%);
+    box-shadow: 0 12px 30px rgba(33,68,43,.075);
+  }
+  .ec-story-mobile-ceo__letter::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #b18b38, #e4d29a 52%, #b18b38);
+    content: "";
+  }
+  .ec-story-mobile-ceo__topline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #9b792d;
+    font-family: Georgia, serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .ec-story-mobile-ceo__rule {
+    height: 1px;
+    flex: 1;
+    background: #e8dfc6;
+  }
+  .ec-story-mobile-ceo__identity {
+    display: grid;
+    grid-template-columns: 76px minmax(0,1fr);
+    align-items: center;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .ec-story-mobile-ceo__portrait {
+    width: 76px;
+    height: 88px;
+    overflow: hidden;
+    border: 3px solid #fff;
+    border-radius: 13px;
+    background: #edf2e8;
+    box-shadow: 0 5px 14px rgba(28,61,38,.13);
+  }
+  .ec-story-mobile-ceo__copy { min-width: 0; padding: 0 !important; }
+  .ec-story-mobile-ceo__eyebrow {
+    color: #a17c2b;
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: .13em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .ec-story-mobile-ceo__copy h2 {
+    margin-top: 6px;
+    color: #183f2d;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(20px, 5.8vw, 25px);
+    font-weight: 650;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+  }
+  .ec-story-mobile-ceo__name {
+    margin-top: 8px;
+    color: #234a34;
+    font-size: 11px;
+    font-weight: 850;
+    line-height: 1.35;
+  }
+  .ec-story-mobile-ceo__role {
+    margin-top: 2px;
+    color: #98772c;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .ec-story-mobile-ceo__message {
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid #ebe4d2;
+    color: #53665a;
+    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: .002em;
+    line-height: 1.78;
+  }
+  .ec-story-mobile-ceo__message p + p { margin-top: 12px; }
+  .ec-story-mobile-ceo__signature {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid #ebe4d2;
+    color: #89794f;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 11px;
+    font-style: italic;
+  }
+  .ec-story-mobile-ceo__signature strong {
+    color: #1d4631;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+  }
+  .ec-story-mobile-ceo__signature small {
+    color: #98772c;
+    font-family: inherit;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .ec-story-page .ec-story-ceo,
+  .ec-story-page .ec-story-ceo-intro { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-story-mobile-ceo__letter,
+  .ec-footer-brand-message { scroll-behavior: auto; }
+}

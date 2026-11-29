@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Trash2, X } from "lucide-react";
+import { ArrowRight, Minus, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, X } from "lucide-react";
 import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { supabase } from "@/lib/supabase";
 import { getEffectivePrice, getDiscountPercent } from "@/lib/product-pricing";
@@ -60,7 +60,6 @@ function getSmallestPackVariant(variants: Variant[]): Variant | null {
 export function ProductCatalog({ products, initialCategory = "All products", initialSearch = "", showToolbar = true }: { products: Product[]; initialCategory?: string; initialSearch?: string; showToolbar?: boolean }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [filter, setFilter] = useState(initialCategory);
-  const [availability, setAvailability] = useState<"all" | "in-stock" | "on-sale">("all");
   const [search, setSearch] = useState(initialSearch);
   const [sort, setSort] = useState("featured");
   const [buyProduct, setBuyProduct] = useState<Product | null>(null);
@@ -74,30 +73,18 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = products.filter(product => {
-      const variants = product.product_variants ?? [];
       const categoryMatch = safeFilter === "All products" || product.category === safeFilter;
-      const availabilityMatch = availability === "all"
-        || (availability === "in-stock" ? variants.some(variant => variant.stock_quantity > 0) : variants.some(variant => getDiscountPercent(variant) > 0));
       const searchable = [product.name, product.category, product.short_description || "", product.description || "", product.ingredients || "", ...(product.highlights || [])].join(" ").toLowerCase();
-      return categoryMatch && availabilityMatch && (!q || searchable.includes(q));
+      return categoryMatch && (!q || searchable.includes(q));
     });
 
-    if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "newest") list.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
-    if (sort === "price-low") list.sort((a, b) =>
-      Math.min(...(a.product_variants ?? []).map(variant => getEffectivePrice(variant)), Infinity)
-      - Math.min(...(b.product_variants ?? []).map(variant => getEffectivePrice(variant)), Infinity)
-    );
-    if (sort === "price-high") list.sort((a, b) =>
-      Math.min(...(b.product_variants ?? []).map(variant => getEffectivePrice(variant)), Infinity)
-      - Math.min(...(a.product_variants ?? []).map(variant => getEffectivePrice(variant)), Infinity)
-    );
     if (sort === "featured") list.sort((a, b) =>
       Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured))
       || new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
     );
     return list;
-  }, [products, safeFilter, availability, search, sort]);
+  }, [products, safeFilter, search, sort]);
 
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
 
@@ -111,14 +98,28 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
               <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search products, ingredients or categories" aria-label="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9aa397]" />
               {search && <button type="button" onClick={() => setSearch("")} className="text-[10px] font-bold">Clear</button>}
             </label>
-            <label className="ec-catalogue-sort flex items-center gap-2 rounded-2xl border bg-white px-4 py-3.5 text-xs font-bold text-[#617366]">
-              <SlidersHorizontal size={15} />
-              <select value={sort} onChange={event => setSort(event.target.value)} aria-label="Sort products" className="ec-catalogue-sort-select min-w-0 bg-transparent outline-none">
+            <label className="ec-catalogue-sort flex items-center gap-2 rounded-2xl border bg-white px-3 py-3 text-[10px] font-bold text-[#617366]">
+              <Sparkles size={14} className="shrink-0 text-[#a17c20]" />
+              <select
+                value={safeFilter === "All products" ? sort : "category:" + safeFilter}
+                onChange={event => {
+                  const value = event.target.value;
+                  if (value.startsWith("category:")) {
+                    setFilter(value.slice("category:".length));
+                    setSort("featured");
+                  } else {
+                    setFilter("All products");
+                    setSort(value);
+                  }
+                }}
+                aria-label="Explore recommended products and categories"
+                className="ec-catalogue-sort-select min-w-0 bg-transparent text-[10px] font-bold outline-none"
+              >
                 <option value="featured">Recommended</option>
-                <option value="newest">Newest first</option>
-                <option value="name">Name: A–Z</option>
-                <option value="price-low">Price: low to high</option>
-                <option value="price-high">Price: high to low</option>
+                <option value="newest">New arrivals</option>
+                <optgroup label="Shop by category">
+                  {categories.slice(1).map(category => <option key={category} value={"category:" + category}>{category}</option>)}
+                </optgroup>
               </select>
             </label>
             <Link href="/cart" className="ec-catalogue-cart inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-extrabold">
@@ -127,18 +128,12 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[10px] font-black uppercase tracking-[.16em] text-[#8a9689]">Shop category</span>
+            <span className="mr-1 text-[10px] font-black uppercase tracking-[.16em] text-[#8a9689]">Browse collections</span>
             {categories.map(category => (
               <button type="button" key={category} onClick={() => setFilter(category)} aria-pressed={safeFilter === category} className={"ec-filter-chip " + (safeFilter === category ? "is-active" : "")}>{category}</button>
             ))}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#eef1e9] pt-3">
-            <span className="mr-1 text-[10px] font-black uppercase tracking-[.16em] text-[#8a9689]">Availability</span>
-            {([{ id: "all", label: "All availability" }, { id: "in-stock", label: "In stock" }, { id: "on-sale", label: "On offer" }] as const).map(option => (
-              <button type="button" key={option.id} onClick={() => setAvailability(option.id)} aria-pressed={availability === option.id} className={"ec-availability-chip " + (availability === option.id ? "is-active" : "")}>{option.label}</button>
-            ))}
-            {(safeFilter !== "All products" || availability !== "all" || search) && (
-              <button type="button" onClick={() => { setSearch(""); setFilter("All products"); setAvailability("all"); }} className="ml-auto text-[11px] font-extrabold text-[#9a792e]">Reset filters</button>
+            {(safeFilter !== "All products" || search) && (
+              <button type="button" onClick={() => { setSearch(""); setFilter("All products"); setSort("featured"); }} className="ml-auto text-[10px] font-extrabold text-[#9a792e]">Clear filters</button>
             )}
           </div>
         </div>
@@ -263,9 +258,9 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
       {!shown.length && (
         <div className="ec-catalogue-empty mt-7 rounded-3xl border border-dashed p-10 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#edf5e7] text-[#087f5b]"><Search size={22} /></span>
-          <h3 className="mt-4 text-lg font-extrabold text-[#344b3a]">No products match those filters.</h3>
-          <p className="mt-2 text-sm text-[#849184]">Try a different search or reset your category and availability filters.</p>
-          <button type="button" onClick={() => { setSearch(""); setFilter("All products"); setAvailability("all"); }} className="mt-5 rounded-xl bg-[#087f5b] px-5 py-3 text-xs font-extrabold text-white">Show all products</button>
+          <h3 className="mt-4 text-lg font-extrabold text-[#344b3a]">No products match that selection.</h3>
+          <p className="mt-2 text-sm text-[#849184]">Try another category or adjust your search.</p>
+          <button type="button" onClick={() => { setSearch(""); setFilter("All products"); setSort("featured"); }} className="mt-5 rounded-xl bg-[#087f5b] px-5 py-3 text-xs font-extrabold text-white">Show all products</button>
         </div>
       )}
     </div>
