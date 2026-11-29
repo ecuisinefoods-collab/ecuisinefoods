@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2, Copy, LoaderCircle, LogOut, RefreshCw, Send, ShieldCheck, Trophy, Wallet,
-  MessageCircle, Instagram, Facebook, ExternalLink,
+  BookOpen, CheckCircle2, ClipboardList, Copy, LayoutDashboard, Link2, LoaderCircle, LogOut,
+  MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Send, Settings, ShieldCheck, Users, Wallet,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -97,12 +97,6 @@ const today = () =>
 const monthStart = () => today().slice(0, 7) + "-01";
 const monthLabel = () =>
   new Date(monthStart() + "T12:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
-const previousMonthStart = () => {
-  const [year, month] = monthStart().split("-").map(Number);
-  return new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 10);
-};
-const previousMonthLabel = () =>
-  new Date(previousMonthStart() + "T12:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
 const saleItemsText = (sale: Sale) =>
   sale.affiliate_program_sale_items?.map(item =>
     (item.products?.[0]?.name || "Product") + " · " +
@@ -122,9 +116,8 @@ export default function AffiliatePortalPage() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
-  const [previousLeaderboard, setPreviousLeaderboard] = useState<LeaderboardRow[]>([]);
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
-  const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0 });
+  const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
   const [payout, setPayout] = useState<Payout>(null);
@@ -134,7 +127,8 @@ export default function AffiliatePortalPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "community" | "payout" | "guidelines">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "community" | "payout" | "guidelines" | "account">("overview");
+  const [showDeactivateConfirmation, setShowDeactivateConfirmation] = useState(false);
 
   const [saleDate, setSaleDate] = useState(today());
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -252,7 +246,7 @@ export default function AffiliatePortalPage() {
       return;
     }
 
-    const [saleResult, transferResult, productResult, leaderboardResult, previousLeaderboardResult, actionsResult, payoutResult, settingsResult] = await Promise.all([
+    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult] = await Promise.all([
       supabase.from("affiliate_program_sales")
         .select("id,sale_number,sale_date,payment_status,status,review_note,affiliate_program_sale_items(id,quantity,products(name),product_variants(pack_size))")
         .eq("member_id", currentMember.id)
@@ -268,7 +262,6 @@ export default function AffiliatePortalPage() {
         .eq("is_active", true)
         .order("name"),
       supabase.rpc("get_affiliate_program_points_leaderboard", { p_period_month: monthStart() }),
-      supabase.rpc("get_affiliate_program_points_leaderboard", { p_period_month: previousMonthStart() }),
       supabase.from("affiliate_program_compliance_actions")
         .select("id,action_type,action_note,created_at")
         .eq("member_id", currentMember.id)
@@ -278,14 +271,13 @@ export default function AffiliatePortalPage() {
       supabase.from("affiliate_program_portal_settings").select("community_links").eq("id", "default").maybeSingle(),
     ]);
 
-    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || previousLeaderboardResult.error || actionsResult.error || settingsResult.error) {
+    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error || settingsResult.error) {
       setError("Some dashboard information could not be loaded. Refresh or contact the programme team.");
     }
 
     setSales((saleResult.data || []) as unknown as Sale[]);
     setTransfers((transferResult.data || []) as Transfer[]);
     setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
-    setPreviousLeaderboard((previousLeaderboardResult.data || []) as LeaderboardRow[]);
     setCommunityLinks(Array.isArray(settingsResult.data?.community_links) ? settingsResult.data.community_links as CommunityLink[] : []);
     setComplianceActions((actionsResult.data || []) as ComplianceAction[]);
 
@@ -332,13 +324,19 @@ export default function AffiliatePortalPage() {
       const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Lagos", year: "numeric", month: "numeric" }).formatToParts(new Date());
       const year = Number(parts.find(part => part.type === "year")?.value);
       const month = Number(parts.find(part => part.type === "month")?.value);
-      const monthEnd = Date.UTC(year, month, 1) - 60 * 60 * 1000;
+      // Africa/Lagos is UTC+1 year-round. Keep the competition open through 23:59:59 WAT on the final calendar day.
+      const monthEnd = Date.UTC(year, month, 1) - 60 * 60 * 1000 - 1;
       const remaining = Math.max(0, monthEnd - Date.now());
-      const totalMinutes = Math.floor(remaining / 60000);
-      setMonthCountdown({ days: Math.floor(totalMinutes / 1440), hours: Math.floor((totalMinutes % 1440) / 60), minutes: totalMinutes % 60 });
+      const totalSeconds = Math.floor(remaining / 1000);
+      setMonthCountdown({
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60,
+      });
     };
     updateCountdown();
-    const interval = window.setInterval(updateCountdown, 60000);
+    const interval = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -491,8 +489,30 @@ export default function AffiliatePortalPage() {
     setApplicant(null);
     setSales([]);
     setLeaderboard([]);
-    setPreviousLeaderboard([]);
     setNotice("You have signed out.");
+  }
+
+  async function deactivateMembership() {
+    if (!supabase || !member) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: deactivateError } = await supabase.rpc("affiliate_program_deactivate_own_account");
+    if (deactivateError) {
+      setError("We could not deactivate your membership. Please try again or contact the programme team.");
+      setBusy(false);
+      return;
+    }
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+    setMember(null);
+    setApplicant(null);
+    setShowDeactivateConfirmation(false);
+    setActiveSection("overview");
+    setNotice(signOutError
+      ? "Your affiliate membership is inactive. Your programme history has been retained. Please sign out on any other devices."
+      : "Your affiliate membership has been deactivated and your sessions have been signed out. Your programme history has been retained. Contact the programme team if you wish to return.");
+    setLoading(false);
+    setBusy(false);
   }
 
   async function savePayout(event: FormEvent<HTMLFormElement>) {
@@ -648,7 +668,7 @@ export default function AffiliatePortalPage() {
     "Follow programme guidance, campaign instructions and updates throughout your membership.",
   ];
   return (
-    <main className="min-h-screen bg-[#050505] pb-10 text-white">
+    <main className="affiliate-portal-shell min-h-screen bg-[#050505] pb-10 text-white">
       <div className="mx-auto w-full max-w-5xl px-3 py-3 sm:px-6 sm:py-5">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[#292929] pb-3">
           <div aria-hidden="true" />
@@ -666,27 +686,42 @@ export default function AffiliatePortalPage() {
           </div>
         </header>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_280px] sm:items-end">
-          <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Affiliate code</p>
-            <div className="mt-1 flex items-center gap-2">
-              <p className="text-sm font-black tracking-[.08em] text-white">{member.affiliate_code}</p>
-              <button type="button" onClick={() => void navigator.clipboard.writeText(member.affiliate_code)} aria-label="Copy affiliate code" className="rounded-md border border-[#393939] p-1.5 text-[#ddd]"><Copy size={12}/></button>
+        <section className="mt-4 rounded-2xl border border-[#292929] bg-[#090909] p-3 sm:p-4" aria-label="Affiliate dashboard sections">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Your workspace</p>
+              <p className="mt-1 text-[10px] text-[#888]">Choose a section to continue.</p>
             </div>
-            <p className="mt-1 text-[10px] text-[#8e8e8e]">Use the menu to access your sales, referrals, community and account information.</p>
+            <span className="rounded-full border border-[#333] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider text-[#aaa]">Member portal</span>
           </div>
-          <label className="block">
-            <span className="mb-1 block text-[9px] font-black uppercase tracking-[.16em] text-[#999]">Dashboard menu</span>
-            <select value={activeSection} onChange={event => { setActiveSection(event.target.value as typeof activeSection); setError(""); setNotice(""); }} className="min-h-11 w-full rounded-xl border border-[#414141] bg-[#111] px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-[#b79a5e]">
-              <option value="overview">Overview & leaderboard</option>
-              <option value="sales">Record a sale</option>
-              <option value="referrals">My referral link</option>
-              <option value="community">WhatsApp & community</option>
-              <option value="payout">Payout details</option>
-              <option value="guidelines">Programme information</option>
-            </select>
-          </label>
-        </div>
+          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {([
+              { id: "overview", title: "Overview", detail: "Points & leaderboard", icon: LayoutDashboard },
+              { id: "sales", title: "Record a sale", detail: "Submit a paid sale", icon: ClipboardList },
+              { id: "referrals", title: "Referral link", detail: "Share & track referrals", icon: Link2 },
+              { id: "community", title: "Community", detail: "WhatsApp & social links", icon: Users },
+              { id: "payout", title: "Payout details", detail: "Your bank information", icon: Wallet },
+              { id: "guidelines", title: "Programme guide", detail: "Responsibilities & updates", icon: BookOpen },
+              { id: "account", title: "Account settings", detail: "Membership & access", icon: Settings },
+            ] as const).map(item => {
+              const Icon = item.icon;
+              const selected = activeSection === item.id;
+              return (
+                <button key={item.id} type="button" aria-pressed={selected}
+                  onClick={() => { setActiveSection(item.id); setError(""); setNotice(""); setShowDeactivateConfirmation(false); }}
+                  className={"affiliate-section-tile flex min-h-[76px] items-center gap-2.5 rounded-xl border px-3 py-3 text-left transition-colors " + (selected
+                    ? "border-white bg-[#1a1a1a] text-white"
+                    : "border-[#292929] bg-[#101010] text-[#bcbcbc] hover:border-[#555] hover:bg-[#151515]")}>
+                  <span className={"grid h-9 w-9 shrink-0 place-items-center rounded-lg " + (selected ? "bg-white text-black" : "bg-[#202020] text-[#b69b61]")}><Icon size={16}/></span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[10px] font-black">{item.title}</span>
+                    <span className="mt-1 block truncate text-[8px] text-[#888]">{item.detail}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
 
         {error && <p role="alert" className="mt-3 rounded-xl border border-[#713b3b] bg-[#190b0b] px-3 py-2.5 text-[11px] leading-5 text-[#ffcaca]">{error}</p>}
         {notice && <p role="status" className="mt-3 rounded-xl border border-[#315a3d] bg-[#0b170e] px-3 py-2.5 text-[11px] leading-5 text-[#d5f0da]">{notice}</p>}
@@ -700,8 +735,8 @@ export default function AffiliatePortalPage() {
                 <p className="mt-1 text-[10px] text-[#999]">{monthLabel()} · Highest points at month-end leads the ranking.</p>
               </div>
               <div className="rounded-xl border border-[#413724] bg-[#100e09] px-3 py-2 text-right">
-                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Month ends in</p>
-                <p className="mt-0.5 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m</p>
+                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Closes at 11:59:59 PM WAT</p>
+                <p className="mt-0.5 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m {monthCountdown.seconds}s</p>
               </div>
             </div>
 
@@ -720,29 +755,17 @@ export default function AffiliatePortalPage() {
               </article>
             </div>
 
-            {previousLeaderboard[0] ? (
-              <article className="mt-3 flex items-center gap-3 rounded-xl border border-[#705b30] bg-[#100d07] p-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#806c3e] bg-[#211a0c] text-[#e6c879]"><Trophy size={18}/></span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[8px] font-black uppercase tracking-[.18em] text-[#c9ad6d]">{previousMonthLabel()} champion</p>
-                  <p className="mt-0.5 truncate text-sm font-black text-white">{previousLeaderboard[0].display_name}</p>
-                  <p className="text-[9px] text-[#a9a08e]">{previousLeaderboard[0].points_total} points · {previousLeaderboard[0].affiliate_code}</p>
-                </div>
-                <span className="shrink-0 rounded-full border border-[#806c3e] px-2 py-1 text-[8px] font-black uppercase text-[#e4c879]">Winner</span>
-              </article>
-            ) : (
-              <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-3">
-                <p className="text-[10px] font-bold text-white">Monthly recognition</p>
-                <p className="mt-1 text-[9px] leading-5 text-[#999]">The previous month’s champion will appear here once qualifying activity is available.</p>
-              </article>
-            )}
+            <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-3">
+              <p className="text-[10px] font-bold text-white">Provisional monthly standings</p>
+              <p className="mt-1 text-[9px] leading-5 text-[#999]">No winner is confirmed while the competition is open. Final standings are determined only after 11:59:59 PM West Africa Time on the last calendar day of the month.</p>
+            </article>
 
             {leaderboard[0] && (
               <article className="mt-3 rounded-xl border border-[#4b402b] bg-[#11100c] p-3 sm:flex sm:items-center sm:justify-between">
                 <div>
                   <p className="text-[8px] font-black uppercase tracking-[.18em] text-[#c9ad6d]">Current monthly leader</p>
                   <p className="mt-1 text-base font-black text-white">{leaderboard[0].display_name}</p>
-                  <p className="mt-0.5 text-[9px] text-[#999]">{leaderboard[0].affiliate_code} · {leaderboard[0].approved_units} product units sold</p>
+                  <p className="mt-0.5 text-[9px] text-[#999]">{leaderboard[0].affiliate_code} · provisional lead · {leaderboard[0].approved_units} product units sold</p>
                 </div>
                 <p className="mt-2 text-2xl font-black tabular-nums text-[#e2c477] sm:mt-0">{leaderboard[0].points_total}<span className="ml-1 text-[10px] font-bold text-[#aaa]">pts</span></p>
               </article>
@@ -953,6 +976,34 @@ export default function AffiliatePortalPage() {
                 <p className="mt-1 text-[8px] text-[#888]">{new Date(complianceActions[0].created_at).toLocaleDateString("en-NG")}</p>
               </div>
             )}
+          </section>
+        )}
+
+        {activeSection === "account" && (
+          <section className="mt-4 mx-auto max-w-2xl">
+            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Account settings</p>
+            <h1 className="mt-1 text-lg font-black text-white">Membership & access</h1>
+            <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div><p className="text-[8px] font-bold uppercase tracking-wide text-[#888]">Membership status</p><p className="mt-1 text-sm font-black text-white">Active</p></div>
+                <span className="rounded-full border border-[#315b43] bg-[#0b170e] px-3 py-1 text-[8px] font-black uppercase tracking-wider text-[#b9e3c4]">Active</span>
+              </div>
+              <p className="mt-3 text-[10px] leading-5 text-[#aaa]">You can deactivate your affiliate membership whenever you choose. Deactivation immediately ends access to affiliate tools. Your sales, payout and programme history will be retained for business, verification and financial recordkeeping.</p>
+              <p className="mt-2 text-[10px] leading-5 text-[#888]">If you want to permanently erase personal information, contact the programme team so the request can be reviewed against outstanding payments and legal recordkeeping requirements.</p>
+              {!showDeactivateConfirmation ? (
+                <button type="button" onClick={() => { setShowDeactivateConfirmation(true); setError(""); setNotice(""); }} className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-[#704040] bg-[#180d0d] px-4 py-2.5 text-[10px] font-black text-[#f0b6b6] hover:bg-[#241010] focus-visible:outline-none focus-visible:ring-0">Deactivate my membership</button>
+              ) : (
+                <div className="mt-4 rounded-lg border border-[#704040] bg-[#150b0b] p-3">
+                  <p className="text-[11px] font-black text-white">Are you sure you want to deactivate?</p>
+                  <p className="mt-1 text-[9px] leading-5 text-[#bbb]">Your affiliate access will end immediately. You will need the programme team to reactivate your membership.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onClick={() => setShowDeactivateConfirmation(false)} disabled={busy} className="min-h-10 rounded-lg border border-[#444] px-4 py-2 text-[10px] font-bold text-white">Keep my account</button>
+                    <button type="button" onClick={() => void deactivateMembership()} disabled={busy} className="min-h-10 rounded-lg bg-white px-4 py-2 text-[10px] font-black text-black disabled:opacity-50">{busy ? <LoaderCircle size={13} className="animate-spin"/> : "Confirm deactivation"}</button>
+                  </div>
+                </div>
+              )}
+              <a href="mailto:ecuisinefoods@gmail.com?subject=Affiliate%20account%20deletion%20request" className="mt-4 inline-flex text-[9px] font-bold text-[#ccc] underline underline-offset-2">Request permanent account deletion</a>
+            </article>
           </section>
         )}
       </div>
