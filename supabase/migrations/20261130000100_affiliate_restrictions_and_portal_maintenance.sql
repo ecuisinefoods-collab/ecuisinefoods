@@ -290,6 +290,65 @@ $$;
 revoke all on function public.affiliate_program_owner_expire_restrictions() from public, anon;
 grant execute on function public.affiliate_program_owner_expire_restrictions() to authenticated;
 
+-- If pg_cron is enabled in the Supabase project, keep timed restrictions on schedule
+-- even when no affiliate or administrator is actively using the dashboard.
+create or replace function private.affiliate_program_expire_restrictions_system()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_member record;
+  v_count integer := 0;
+begin
+  for v_member in
+    select m.id, m.restricted_until, m.restriction_reason
+    from public.affiliate_program_members m
+    where m.status = 'restricted'
+      and m.restricted_until is not null
+      and m.restricted_until <= now()
+    for update
+  loop
+    update public.affiliate_program_members
+    set status = 'active', restricted_until = null, restriction_reason = null,
+        self_deactivated_at = null, updated_at = now()
+    where id = v_member.id and status = 'restricted';
+
+    insert into public.affiliate_program_compliance_actions(member_id, action_type, action_note, created_by)
+    values (v_member.id, 'restriction_expired',
+      'The temporary restriction period ended and affiliate access was automatically restored.',
+      (select id from auth.users where id = v_member.id limit 1));
+
+    insert into public.affiliate_program_audit_log(actor_user_id, entity_type, entity_id, action, reason, before_data, after_data)
+    values (null, 'affiliate_member', v_member.id, 'restriction_expired',
+      coalesce(v_member.restriction_reason, 'The temporary restriction period ended.'),
+      jsonb_build_object('status','restricted','restricted_until',v_member.restricted_until),
+      jsonb_build_object('status','active','restricted_until',null));
+
+    v_count := v_count + 1;
+  end loop;
+  return v_count;
+end;
+$;
+
+-- Only the database scheduler (or database owner) may run this internal sweep.
+revoke all on function private.affiliate_program_expire_restrictions_system() from public, anon, authenticated;
+
+do $
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    execute $schedule$
+      select cron.schedule(
+        'affiliate-program-restriction-expiry',
+        '* * * * *',
+        'select private.affiliate_program_expire_restrictions_system();'
+      )
+    $schedule$;
+  end if;
+end;
+$;
+
 -- A blocked member cannot continue adding sale-item rows to an existing pending sale.
 drop policy if exists affiliate_program_sale_items_submit_own on public.affiliate_program_sale_items;
 create policy affiliate_program_sale_items_submit_own
