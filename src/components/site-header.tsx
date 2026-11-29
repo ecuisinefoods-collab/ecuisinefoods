@@ -14,7 +14,7 @@ const searchPrompts = [
  "What would you like today?",
 ];
 
-export function SiteHeader({ hideSearch = false, hideActions = false }: { hideSearch?: boolean; hideActions?: boolean }) {
+export function SiteHeader({ hideSearch = false, hideActions = false, brandLabel }: { hideSearch?: boolean; hideActions?: boolean; brandLabel?: string }) {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [cartCount,setCartCount]=useState(0);
  const [search,setSearch]=useState("");
@@ -122,11 +122,13 @@ export function SiteHeader({ hideSearch = false, hideActions = false }: { hideSe
  return (
   <header className="site-header sticky top-0 z-40 border-b border-[#e9e4d8] bg-white/95 backdrop-blur-xl">
    <div className="site-header-main-row mx-auto flex w-full max-w-7xl min-w-0 items-center gap-2 px-3 py-2 sm:gap-4 sm:px-5 sm:py-3">
-    <Link href="/" className="brand-lockup flex shrink-0 items-center gap-2" aria-label="eCuisine Foods home">
-     {logoUrl
-      ? <img src={logoUrl} alt="eCuisine Foods — Good food, better living" className="h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px]"/>
-      : <><span className="brand-emblem grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#c6a34a] bg-[#087f5b] text-xl font-black italic text-[#fff0a8] shadow-sm">e</span><span className="min-w-0"><span className="block text-[15px] font-black tracking-[-.04em] text-[#07543f] sm:text-[17px]">eCuisine Foods</span><span className="block text-[7px] font-bold uppercase tracking-[.12em] text-[#8b6b27]">Good food · Better living</span></span></>}
-    </Link>
+    {brandLabel
+     ? <div className="brand-lockup site-header-brand-label flex min-w-0 shrink-0 items-center" aria-label={brandLabel}>{brandLabel}</div>
+     : <Link href="/" className="brand-lockup flex shrink-0 items-center gap-2" aria-label="eCuisine Foods home">
+      {logoUrl
+       ? <img src={logoUrl} alt="eCuisine Foods — Good food, better living" className="h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px]"/>
+       : <><span className="brand-emblem grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#c6a34a] bg-[#087f5b] text-xl font-black italic text-[#fff0a8] shadow-sm">e</span><span className="min-w-0"><span className="block text-[15px] font-black tracking-[-.04em] text-[#07543f] sm:text-[17px]">eCuisine Foods</span><span className="block text-[7px] font-bold uppercase tracking-[.12em] text-[#8b6b27]">Good food · Better living</span></span></>}
+     </Link>}
 
     {!hideSearch && (
     <form onSubmit={submitSearch} role="search" className="site-header-search mx-auto flex min-w-0 w-full max-w-[360px] flex-1 items-center gap-2 rounded-full border border-[#d8dfd2] bg-[#f7f3e8] px-2 py-1.5 sm:px-3">
