@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 
 const defaults: StoreConfig = {
   announcement: "Welcome to eCuisine · Good food, better living",
-  hero_eyebrow: "A brighter way to shop for food",
+  hero_eyebrow: "Enjoy the eCuisine feel.",
   hero_title: "Good Food.",
   hero_highlight: "Better Living.",
   hero_description: "Discover thoughtful food choices, shop your favourites and enjoy convenient home delivery and collection options at checkout.",

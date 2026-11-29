@@ -2653,3 +2653,53 @@ html, body {
   .ec-store-footer__bottom > div{padding:16px 0 19px!important;gap:6px!important}
   .ec-store-footer__bottom span{font-size:9px!important}
 }
+
+
+/* Softer products-sold milestone and a matching gold footer. */
+.ec-journey-quiet__stats .ec-journey-quiet__number{
+  font-size:clamp(36px,4.2vw,46px)!important;
+  font-weight:600!important;
+  letter-spacing:-.045em!important;
+  line-height:1!important;
+  text-shadow:none!important;
+}
+.ec-journey-quiet__stats .ec-journey-quiet__plus{
+  font-size:.58em!important;
+  font-weight:600!important;
+  letter-spacing:-.02em!important;
+}
+.ec-journey-quiet__stats .ec-journey-quiet__sold-label{
+  font-weight:750!important;
+}
+@media(max-width:640px){
+  .ec-journey-quiet__stats .ec-journey-quiet__number{
+    font-size:clamp(25px,6.3vw,31px)!important;
+  }
+}
+.ec-store-footer{
+  background:#e2b735!important;
+  color:#173e2d!important;
+  border-top:1px solid rgba(23,62,45,.2)!important;
+  box-shadow:none!important;
+}
+.ec-store-footer .ec-footer-brand p{color:#244b35!important}
+.ec-store-footer .ec-footer-accordion summary{color:#173e2d!important}
+.ec-store-footer .ec-footer-accordion{border-color:rgba(23,62,45,.22)!important}
+.ec-store-footer .ec-footer-accordion__content>a{
+  color:#244b35!important;
+}
+.ec-store-footer .ec-footer-accordion__content>a:hover{color:#071b14!important}
+.ec-store-footer .ec-footer-connect .ec-footer-social{
+  background:rgba(23,62,45,.12)!important;
+  border:1px solid rgba(23,62,45,.18)!important;
+  color:#173e2d!important;
+  box-shadow:none!important;
+}
+.ec-store-footer .ec-footer-connect .ec-footer-social svg{color:#173e2d!important}
+.ec-store-footer .ec-footer-connect .ec-footer-social__x{color:#173e2d!important}
+.ec-store-footer .ec-store-footer__bottom{
+  border-top:1px solid rgba(23,62,45,.2)!important;
+  color:#31513c!important;
+}
+.ec-store-footer__bottom span,
+.ec-store-footer__bottom span:last-child{color:#173e2d!important}
