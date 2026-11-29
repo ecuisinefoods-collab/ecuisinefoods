@@ -119,14 +119,12 @@ begin
 end
 $$;
 
-set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000093',true);
 select public.affiliate_program_owner_set_member_status(
   (select id from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000092'),
   'active',
   'Owner reviewed the account and approved reactivation.'
 );
-reset role;
 
 do $
 begin
@@ -146,14 +144,12 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000091'
 select public.affiliate_program_deactivate_own_account();
 reset role;
 
-set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000093',true);
 select public.affiliate_program_owner_set_member_status(
   (select id from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000091'),
   'inactive',
   'Owner explicitly retained the inactive status after review.'
 );
-reset role;
 
 do $
 begin
