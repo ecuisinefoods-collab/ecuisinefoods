@@ -33,7 +33,6 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
 
   const variants=(product.product_variants??[]) as Variant[];
   const available=variants.filter(variant=>variant.stock_quantity>0);
-  const totalStock=available.reduce((sum,variant)=>sum+Number(variant.stock_quantity||0),0);
   const {data:relatedData}=await supabase.from("products")
     .select("id,name,slug,category,short_description,description,ingredients,highlights,image_url,is_featured,created_at,product_variants(id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)")
     .eq("is_active",true).eq("category",product.category).neq("id",product.id)
@@ -73,7 +72,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-[#eef6e9] px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-[#42724b]">{product.category}</span>
             <span className={"inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[9px] font-black uppercase tracking-wider "+(available.length>0?"bg-[#e8f5e6] text-[#47764a]":"bg-[#faece5] text-[#a34b42]")}>
-              {available.length>0?<><CheckCircle2 size={11}/> In stock</>:<>Currently unavailable</>}
+              {available.length>0?<><CheckCircle2 size={11}/> Available</>:<>Out of stock</>}
             </span>
           </div>
           <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-.04em] text-[#173e2d] sm:text-[2.6rem]">{product.name}</h1>
@@ -84,7 +83,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
           <ProductPurchasePanel productId={product.id} productName={product.name} productImage={product.image_url??null} variants={variants}/>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="ec-product-promise rounded-xl p-3"><PackageCheck size={17}/><p className="mt-2 text-[10px] font-extrabold text-[#36523c]">Stock checked</p><p className="mt-1 text-[9px] leading-4 text-[#829083]">{totalStock>0?totalStock+" unit"+(totalStock===1?"":"s")+" currently listed":"Stock will be updated when available"}</p></div>
+            <div className="ec-product-promise rounded-xl p-3"><PackageCheck size={17}/><p className="mt-2 text-[10px] font-extrabold text-[#36523c]">Availability</p><p className="mt-1 text-[9px] leading-4 text-[#829083]">{available.length>0?"Available to order":"Currently out of stock"}</p></div>
             <div className="ec-product-promise rounded-xl p-3"><Truck size={17}/><p className="mt-2 text-[10px] font-extrabold text-[#36523c]">Delivery & collection</p><p className="mt-1 text-[9px] leading-4 text-[#829083]">See available options during checkout</p></div>
           </div>
         </div>
