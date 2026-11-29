@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type IconProps = { active: boolean };
 
@@ -62,6 +63,25 @@ const items = [
 
 export function MobileStoreNav() {
   const pathname = usePathname();
+  const [cartCount,setCartCount]=useState(0);
+
+  useEffect(()=>{
+    const syncCartCount=()=>{
+      try{
+        const saved=JSON.parse(localStorage.getItem("ecuisinefoods-cart-v1")||"[]");
+        setCartCount(Array.isArray(saved)?saved.reduce((sum,item)=>sum+Math.max(0,Number(item?.qty)||0),0):0);
+      }catch{setCartCount(0);}
+    };
+    syncCartCount();
+    window.addEventListener("storage",syncCartCount);
+    window.addEventListener("ecuisine-cart-updated",syncCartCount);
+    window.addEventListener("pageshow",syncCartCount);
+    return()=>{
+      window.removeEventListener("storage",syncCartCount);
+      window.removeEventListener("ecuisine-cart-updated",syncCartCount);
+      window.removeEventListener("pageshow",syncCartCount);
+    };
+  },[]);
 
   return (
     <nav aria-label="Mobile shopping navigation" className="mobile-store-nav fixed inset-x-0 bottom-0 z-[60] grid grid-cols-5 px-2 pt-2 sm:hidden">
@@ -75,7 +95,7 @@ export function MobileStoreNav() {
             aria-current={active ? "page" : undefined}
             className={`mobile-store-nav__item ${active ? "is-active" : ""}`}
           >
-            <span className="mobile-store-nav__icon" aria-hidden="true"><Icon active={active} /></span>
+            <span className="mobile-store-nav__icon" aria-hidden="true"><Icon active={active} />{item.href==="/cart"&&cartCount>0&&<span className="ec-mobile-cart-count">{cartCount>99?"99+":cartCount}</span>}</span>
             <span className="mobile-store-nav__label">{item.label}</span>
           </Link>
         );

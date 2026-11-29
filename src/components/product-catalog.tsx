@@ -302,7 +302,7 @@ export function CartPage(){
        return {...item,image_url:image??item.image_url??null,pack_size:variant.pack_size,price:getEffectivePrice(variant),original_price:Number(variant.price),stock_quantity:available,qty};
      });
      setItems(refreshed);
-     try{localStorage.setItem(KEY,JSON.stringify(refreshed));}catch{}
+     try{localStorage.setItem(KEY,JSON.stringify(refreshed));window.dispatchEvent(new Event("ecuisine-cart-updated"));}catch{}
      if(adjusted)setNotice("Some quantities were adjusted to match the latest available stock.");
      if(refreshed.some(item=>!item.stock_quantity))setNotice("An item is unavailable. Remove it before continuing to checkout.");
      setStockChecked(true);setChecking(false);
@@ -310,7 +310,7 @@ export function CartPage(){
    void checkStock();
    return ()=>{active=false;};
  },[refreshKey]);
- function save(next:CartItem[]){setItems(next);try{localStorage.setItem(KEY,JSON.stringify(next));}catch{}}
+ function save(next:CartItem[]){setItems(next);try{localStorage.setItem(KEY,JSON.stringify(next));window.dispatchEvent(new Event("ecuisine-cart-updated"));}catch{}}
  const total=items.reduce((sum,item)=>sum+item.price*item.qty,0);
  const totalQty=items.reduce((sum,item)=>sum+item.qty,0);
  const canCheckout=stockChecked&&!stockError&&items.length>0&&items.every(item=>Number(item.stock_quantity)>0&&Number(item.stock_quantity)>=item.qty);

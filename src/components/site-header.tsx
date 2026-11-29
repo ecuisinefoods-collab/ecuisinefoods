@@ -16,10 +16,29 @@ const searchPrompts = [
 
 export function SiteHeader() {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
+ const [cartCount,setCartCount]=useState(0);
  const [search,setSearch]=useState("");
  const [searchFocused,setSearchFocused]=useState(false);
  const [animatedPrompt,setAnimatedPrompt]=useState("");
  const router=useRouter();
+
+ useEffect(()=>{
+  const syncCartCount=()=>{
+   try{
+    const saved=JSON.parse(localStorage.getItem("ecuisinefoods-cart-v1")||"[]");
+    setCartCount(Array.isArray(saved)?saved.reduce((sum,item)=>sum+Math.max(0,Number(item?.qty)||0),0):0);
+   }catch{setCartCount(0);}
+  };
+  syncCartCount();
+  window.addEventListener("storage",syncCartCount);
+  window.addEventListener("ecuisine-cart-updated",syncCartCount);
+  window.addEventListener("pageshow",syncCartCount);
+  return()=>{
+   window.removeEventListener("storage",syncCartCount);
+   window.removeEventListener("ecuisine-cart-updated",syncCartCount);
+   window.removeEventListener("pageshow",syncCartCount);
+  };
+ },[]);
 
  useEffect(()=>{
   let alive=true;
@@ -136,8 +155,9 @@ export function SiteHeader() {
      <Link href="/account" aria-label="Create account or sign in" title="Create account or sign in" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d6dfd3] bg-white text-[#07543f] transition hover:border-[#c6a34a] hover:bg-[#f7f3e8]">
       <UserRound size={17}/>
      </Link>
-     <Link href="/cart" aria-label="Shopping cart" title="Shopping cart" className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#087f5b] text-white shadow-sm transition hover:bg-[#07543f]">
+     <Link href="/cart" aria-label={cartCount? "Shopping cart, "+cartCount+" "+(cartCount===1?"item":"items") : "Shopping cart"} title="Shopping cart" className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#087f5b] text-white shadow-sm transition hover:bg-[#07543f]">
       <ShoppingBag size={17}/>
+      {cartCount>0&&<span aria-hidden="true" className="ec-header-cart-count">{cartCount>99?"99+":cartCount}</span>}
      </Link>
     </div>
    </div>
