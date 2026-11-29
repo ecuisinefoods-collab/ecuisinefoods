@@ -680,7 +680,7 @@ export default function AffiliatePortalPage() {
       <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-7">
           <header className="text-center">
-            <p className="text-[10px] font-black uppercase tracking-[.2em] text-white">Our Affiliate Program</p>
+            <p className="text-[15px] font-black tracking-tight text-white">eCuisine Foods</p>
             <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#888]">Application update</p>
           </header>
           <div className="mt-6 rounded-xl border border-[#4a402b] bg-[#11100b] p-3 text-center">
