@@ -102,7 +102,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
 
     <section className="mx-auto max-w-7xl px-5 py-10 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="ec-shop-section-kicker">Good food for every day</p><h2 className="mt-2 text-2xl font-black tracking-tight text-[#183d2b] sm:text-3xl">Shop by category</h2><p className="mt-2 text-sm text-[#7b887c]">Choose a current collection or see what's coming next.</p></div>
+        <div><p className="ec-shop-section-kicker">A little goodness, every day</p><h2 className="mt-2 text-2xl font-black tracking-tight text-[#183d2b] sm:text-3xl">Shop by category</h2><p className="mt-2 text-sm text-[#7b887c]">Choose a current collection or see what's coming next.</p></div>
         <span className="rounded-full bg-[#fff2bf] px-4 py-2 text-[10px] font-black text-[#7d5b0d]">{categories.length} active {categories.length===1?"category":"categories"}</span>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

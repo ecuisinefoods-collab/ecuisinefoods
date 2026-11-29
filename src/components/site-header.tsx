@@ -80,7 +80,7 @@ export function SiteHeader() {
       onBlur={()=>setSearchFocused(false)}
       aria-label="Search products"
       placeholder={searchPrompts[promptIndex]}
-      className="site-header-search-input min-w-0 flex-1 bg-transparent px-1 text-xs text-[#07543f] outline-none placeholder:text-[#758477] sm:text-sm"
+      className="site-header-search-input min-w-0 flex-1 bg-transparent px-1 text-[11px] font-medium tracking-[0.01em] text-[#07543f] outline-none placeholder:font-medium placeholder:tracking-[0.015em] placeholder:text-[#7b897c] sm:text-xs"
      />
      <button type="submit" aria-label="Search" title="Search" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#087f5b] text-white transition hover:bg-[#07543f]">
       <Search size={15}/>
