@@ -6,9 +6,19 @@ import { Search, ShoppingBag, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
+const searchPrompts = [
+ "Search products...",
+ "Try “Multigrain Tom Brown”",
+ "Find your everyday favourites",
+ "Explore the eCuisinefoods range",
+ "What would you like today?",
+];
+
 export function SiteHeader() {
  const [logoUrl,setLogoUrl]=useState<string|null>(null);
  const [search,setSearch]=useState("");
+ const [searchFocused,setSearchFocused]=useState(false);
+ const [promptIndex,setPromptIndex]=useState(0);
  const router=useRouter();
 
  useEffect(()=>{
@@ -38,6 +48,14 @@ export function SiteHeader() {
   return()=>{alive=false;};
  },[]);
 
+ useEffect(()=>{
+  if(searchFocused||search.trim())return;
+  const timer=window.setInterval(()=>{
+   setPromptIndex(current=>(current+1)%searchPrompts.length);
+  },3200);
+  return()=>window.clearInterval(timer);
+ },[searchFocused,search]);
+
  function submitSearch(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();
   const q=search.trim();
@@ -54,7 +72,16 @@ export function SiteHeader() {
     </Link>
 
     <form onSubmit={submitSearch} role="search" className="site-header-search mx-auto flex min-w-0 w-full max-w-[360px] flex-1 items-center gap-2 rounded-full border border-[#d8dfd2] bg-[#f7f3e8] px-2 py-1.5 sm:px-3">
-     <input value={search} onChange={e=>setSearch(e.target.value)} aria-label="Search products" placeholder="Search products..." className="min-w-0 flex-1 bg-transparent px-1 text-xs text-[#07543f] outline-none placeholder:text-[#758477] sm:text-sm"/>
+     <Search size={16} className="shrink-0 text-[#07543f]" aria-hidden="true"/>
+     <input
+      value={search}
+      onChange={e=>setSearch(e.target.value)}
+      onFocus={()=>setSearchFocused(true)}
+      onBlur={()=>setSearchFocused(false)}
+      aria-label="Search products"
+      placeholder={searchPrompts[promptIndex]}
+      className="site-header-search-input min-w-0 flex-1 bg-transparent px-1 text-xs text-[#07543f] outline-none placeholder:text-[#758477] sm:text-sm"
+     />
      <button type="submit" aria-label="Search" title="Search" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#087f5b] text-white transition hover:bg-[#07543f]">
       <Search size={15}/>
      </button>
