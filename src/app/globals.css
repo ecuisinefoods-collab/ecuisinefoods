@@ -3182,3 +3182,18 @@ html, body {
   transform: none !important;
   filter: none !important;
 }
+
+
+/* Affiliate portal: use a quiet, neutral keyboard focus state instead of the global gold ring. */
+.affiliate-portal-shell :is(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid #f3f3f3 !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+.affiliate-portal-shell :is(button, a, select, input, textarea):focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.affiliate-portal-shell .affiliate-section-tile {
+  -webkit-tap-highlight-color: transparent;
+}
