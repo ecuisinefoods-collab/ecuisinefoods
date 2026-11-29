@@ -544,8 +544,8 @@ export default function AffiliatePortalPage() {
     return (
       <main className="affiliate-login-page relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#111b16] px-4 py-10 text-[#203b2b] sm:py-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_12%,rgba(201,171,105,.18),transparent_38%),radial-gradient(ellipse_at_88%_88%,rgba(37,105,71,.24),transparent_42%),linear-gradient(135deg,#111b16_0%,#1a2c20_52%,#111a15_100%)]"/>
-        <div className="affiliate-login-card relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-[#c8ad70]/30 bg-[#f5f1e7] shadow-[0_28px_90px_rgba(0,0,0,.38)] lg:grid-cols-[.94fr_1.06fr]">
-          <section className="affiliate-login-brand relative isolate overflow-hidden bg-[linear-gradient(145deg,#173d2b_0%,#102b20_58%,#0c2118_100%)] p-8 text-white sm:p-12">
+        <div className="affiliate-login-card relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-[#c8ad70]/30 bg-[#111b16] shadow-[0_28px_90px_rgba(0,0,0,.48)] lg:grid-cols-[.94fr_1.06fr]">
+          <section className="affiliate-login-brand relative isolate overflow-hidden bg-[#111b16] p-8 text-white sm:p-12">
             <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full border border-[#e9cd79]/15"/>
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full border border-[#e9cd79]/15"/>
             <p className="relative inline-flex items-center rounded-full border border-[#e9cd79]/55 bg-[#f1d98d]/10 px-4 py-2 text-[10px] font-black uppercase tracking-[.22em] text-[#f3dc9b] shadow-[0_5px_22px_rgba(0,0,0,.12)]">Our Affiliate Program</p>
@@ -559,11 +559,11 @@ export default function AffiliatePortalPage() {
             <div aria-hidden="true" className="relative mt-12 h-px w-20 bg-gradient-to-r from-[#e9cd79] to-transparent"/>
             <p className="relative mt-4 text-[10px] font-semibold uppercase tracking-[.18em] text-[#c7b783]">Good Food. Better Living.</p>
           </section>
-          <section className="affiliate-login-form-panel bg-[linear-gradient(155deg,#fbf9f2_0%,#f2eee2_100%)] p-8 sm:p-12">
+          <section className="affiliate-login-form-panel bg-[#111b16] p-8 text-[#fffaf0] sm:p-12">
             <p className="inline-flex items-center rounded-full border border-[#b99b5c]/35 bg-[#e9dfc6]/45 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.2em] text-[#856b35]">Affiliate Programme</p>
-            <p className="mt-7 text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Member access</p>
-            <h2 className="mt-2 text-3xl font-black tracking-tight text-[#173b2b]">Welcome back</h2>
-            <p className="mt-3 text-sm leading-6 text-[#68766b]">Sign in with the email address and password you registered with.</p>
+            <p className="mt-7 text-[10px] font-black uppercase tracking-[.2em] text-[#e1c98c]">Member access</p>
+            <h2 className="mt-2 text-3xl font-black tracking-tight text-[#fffaf0]">Welcome back</h2>
+            <p className="mt-3 text-sm leading-6 text-[#c4c6c1]">Sign in with the email address and password you registered with.</p>
             <form onSubmit={signIn} className="mt-8 space-y-4">
               <label className="block text-xs font-bold">Email address
                 <input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal"/>

@@ -4438,3 +4438,72 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 .affiliate-registration-page .affiliate-registration-hero {
   background: #111b16!important;
 }
+
+
+/* Affiliate programme: consistent charcoal canvas across landing, sign-in and account pages. */
+.affiliate-page,
+.affiliate-registration-page,
+.affiliate-login-page,
+.affiliate-portal-shell {
+  background-color:#111b16!important;
+}
+.affiliate-page .affiliate-hero {
+  background:#111b16!important;
+}
+.affiliate-registration-page .affiliate-registration-body {
+  color:#fffaf0!important;
+}
+.affiliate-registration-page .affiliate-registration-body h2 {
+  color:#fffaf0!important;
+}
+.affiliate-registration-page .affiliate-registration-body > div > p:last-child {
+  color:#c4c6c1!important;
+}
+.affiliate-registration-page .affiliate-registration-body > p {
+  color:#c4c6c1!important;
+}
+.affiliate-registration-page .affiliate-registration-body > p a {
+  color:#e1c98c!important;
+}
+.affiliate-login-page .affiliate-login-card,
+.affiliate-login-page .affiliate-login-brand,
+.affiliate-login-page .affiliate-login-form-panel {
+  background:#111b16!important;
+}
+.affiliate-login-page .affiliate-login-card {
+  border-color:rgba(217,189,123,.42)!important;
+}
+.affiliate-login-page .affiliate-login-form-panel {
+  color:#fffaf0!important;
+}
+.affiliate-login-page .affiliate-login-form-panel h2 {
+  color:#fffaf0!important;
+}
+.affiliate-login-page .affiliate-login-form-panel label {
+  color:#eee8d8!important;
+}
+.affiliate-login-page .affiliate-login-form-panel input {
+  color:#18231b!important;
+}
+.affiliate-login-page .affiliate-login-form-panel a {
+  color:#e1c98c!important;
+}
+.affiliate-login-page .affiliate-login-form-panel > p:not(:first-child) {
+  color:#c4c6c1!important;
+}
+/* Stop the programme badge's repeated flash/pulse; keep its appearance static. */
+.affiliate-page .site-header .affiliate-hero__eyebrow,
+.affiliate-registration-page .site-header .affiliate-hero__eyebrow {
+  animation:none!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow::after,
+.affiliate-registration-page .site-header .affiliate-hero__eyebrow::after {
+  animation:none!important;
+  opacity:0!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .affiliate-page .site-header .affiliate-hero__eyebrow,
+  .affiliate-registration-page .site-header .affiliate-hero__eyebrow {
+    animation:none!important;
+  }
+}
