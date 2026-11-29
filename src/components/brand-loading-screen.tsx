@@ -5,9 +5,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 function PageProgressIndicator() {
   return (
-    <div className="ec-page-progress" role="status" aria-label="Loading page">
-      <span className="ec-page-progress__indicator" />
-    </div>
+    <>
+      <div className="ec-page-progress" role="status" aria-label="Loading page">
+        <span className="ec-page-progress__indicator" />
+      </div>
+      <div className="ec-page-loading-toast" role="status" aria-live="polite">
+        <span className="ec-page-loading-toast__spinner" aria-hidden="true" />
+        <span>Preparing your page…</span>
+      </div>
+    </>
   );
 }
 
@@ -33,7 +39,7 @@ export function BrandLoadingScreen() {
     hideTimer.current = setTimeout(() => {
       setVisible(false);
       hideTimer.current = null;
-    }, 180);
+    }, 220);
   }, [routeKey]);
 
   useEffect(() => {
@@ -44,7 +50,7 @@ export function BrandLoadingScreen() {
       safetyTimer.current = setTimeout(() => {
         setVisible(false);
         safetyTimer.current = null;
-      }, 8000);
+      }, 20000);
     };
 
     const handleClick = (event: MouseEvent) => {
