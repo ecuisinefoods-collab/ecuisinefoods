@@ -1,7 +1,7 @@
 "use client";
 import { useCallback,useEffect,useState,type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft,ExternalLink,LoaderCircle,Plus,Save,Trash2,Users } from "lucide-react";
+import { ArrowLeft,Check,Edit2,ExternalLink,LoaderCircle,Plus,Save,Trash2,Users,X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 type CommunityLink={id:string;platform:string;label:string;url:string};
 type Points={social_media_engagement:number;whatsapp_status:number;affiliate_group_participation:number;referral:number;sale:number};
@@ -14,7 +14,7 @@ const activities:{title:string;detail:string;valueKey:keyof Points}[]=[
 const validUrl=(value:string)=>{try{const parsed=new URL(value);return parsed.protocol==="https:"||parsed.protocol==="http:";}catch{return false;}};
 export default function AffiliateCommunitySettingsPage(){
 const [links,setLinks]=useState<CommunityLink[]>([]);const [points,setPoints]=useState<Points>(defaults);
-const [newLink,setNewLink]=useState({platform:"WhatsApp",label:"",url:""});const [loading,setLoading]=useState(true);
+const [newLink,setNewLink]=useState({platform:"WhatsApp",label:"",url:""});const [editingId,setEditingId]=useState<string|null>(null);const [loading,setLoading]=useState(true);
 const [saving,setSaving]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");
 const load=useCallback(async()=>{
 if(!supabase){setError("Database connection is not configured.");setLoading(false);return;}
@@ -27,7 +27,11 @@ setLinks(Array.isArray(data?.community_links)?data.community_links as CommunityL
 },[]);
 useEffect(()=>{void load();},[load]);
 function addLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const label=newLink.label.trim(),url=newLink.url.trim();if(!label||!validUrl(url)){setError("Enter a link name and a valid http or https URL.");return;}
-setLinks(current=>[...current,{id:crypto.randomUUID(),platform:newLink.platform,label,url}]);setNewLink({platform:"WhatsApp",label:"",url:""});setError("");}
+if(editingId){setLinks(current=>current.map(item=>item.id===editingId?{...item,platform:newLink.platform,label,url}:item));}
+else{setLinks(current=>[...current,{id:crypto.randomUUID(),platform:newLink.platform,label,url}]);}
+setNewLink({platform:"WhatsApp",label:"",url:""});setEditingId(null);setError("");}
+function editLink(link:CommunityLink){setEditingId(link.id);setNewLink({platform:link.platform,label:link.label,url:link.url});setError("");setNotice("");}
+function cancelEdit(){setEditingId(null);setNewLink({platform:"WhatsApp",label:"",url:""});}
 async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!supabase)return;
 if(links.some(link=>!link.label.trim()||!validUrl(link.url))){setError("Every community link must have a name and a valid URL.");return;}
 if(Object.values(points).some(value=>!Number.isInteger(value)||value<0||value>1000000)){setError("Point values must be whole numbers between 0 and 1,000,000.");return;}
@@ -40,13 +44,13 @@ return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div
 <header className="mt-6 border-b border-[#303030] pb-6"><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#b99a5b]">Affiliate programme controls</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Community & points settings</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#bdbdbd]">Manage the groups affiliates can join and set the monthly leaderboard points for verified participation and sales.</p></header>
 {error&&<p role="alert" className="mt-5 rounded-xl border border-[#743535] bg-[#170909] p-3 text-sm text-[#ffcaca]">{error}</p>}{notice&&<p role="status" className="mt-5 rounded-xl border border-[#315b43] bg-[#07150d] p-3 text-sm text-[#d8f0dc]">{notice}</p>}
 <section className="mt-6 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7"><div className="flex items-center gap-3"><Users size={20}/><div><h2 className="text-lg font-black">Affiliate community links</h2><p className="mt-1 text-xs text-[#aaa]">These appear in the affiliate portal as clearly labelled social and group buttons.</p></div></div>
-<div className="mt-5 space-y-2">{links.map(link=><article key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#292929] bg-black p-3"><div className="min-w-0"><p className="text-sm font-bold">{link.label}</p><p className="mt-1 text-[10px] text-[#999]">{link.platform} · <span className="break-all">{link.url}</span></p></div><div className="flex items-center gap-2"><a href={link.url} target="_blank" rel="noreferrer" aria-label={"Open "+link.label} className="rounded-lg border border-[#444] p-2 text-[#ddd]"><ExternalLink size={15}/></a><button type="button" onClick={()=>setLinks(current=>current.filter(item=>item.id!==link.id))} aria-label={"Remove "+link.label} className="rounded-lg border border-[#553333] p-2 text-[#f0aaaa]"><Trash2 size={15}/></button></div></article>)}
+<div className="mt-5 space-y-2">{links.map(link=><article key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#292929] bg-black p-3"><div className="min-w-0"><p className="text-sm font-bold">{link.label}</p><p className="mt-1 text-[10px] text-[#999]">{link.platform} · <span className="break-all">{link.url}</span></p></div><div className="flex items-center gap-2"><a href={link.url} target="_blank" rel="noreferrer" aria-label={"Open "+link.label} className="rounded-lg border border-[#444] p-2 text-[#ddd]"><ExternalLink size={15}/></a><button type="button" onClick={()=>editLink(link)} aria-label={"Edit "+link.label} className="inline-flex items-center gap-1.5 rounded-lg border border-[#444] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#1b1b1b]"><Edit2 size={13}/>Edit</button><button type="button" onClick={()=>{setLinks(current=>current.filter(item=>item.id!==link.id));if(editingId===link.id)cancelEdit();}} aria-label={"Remove "+link.label} className="rounded-lg border border-[#553333] p-2 text-[#f0aaaa]"><Trash2 size={15}/></button></div></article>)}
 {!links.length&&<p className="rounded-xl border border-dashed border-[#383838] p-5 text-center text-xs text-[#888]">No community links have been added yet.</p>}</div>
 <form onSubmit={addLink} className="mt-5 grid gap-3 sm:grid-cols-[.8fr_1fr_1.5fr_auto]">
 <label className="text-[10px] font-bold text-[#ccc]">Platform<select value={newLink.platform} onChange={e=>setNewLink(v=>({...v,platform:e.target.value}))} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 text-sm text-white"><option>WhatsApp</option><option>Facebook</option><option>Instagram</option><option>Telegram</option><option>TikTok</option><option>Other</option></select></label>
 <label className="text-[10px] font-bold text-[#ccc]">Button label<input required value={newLink.label} onChange={e=>setNewLink(v=>({...v,label:e.target.value}))} placeholder="Main WhatsApp community" className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 text-sm text-white placeholder:text-[#777]"/></label>
 <label className="text-[10px] font-bold text-[#ccc]">Group or profile URL<input required type="url" value={newLink.url} onChange={e=>setNewLink(v=>({...v,url:e.target.value}))} placeholder="https://" className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 text-sm text-white placeholder:text-[#777]"/></label>
-<button className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white bg-white px-4 text-xs font-black text-black"><Plus size={15}/>Add link</button></form></section>
+<div className="mt-auto flex gap-2"><button className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-white bg-white px-4 text-xs font-black text-black">{editingId?<><Check size={15}/>Save changes</>:<><Plus size={15}/>Add link</>}</button>{editingId&&<button type="button" onClick={cancelEdit} className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[#444] px-3 text-xs font-bold text-[#ddd]"><X size={14}/>Cancel</button>}</div></form></section>
 <section className="mt-5 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7">
 <h2 className="text-lg font-black">Monthly leaderboard scoring</h2>
 <p className="mt-1 text-xs leading-5 text-[#aaa]">The monthly competition follows the programme’s fixed scoring rules.</p>
@@ -58,7 +62,7 @@ return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div
 </div>)}
 </div>
 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#303030] pt-5">
-<p className="max-w-xl text-[10px] leading-5 text-[#999]">The affiliate with the highest verified total at the end of the month will be recognised as that month’s winner. Any reward is announced separately by programme management.</p>
+<p className="max-w-xl text-[10px] leading-5 text-[#999]">Rankings remain provisional until 11:59:59 PM West Africa Time on the final calendar day of each month. Only then can the monthly winner be confirmed. Any reward is announced separately by programme management.</p>
 <button disabled={saving} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-black disabled:opacity-50">{saving?<LoaderCircle size={15} className="animate-spin"/>:<Save size={15}/>}Save community links</button>
 </div>
 </form>
