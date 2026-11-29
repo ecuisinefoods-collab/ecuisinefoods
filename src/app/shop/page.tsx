@@ -34,7 +34,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
   const initialCategory=Array.isArray(params.category)?params.category[0]||"All products":params.category||"All products";
   const initialSearch=Array.isArray(params.search)?params.search[0]||"":params.search||"";
   let products:Product[]=[];
-  let announcement = "Good food, better living.";
+  let announcement = "Good food, better living.";\n  let cartImageUrl = shopCartImageSrc;
   if(supabase) {
     const [productsResult, settingsResult] = await Promise.all([
       supabase.from("products")
