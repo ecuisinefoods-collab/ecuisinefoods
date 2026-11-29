@@ -16,6 +16,8 @@ type Member = {
   status: string;
   application_id: string | null;
   self_deactivated_at: string | null;
+  restricted_until: string | null;
+  restriction_reason: string | null;
   programme_start_date: string;
 };
 type Application = {
@@ -119,6 +121,7 @@ export default function AffiliatePortalPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
+  const [affiliateMaintenance, setAffiliateMaintenance] = useState<{ enabled: boolean; message: string }>({ enabled: false, message: "The affiliate portal is temporarily under maintenance. Please check back soon." });
   const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
@@ -165,7 +168,7 @@ export default function AffiliatePortalPage() {
           ? "company"
           : transfer.source_type + ":" + (transfer.source_name || "");
         const name = transfer.source_type === "company"
-          ? "eCuisinefoods"
+          ? "eCuisine Foods"
           : (transfer.source_name || label(transfer.source_type));
         unique.set(key, {
           key,
@@ -195,9 +198,13 @@ export default function AffiliatePortalPage() {
       return;
     }
 
+    // Expired temporary restrictions are restored by a guarded server-side function.
+    // The helper checks the signed-in member identity and cannot lift a permanent ban.
+    await supabase.rpc("affiliate_program_refresh_own_restriction");
+
     const { data: currentMember, error: memberError } = await supabase
       .from("affiliate_program_members")
-      .select("id,application_id,affiliate_code,affiliate_model,level,status,self_deactivated_at,programme_start_date")
+      .select("id,application_id,affiliate_code,affiliate_model,level,status,self_deactivated_at,restricted_until,restriction_reason,programme_start_date")
       .eq("user_id", session.user.id)
       .maybeSingle();
 
@@ -294,7 +301,7 @@ export default function AffiliatePortalPage() {
         .order("created_at", { ascending: false })
         .limit(10),
       supabase.rpc("get_affiliate_program_own_payout_details"),
-      supabase.from("affiliate_program_portal_settings").select("community_links").eq("id", "default").maybeSingle(),
+      supabase.from("affiliate_program_portal_settings").select("community_links,maintenance_mode,maintenance_message").eq("id", "default").maybeSingle(),
     ]);
 
     if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error || settingsResult.error) {
@@ -305,6 +312,12 @@ export default function AffiliatePortalPage() {
     setTransfers((transferResult.data || []) as Transfer[]);
     setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
     setCommunityLinks(Array.isArray(settingsResult.data?.community_links) ? settingsResult.data.community_links as CommunityLink[] : []);
+    setAffiliateMaintenance({
+      enabled: settingsResult.data?.maintenance_mode === true,
+      message: typeof settingsResult.data?.maintenance_message === "string" && settingsResult.data.maintenance_message.trim()
+        ? settingsResult.data.maintenance_message
+        : "The affiliate portal is temporarily under maintenance. Please check back soon.",
+    });
     setComplianceActions((actionsResult.data || []) as ComplianceAction[]);
 
     const productRows = (productResult.data || []) as unknown as {
@@ -344,6 +357,30 @@ export default function AffiliatePortalPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Check the signed-in member's own status periodically so an owner restriction
+  // is reflected in an already-open dashboard without requiring a manual refresh.
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !member || member.status !== "active") return;
+    const checkAccountStatus = async () => {
+      const { data: latest, error: statusError } = await client
+        .from("affiliate_program_members")
+        .select("status")
+        .eq("id", member.id)
+        .maybeSingle();
+      if (!statusError && latest && latest.status !== member.status) void load();
+    };
+    const timer = window.setInterval(() => { void checkAccountStatus(); }, 30000);
+    return () => window.clearInterval(timer);
+  }, [member?.id, member?.status, load]);
+
+  useEffect(() => {
+    if (member?.status !== "restricted" || !member.restricted_until) return;
+    const remaining = new Date(member.restricted_until).getTime() - Date.now();
+    const timer = window.setTimeout(() => { void load(); }, Math.max(remaining + 1000, 1000));
+    return () => window.clearTimeout(timer);
+  }, [member?.status, member?.restricted_until, load]);
 
   useEffect(() => {
     const updateCountdown = () => {
@@ -710,13 +747,30 @@ export default function AffiliatePortalPage() {
           </header>
           <div className="mt-6 flex justify-center"><ShieldCheck size={28} className="text-[#d7b96f]"/></div>
           <h1 className="mt-3 text-center text-lg font-black">Your access is {label(member.status).toLowerCase()}.</h1>
-          <p className="mt-2 text-center text-[10px] leading-5 text-[#999]">
-            {member.self_deactivated_at
-              ? "You chose to deactivate your affiliate membership. You can reactivate it yourself below whenever you are ready to return."
-              : "Your membership status was set by programme management. A management-imposed restriction cannot be reversed from the member dashboard. Contact programme support for assistance."}
+          <p className="mt-2 text-center text-[10px] leading-5 text-[#b9b9b9]">
+            {member.status === "restricted"
+              ? "Your affiliate access has been temporarily restricted by programme management. " +
+                (member.restricted_until
+                  ? "Your restriction is scheduled to end on " + new Date(member.restricted_until).toLocaleString("en-NG", { dateStyle: "long", timeStyle: "short" }) + ". Access will be restored automatically after this time."
+                  : "Please contact programme support for the review timeline.")
+              : member.status === "banned"
+                ? "Your affiliate membership has been permanently banned by programme management. This decision cannot be reversed from the member dashboard. You may contact the programme team to request a review."
+                : member.self_deactivated_at
+                  ? "You chose to deactivate your affiliate membership. You can reactivate it yourself below whenever you are ready to return."
+                  : "Your membership status was set by programme management. A management-imposed restriction cannot be reversed from the member dashboard. Contact programme support for assistance."}
           </p>
+          {(member.status === "restricted" || member.status === "banned") && (
+            <div className="mt-4 rounded-xl border border-[#6b5830] bg-[#161209] p-3">
+              <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#d7bd78]">
+                {member.status === "banned" ? "Permanent account decision" : "Temporary access restriction"}
+              </p>
+              {member.restriction_reason && <p className="mt-2 text-[10px] leading-5 text-[#e0d9c6]">{member.restriction_reason}</p>}
+              {member.restricted_until && <p className="mt-2 text-[9px] text-[#bcae87]">Scheduled end: {new Date(member.restricted_until).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</p>}
+              <p className="mt-2 text-[9px] leading-5 text-[#a99b75]">This notice and the decision details are also saved in your account history below.</p>
+            </div>
+          )}
 
-          {member.status !== "suspended" && member.status !== "exited" && (
+          {!["suspended", "exited", "restricted", "banned"].includes(member.status) && (
             <div className="mt-4 rounded-xl border border-[#303030] bg-[#080808] p-3">
               <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Your profile</p>
               <form onSubmit={saveAffiliateName} className="mt-3 space-y-2">
@@ -758,6 +812,26 @@ export default function AffiliatePortalPage() {
           </div>
           <a href="mailto:ecuisinefoods@gmail.com" className="mt-4 block text-center text-[10px] font-bold text-white underline underline-offset-4">Contact programme support</a>
           <button onClick={() => void signOut()} className="mt-4 min-h-10 w-full rounded-lg border border-[#444] px-4 py-2.5 text-[10px] font-bold text-white">Sign out</button>
+        </section>
+      </main>
+    );
+  }
+
+  if (affiliateMaintenance.enabled) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#080909] px-4 py-10 text-white">
+        <section className="w-full max-w-lg rounded-3xl border border-[#343434] bg-[#111313] p-6 text-center shadow-2xl sm:p-9">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-[#65552f] bg-[#211c10] text-[#e1c879]">
+            <Settings size={25}/>
+          </span>
+          <p className="mt-6 text-[9px] font-black uppercase tracking-[.22em] text-[#d6bd79]">eCuisine Foods</p>
+          <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Affiliate portal under maintenance</h1>
+          <p className="mt-3 text-sm leading-7 text-[#b8bcbc]">{affiliateMaintenance.message}</p>
+          <p className="mt-5 rounded-xl border border-[#303434] bg-[#0b0d0d] px-4 py-3 text-[11px] leading-6 text-[#9fa5a2]">
+            Your membership and historical records remain safely stored. Please return after the programme team completes its updates.
+          </p>
+          <a href="mailto:ecuisinefoods@gmail.com?subject=Affiliate%20portal%20maintenance" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#4c4c4c] px-4 py-3 text-xs font-bold text-white hover:bg-white/[.05]">Contact programme support</a>
+          <button onClick={() => void signOut()} className="mt-3 min-h-11 w-full rounded-xl bg-white px-4 py-3 text-xs font-black text-black">Sign out</button>
         </section>
       </main>
     );
