@@ -4507,3 +4507,24 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     animation:none!important;
   }
 }
+
+
+/* Affiliate programme page: remove the light header band and the white page-edge strip. */
+html:has(.affiliate-page),
+body:has(.affiliate-page) {
+  background:#111b16!important;
+}
+.affiliate-page {
+  min-height:100vh!important;
+  min-height:100svh!important;
+  padding-bottom:0!important;
+  background:#111b16!important;
+}
+.affiliate-page .site-header {
+  background:#111b16!important;
+  background-image:none!important;
+  border-bottom:1px solid rgba(217,189,123,.16)!important;
+}
+.affiliate-page .site-header .site-header-main-row {
+  background:#111b16!important;
+}
