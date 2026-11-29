@@ -5,15 +5,11 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, LoaderCircle, Send, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
-const RESPONSIBILITIES_VERSION = "2026-11-v1";
+const RESPONSIBILITIES_VERSION = "2026-11-v2";
 const responsibilities = [
   ["Social media engagement", "Engage meaningfully with official eCuisinefoods content through appropriate likes, comments, shares and approved promotional activity."],
-  ["WhatsApp status participation", "Take part in designated status-sharing activities using approved brand content and campaign materials."],
+  ["WhatsApp status participation", "Take part in designated status-sharing activities using approved brand content and programme communications."],
   ["Affiliate community participation", "Stay connected to the official affiliate WhatsApp community, respond to important programme communications and work respectfully with the team."],
-  ["Training and campaigns", "Participate in assigned product training, team activities and approved promotional campaigns."],
-  ["Product knowledge", "Learn current, approved product information and communicate it accurately. Do not make unsupported nutrition or health claims."],
-  ["Customer engagement", "Treat prospective and existing customers professionally, respond helpfully and refer order or product issues through the approved channels."],
-  ["Sales and reporting", "Make genuine efforts to generate sales, follow the correct referral or reseller process and submit accurate records when required."],
   ["Brand representation", "Follow eCuisinefoods brand guidelines, protect customer information and represent the business respectfully and honestly."]
 ] as const;
 
@@ -93,14 +89,14 @@ export function AffiliateProgrammeApplicationForm() {
     <section className="mt-7 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 shrink-0 text-[#477554]" size={22}/>
-        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing to the brand and its community, not only making sales. Please read the expectations below. Specific activity schedules and campaign instructions will be communicated by the programme team.</p></div>
+        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing positively to the brand and its community. Please read the expectations below. Important programme updates and instructions will be communicated by the programme team.</p></div>
       </div>
       <div className="mt-5 space-y-4">
         {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e7f0e4] text-[10px] font-black text-[#315b43]">{index+1}</span><div><p className="text-xs font-extrabold text-[#294232]">{title}</p><p className="mt-1 text-xs leading-5 text-[#718174]">{description}</p></div></div>)}
       </div>
       <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-[#dce5db] bg-white p-4">
         <input required type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#0b6849]"/>
-        <span className="text-xs font-semibold leading-6 text-[#405648]">I confirm that I have read, understood and agree to fulfil these affiliate responsibilities, follow programme instructions and uphold eCuisinefoods&apos; brand standards. I understand that repeated failure to participate may lead to reminders, follow-up, a formal warning and eventual inactivation after a fair review.</span>
+        <span className="text-xs font-semibold leading-6 text-[#405648]">I confirm that I have read, understood and agree to fulfil these affiliate responsibilities, follow programme instructions and uphold eCuisinefoods&apos; brand standards. I understand that failure to follow these responsibilities or other affiliate guidelines may result in corrective action. Where an affiliate violates the guidelines, eCuisine Foods may suspend or ban the affiliate from the programme.</span>
       </label>
       <p className="mt-3 text-[10px] leading-5 text-[#8c998d]">Acceptance is recorded with the version and date of this commitment. You will also be able to review these responsibilities from your affiliate dashboard.</p>
     </section>
@@ -110,6 +106,5 @@ export function AffiliateProgrammeApplicationForm() {
     <button type="submit" disabled={busy||!accepted} className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#084f39] disabled:opacity-50 sm:w-auto">
       {busy?<><LoaderCircle size={16} className="animate-spin"/> Creating account…</>:<>Create account & register <Send size={15}/></>}
     </button>
-    <p className="mt-4 text-[10px] leading-5 text-[#8c998d]">We collect only the information needed to review your application. Bank details are not requested on this public form. All registrations are subject to management approval. Your account remains pending until approved.</p>
   </form>;
 }

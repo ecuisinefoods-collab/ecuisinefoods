@@ -610,9 +610,6 @@ export default function AffiliatePortalPage() {
     "Engage appropriately with official eCuisinefoods social posts.",
     "Join approved WhatsApp status-sharing activities using authorised content.",
     "Participate constructively and stay responsive in the affiliate group.",
-    "Learn approved product details and never make unsupported claims.",
-    "Speak professionally with customers and protect their information.",
-    "Follow assigned campaigns, training, reporting and programme instructions.",
   ];
 
   return (
@@ -826,7 +823,7 @@ export default function AffiliatePortalPage() {
 
         <section className="mt-5 rounded-2xl border border-[#e4e8dd] bg-[#fffefa] p-4 sm:p-5">
           <div className="flex items-center gap-2"><ShieldCheck size={17} className="text-[#477554]"/><h2 className="text-sm font-black text-[#24452f]">Your programme responsibilities</h2></div>
-          <p className="mt-1 text-[10px] leading-5 text-[#879487]">Your role includes active participation and responsible brand representation, not sales alone.</p>
+          <p className="mt-1 text-[10px] leading-5 text-[#879487]">Please uphold these commitments and follow the affiliate guidelines. Violations may result in suspension or a ban from the programme.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {roleDuties.map((duty, index) => <p key={index} className="flex gap-2 rounded-lg bg-[#f6f8f3] p-3 text-[10px] leading-5 text-[#667969]"><CheckCircle2 size={13} className="mt-0.5 shrink-0 text-[#67906a]"/>{duty}</p>)}
           </div>
