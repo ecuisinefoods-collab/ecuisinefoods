@@ -14,6 +14,8 @@ const activities:{title:string;detail:string;valueKey:keyof Points}[]=[
 const validUrl=(value:string)=>{try{const parsed=new URL(value);return parsed.protocol==="https:"||parsed.protocol==="http:";}catch{return false;}};
 export default function AffiliateCommunitySettingsPage(){
 const [links,setLinks]=useState<CommunityLink[]>([]);const [points,setPoints]=useState<Points>(defaults);
+const [maintenanceMode,setMaintenanceMode]=useState(false);
+const [maintenanceMessage,setMaintenanceMessage]=useState("The affiliate portal is temporarily under maintenance. Please check back soon.");
 const [newLink,setNewLink]=useState({platform:"WhatsApp",label:"",url:""});const [editingId,setEditingId]=useState<string|null>(null);const [loading,setLoading]=useState(true);
 const [saving,setSaving]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");
 const load=useCallback(async()=>{
@@ -21,9 +23,12 @@ if(!supabase){setError("Database connection is not configured.");setLoading(fals
 const {data:{session}}=await supabase.auth.getSession();if(!session){setError("Please sign in through the admin dashboard.");setLoading(false);return;}
 const {data:admin,error:adminError}=await supabase.from("admin_profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
 if(adminError||!admin?.is_active||admin.role!=="owner"){setError("Only the account owner can manage affiliate community links and points.");setLoading(false);return;}
-const {data,error:settingsError}=await supabase.from("affiliate_program_portal_settings").select("community_links,points_config").eq("id","default").maybeSingle();
+const {data,error:settingsError}=await supabase.from("affiliate_program_portal_settings").select("community_links,points_config,maintenance_mode,maintenance_message").eq("id","default").maybeSingle();
 if(settingsError){setError("Affiliate settings could not be loaded. Please confirm the latest database migration is installed.");setLoading(false);return;}
-setLinks(Array.isArray(data?.community_links)?data.community_links as CommunityLink[]:[]);setPoints({...defaults,...(data?.points_config||{})});setError("");setLoading(false);
+setLinks(Array.isArray(data?.community_links)?data.community_links as CommunityLink[]:[]);setPoints({...defaults,...(data?.points_config||{})});
+setMaintenanceMode(data?.maintenance_mode===true);
+setMaintenanceMessage(typeof data?.maintenance_message==="string"&&data.maintenance_message.trim()?data.maintenance_message:"The affiliate portal is temporarily under maintenance. Please check back soon.");
+setError("");setLoading(false);
 },[]);
 useEffect(()=>{void load();},[load]);
 function addLink(event:FormEvent<HTMLFormElement>){event.preventDefault();const label=newLink.label.trim(),url=newLink.url.trim();if(!label||!validUrl(url)){setError("Enter a link name and a valid http or https URL.");return;}
@@ -36,8 +41,8 @@ async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();if(
 if(links.some(link=>!link.label.trim()||!validUrl(link.url))){setError("Every community link must have a name and a valid URL.");return;}
 if(Object.values(points).some(value=>!Number.isInteger(value)||value<0||value>1000000)){setError("Point values must be whole numbers between 0 and 1,000,000.");return;}
 setSaving(true);setError("");setNotice("");const {data:{session}}=await supabase.auth.getSession();if(!session){setError("Your session has expired. Please sign in again.");setSaving(false);return;}
-const {error:saveError}=await supabase.from("affiliate_program_portal_settings").upsert({id:"default",community_links:links,points_config:points,updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
-if(saveError)setError("We could not save these settings. "+saveError.message);else setNotice("Affiliate community links and points have been saved. The affiliate portal will use the updated settings.");setSaving(false);}
+const {error:saveError}=await supabase.from("affiliate_program_portal_settings").upsert({id:"default",community_links:links,points_config:points,maintenance_mode:maintenanceMode,maintenance_message:maintenanceMessage.trim()||"The affiliate portal is temporarily under maintenance. Please check back soon.",updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
+if(saveError)setError("We could not save these settings. "+saveError.message);else setNotice("Affiliate community links, maintenance settings and points have been saved. The member portal will reflect the update immediately.");setSaving(false);}
 if(loading)return <main className="grid min-h-screen place-items-center bg-black text-sm font-semibold text-white"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate settings…</main>;
 return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div className="mx-auto max-w-5xl">
 <Link href="/admin/affiliate-manager" className="inline-flex items-center gap-2 text-sm font-semibold text-[#c7c7c7]"><ArrowLeft size={16}/>Affiliate manager</Link>
@@ -52,6 +57,20 @@ return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div
 <label className="text-[10px] font-bold text-[#ccc]">Group or profile URL<input required type="url" value={newLink.url} onChange={e=>setNewLink(v=>({...v,url:e.target.value}))} placeholder="https://" className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 text-sm text-white placeholder:text-[#777]"/></label>
 <div className="mt-auto flex gap-2"><button className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-white bg-white px-4 text-xs font-black text-black">{editingId?<><Check size={15}/>Save changes</>:<><Plus size={15}/>Add link</>}</button>{editingId&&<button type="button" onClick={cancelEdit} className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[#444] px-3 text-xs font-bold text-[#ddd]"><X size={14}/>Cancel</button>}</div></form></section>
 <section className="mt-5 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7">
+<div className="flex flex-wrap items-start justify-between gap-4">
+<div className="max-w-2xl"><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#c7aa68]">Member portal availability</p><h2 className="mt-2 text-lg font-black">Maintenance mode</h2>
+<p className="mt-2 text-xs leading-6 text-[#aaa]">Temporarily replace the active affiliate dashboard with a maintenance notice while you work on the website or programme. Admin access remains available.</p></div>
+<label className="inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-[#444] bg-black px-4 py-3 text-xs font-bold">
+<input type="checkbox" checked={maintenanceMode} onChange={event=>setMaintenanceMode(event.target.checked)} className="h-4 w-4 accent-[#c8ad70]"/>
+<span>{maintenanceMode?"Maintenance is ON":"Maintenance is OFF"}</span>
+</label>
+</div>
+<label className="mt-4 block text-[10px] font-bold text-[#ccc]">Message shown to affiliate members
+<textarea rows={3} maxLength={500} value={maintenanceMessage} onChange={event=>setMaintenanceMessage(event.target.value)} className="mt-1.5 w-full rounded-lg border border-[#444] bg-black px-3 py-3 text-sm text-white placeholder:text-[#777]" placeholder="The affiliate portal is temporarily under maintenance. Please check back soon."/></label>
+<p className="mt-2 text-[10px] leading-5 text-[#999]">Switching this on affects the affiliate member portal only. It does not disable the storefront or the admin dashboard. Remember to switch it off when your updates are complete.</p>
+</section>
+
+<section className="mt-5 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7">
 <h2 className="text-lg font-black">Monthly leaderboard scoring</h2>
 <p className="mt-1 text-xs leading-5 text-[#aaa]">The monthly competition follows the programme’s fixed scoring rules.</p>
 <form onSubmit={save} className="mt-5">
@@ -63,7 +82,7 @@ return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div
 </div>
 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#303030] pt-5">
 <p className="max-w-xl text-[10px] leading-5 text-[#999]">Rankings remain provisional until 11:59:59 PM West Africa Time on the final calendar day of each month. Only then can the monthly winner be confirmed. Any reward is announced separately by programme management.</p>
-<button disabled={saving} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-black disabled:opacity-50">{saving?<LoaderCircle size={15} className="animate-spin"/>:<Save size={15}/>}Save community links</button>
+<button disabled={saving} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-black disabled:opacity-50">{saving?<LoaderCircle size={15} className="animate-spin"/>:<Save size={15}/>}Save portal settings</button>
 </div>
 </form>
 </section>
