@@ -64,7 +64,23 @@ export function AffiliateProgrammeApplicationForm() {
   return <form onSubmit={submit} className="affiliate-form-card rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
     <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Create your affiliate account</p>
     <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the Affiliate Program</h2>
-    <p className="mt-2 text-xs leading-6 text-[#748277]">Create one account for access to both product reselling and customer referrals. Set up your sign-in details and review the responsibilities before registering. Programme terms are confirmed after approval.</p>
+    <p className="mt-2 text-xs leading-6 text-[#748277]">Enter your details below to create your account and submit your affiliate application.</p>
+    <section className="mt-2 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
+      <div className="flex items-start gap-3">
+        <ShieldCheck className="mt-0.5 shrink-0 text-[#477554]" size={22}/>
+        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing positively to the brand and its community. Please read the expectations below. Important programme updates and instructions will be communicated by the programme team.</p></div>
+      </div>
+      <div className="mt-5 space-y-4">
+        {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e7f0e4] text-[10px] font-black text-[#315b43]">{index+1}</span><div><p className="text-xs font-extrabold text-[#294232]">{title}</p><p className="mt-1 text-xs leading-5 text-[#718174]">{description}</p></div></div>)}
+      </div>
+      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-[#dce5db] bg-white p-4">
+        <input required type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#0b6849]"/>
+        <span className="text-xs font-semibold leading-6 text-[#405648]">I confirm that I have read, understood and agree to fulfil the affiliate responsibilities and follow eCuisine Foods’ affiliate guidelines and brand standards.</span>
+      </label>
+      <div className="mt-4 rounded-xl border border-[#ead7a4] bg-[#fff9e9] px-4 py-3"><p className="text-xs font-extrabold text-[#76591f]">Important programme notice</p><p className="mt-1 text-xs leading-5 text-[#796b4e]">Failure to comply with these responsibilities or any eCuisine Foods affiliate guideline may result in corrective action, suspension or removal (a ban) from the Affiliate Program.</p></div>
+      <p className="mt-3 text-[10px] leading-5 text-[#8c998d]">Your acceptance is recorded with the version and date of this commitment. You can review these responsibilities from your affiliate dashboard.</p>
+    </section>
+
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-xs font-bold text-[#405648]">Full name *
         <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="Your full name"/>
@@ -86,20 +102,7 @@ export function AffiliateProgrammeApplicationForm() {
       </label>
     </div>
 
-    <section className="mt-7 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
-      <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 shrink-0 text-[#477554]" size={22}/>
-        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing positively to the brand and its community. Please read the expectations below. Important programme updates and instructions will be communicated by the programme team.</p></div>
-      </div>
-      <div className="mt-5 space-y-4">
-        {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e7f0e4] text-[10px] font-black text-[#315b43]">{index+1}</span><div><p className="text-xs font-extrabold text-[#294232]">{title}</p><p className="mt-1 text-xs leading-5 text-[#718174]">{description}</p></div></div>)}
-      </div>
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-[#dce5db] bg-white p-4">
-        <input required type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#0b6849]"/>
-        <span className="text-xs font-semibold leading-6 text-[#405648]">I confirm that I have read, understood and agree to fulfil these affiliate responsibilities, follow programme instructions and uphold eCuisinefoods&apos; brand standards. I understand that failure to follow these responsibilities or other affiliate guidelines may result in corrective action. Where an affiliate violates the guidelines, eCuisine Foods may suspend or ban the affiliate from the programme.</span>
-      </label>
-      <p className="mt-3 text-[10px] leading-5 text-[#8c998d]">Acceptance is recorded with the version and date of this commitment. You will also be able to review these responsibilities from your affiliate dashboard.</p>
-    </section>
+
 
     <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
     {error?<p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</p>:null}
