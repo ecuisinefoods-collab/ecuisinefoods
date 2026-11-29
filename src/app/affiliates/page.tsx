@@ -23,15 +23,15 @@ export default function AffiliatesPage() {
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[#bdbdbd] sm:text-base">
-            Join the eCuisine Foods affiliate community. Share our food products, build genuine customer relationships, and grow through product reselling and customer referrals.
+            Share eCuisine Foods through product reselling and customer referrals.
           </p>
 
           <div className="affiliate-unified-card mt-9 flex w-full max-w-2xl flex-col items-center rounded-[2rem] border border-[#303030] bg-[#111111] p-7 text-center shadow-2xl shadow-black/40 sm:p-9">
             <h2 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
-              Everything you need to grow as an affiliate.
+              Two ways to take part.
             </h2>
             <p className="mt-3 max-w-xl text-xs leading-7 text-[#b8b8b8] sm:text-sm">
-              Once your account is approved, you can participate in both product reselling and customer referrals. Your membership gives you access to both opportunities, with guidance and programme terms provided by the team.
+              Resell eCuisine Foods products, refer customers, or do both with one affiliate membership.
             </p>
           </div>
 
