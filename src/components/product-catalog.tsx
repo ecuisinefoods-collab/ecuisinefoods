@@ -14,6 +14,49 @@ const KEY = "ecuisinefoods-cart-v1";
 function readCart(): CartItem[] { try { return JSON.parse(localStorage.getItem(KEY) || "[]") as CartItem[]; } catch { return []; } }
 const money = (n:number) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
+function getSmallestPackVariant(variants: Variant[]): Variant | null {
+  if (!variants.length) return null;
+  if (variants.length === 1) return variants[0];
+
+  const measurements = variants.map(variant => {
+    const match = variant.pack_size.toLowerCase().replace(/,/g, ".").match(
+      /(\d+(?:\.\d+)?)\s*(kilograms?|kgs?|grams?|g|milligrams?|mgs?|mg|litres?|liters?|l|millilitres?|milliliters?|ml|cl)\b/
+    );
+    if (!match) return null;
+
+    const amount = Number(match[1]);
+    const unit = match[2].toLowerCase();
+    if (!Number.isFinite(amount) || amount <= 0) return null;
+
+    if (unit === "kg" || unit === "kgs" || unit.startsWith("kilogram")) return { variant, dimension: "mass", amount: amount * 1000 };
+    if (unit === "mg" || unit === "mgs" || unit.startsWith("milligram")) return { variant, dimension: "mass", amount: amount / 1000 };
+    if (unit === "g" || unit.startsWith("gram")) return { variant, dimension: "mass", amount };
+    if (unit === "l" || unit.startsWith("litre") || unit.startsWith("liter")) return { variant, dimension: "volume", amount: amount * 1000 };
+    if (unit === "cl") return { variant, dimension: "volume", amount: amount * 10 };
+    return { variant, dimension: "volume", amount };
+  }).filter((item): item is { variant: Variant; dimension: string; amount: number } => item !== null);
+
+  const dimensions = Array.from(new Set(measurements.map(item => item.dimension)));
+  if (dimensions.length === 1 && measurements.length) {
+    return measurements.sort((a, b) => a.amount - b.amount)[0].variant;
+  }
+
+  const sizeRank = (label: string): number | null => {
+    const value = label.toLowerCase();
+    if (/\b(bulk|wholesale|jumbo|extra[- ]?large|xxl)\b/.test(value)) return 5;
+    if (/\b(large|family)\b/.test(value)) return 4;
+    if (/\b(medium|regular|standard)\b/.test(value)) return 3;
+    if (/\b(small|mini|trial)\b/.test(value)) return 1;
+    return null;
+  };
+  const ranked = variants.map(variant => ({ variant, rank: sizeRank(variant.pack_size) }));
+  if (ranked.every(item => item.rank !== null)) {
+    return ranked.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))[0].variant;
+  }
+
+  return variants[0];
+}
+
 export function ProductCatalog({ products, initialCategory = "All products", initialSearch = "", showToolbar = true }: { products: Product[]; initialCategory?: string; initialSearch?: string; showToolbar?: boolean }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [filter, setFilter] = useState(initialCategory);
@@ -106,14 +149,14 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
           const variants = product.product_variants ?? [];
           const available = variants.some(variant => variant.stock_quantity > 0);
           const discount = Math.max(0, ...variants.map(getDiscountPercent));
-          const pricedVariants = variants
-            .map(variant => ({
-              currentPrice: getEffectivePrice(variant),
-              regularPrice: Number(variant.price),
-            }))
-            .filter(item => Number.isFinite(item.currentPrice) && item.currentPrice > 0)
-            .sort((a, b) => a.currentPrice - b.currentPrice);
-          const singlePackPrice = variants.length === 1 ? pricedVariants[0] ?? null : null;
+          const displayPriceVariant = getSmallestPackVariant(variants);
+          const displayedPackPrice = displayPriceVariant
+            ? {
+                currentPrice: getEffectivePrice(displayPriceVariant),
+                regularPrice: Number(displayPriceVariant.price),
+                packSize: displayPriceVariant.pack_size,
+              }
+            : null;
           const sizeLabel = variants.length === 1
             ? "1 size option"
             : variants.length > 1
@@ -149,18 +192,16 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                   {product.short_description || product.description || "Open this product to view its details and available pack sizes."}
                 </p>
                 <div className="ec-product-card-price mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1" aria-label="Product price">
-                  {singlePackPrice ? (
+                  {displayedPackPrice ? (
                     <>
                       <span className="ec-product-card-price__current text-lg font-black leading-none tabular-nums text-[#07543f]">
-                        {money(singlePackPrice.currentPrice)}
+                        {money(displayedPackPrice.currentPrice)}
                       </span>
-                      {singlePackPrice.regularPrice > singlePackPrice.currentPrice && (
-                        <span className="text-xs font-semibold text-[#9a9f94] line-through tabular-nums">{money(singlePackPrice.regularPrice)}</span>
+                      {displayedPackPrice.regularPrice > displayedPackPrice.currentPrice && (
+                        <span className="text-xs font-semibold text-[#9a9f94] line-through tabular-nums">{money(displayedPackPrice.regularPrice)}</span>
                       )}
-                      <span className="text-[9px] font-semibold text-[#829083]">per pack</span>
+                      <span className="text-[9px] font-semibold text-[#829083]">{displayedPackPrice.packSize}</span>
                     </>
-                  ) : variants.length > 1 ? (
-                    <span className="text-[10px] font-semibold text-[#71816f]">Choose a pack size to see its price</span>
                   ) : (
                     <span className="text-xs font-semibold text-[#9a5143]">Price currently unavailable</span>
                   )}
