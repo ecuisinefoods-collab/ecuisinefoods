@@ -128,7 +128,7 @@ select public.affiliate_program_owner_set_member_status(
 );
 reset role;
 
-do $$
+do $
 begin
   if (select status from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000092') <> 'active' then
     raise exception 'The owner could not reactivate an affiliate account.';
@@ -137,6 +137,51 @@ begin
     raise exception 'Owner reactivation did not clear the voluntary deactivation marker.';
   end if;
 end
-$$;
+$;
+
+-- A later owner decision must override an affiliate's own pending self-reactivation,
+-- even when the displayed status is already inactive.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000091',true);
+select public.affiliate_program_deactivate_own_account();
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000093',true);
+select public.affiliate_program_owner_set_member_status(
+  (select id from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000091'),
+  'inactive',
+  'Owner explicitly retained the inactive status after review.'
+);
+reset role;
+
+do $
+begin
+  if (select self_deactivated_at from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000091') is not null then
+    raise exception 'The owner could not override an existing voluntary inactive status.';
+  end if;
+end
+$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000091',true);
+do $
+declare
+  v_denied boolean := false;
+begin
+  begin
+    perform public.affiliate_program_reactivate_own_account();
+  exception when others then
+    if position('Only an account voluntarily deactivated by its member' in sqlerrm) = 0 then
+      raise;
+    end if;
+    v_denied := true;
+  end;
+  if not v_denied then
+    raise exception 'An affiliate improperly reversed an owner-imposed inactive decision.';
+  end if;
+end
+$;
+reset role;
 
 rollback;
