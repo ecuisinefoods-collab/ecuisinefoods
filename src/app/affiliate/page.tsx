@@ -710,8 +710,8 @@ export default function AffiliatePortalPage() {
       <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 shadow-2xl sm:p-8">
           <header className="text-center">
-            <p className="text-[10px] font-black uppercase tracking-[.22em] text-white sm:text-xs">Our Affiliate Program</p>
-            <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#888]">Private member access</p>
+            <p className="text-[15px] font-black tracking-tight text-white sm:text-lg">eCuisine Foods</p>
+            <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#c7ad70]">Affiliate member access</p>
           </header>
           <div className="mt-7 text-center">
             <h1 className="text-xl font-black text-white sm:text-2xl">Welcome back</h1>
@@ -731,7 +731,10 @@ export default function AffiliatePortalPage() {
               {busy ? <LoaderCircle className="animate-spin" size={14}/> : null} Sign in
             </button>
           </form>
-          <p className="mt-5 text-center text-[9px] leading-5 text-[#777]">Need help? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-white underline underline-offset-2">Contact the programme team</a>.</p>
+          <Link href="/affiliates/register" className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#bca56f] bg-[#c8b27c] px-4 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#9ba99e]">
+            Create your affiliate account
+          </Link>
+          <p className="mt-4 text-center text-[9px] leading-5 text-[#999]">Need help? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-white underline underline-offset-2">Contact the programme team</a>.</p>
         </section>
       </main>
     );
@@ -841,8 +844,8 @@ export default function AffiliatePortalPage() {
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[#292929] pb-3">
           <div aria-hidden="true" />
           <div className="text-center">
-            <p className="whitespace-nowrap text-[10px] font-black uppercase tracking-[.22em] text-white sm:text-xs">Our Affiliate Program</p>
-            <p className="mt-1 text-[8px] font-bold uppercase tracking-[.2em] text-[#8d8d8d]">Member dashboard</p>
+            <p className="whitespace-nowrap text-[13px] font-black tracking-tight text-white sm:text-sm">eCuisine Foods</p>
+            <p className="mt-1 text-[8px] font-bold uppercase tracking-[.2em] text-[#c7ad70]">Affiliate dashboard</p>
           </div>
           <div className="flex items-center justify-end gap-1.5">
             <button type="button" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh dashboard" title="Refresh" className="grid h-9 w-9 place-items-center rounded-lg border border-[#373737] bg-[#101010] text-[#ddd] hover:bg-[#1a1a1a]">
