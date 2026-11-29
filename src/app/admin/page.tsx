@@ -213,7 +213,7 @@ export default function AdminPage() {
       <section>
         <header className="admin-topbar-premium sticky top-0 z-10 flex items-center justify-between border-b px-5 py-4 backdrop-blur sm:px-8">
           <div>
-            <p className="admin-topbar-kicker text-[10px] font-bold uppercase tracking-[.18em]">eCuisine business workspace</p>
+            <p className="admin-topbar-kicker text-[10px] font-bold uppercase tracking-[.18em]">eCuisine Foods · business workspace</p>
             <h1 className="admin-topbar-title mt-1 text-lg font-bold">{profile.role === "owner" ? "Founder workspace" : "Department workspace"}</h1>
           </div>
           <div className="flex items-center gap-3">
