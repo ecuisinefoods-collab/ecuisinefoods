@@ -12,11 +12,12 @@ export default function AffiliatesPage() {
         <div className="pointer-events-none absolute -bottom-36 left-[12%] h-80 w-80 rounded-full border border-[#e3c66f]/20" />
         <div className="affiliate-hero__inner relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <span className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Affiliate Program</span></span>
-          <h1 className="affiliate-hero__title mt-7 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl" aria-label="Grow through trusted relationships. Build sales together.">{"Grow through trusted relationships. Build sales together.".split(" ").map((word, wordIndex, words) => {
-            const characterOffset = words.slice(0, wordIndex).join(" ").length + (wordIndex > 0 ? 1 : 0);
+          <h1 className="affiliate-hero__title mt-7 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl" aria-label="Grow through trusted relationships. Build sales together.">{ "Grow through trusted relationships. Build sales together.".split(/(\\s+)/).map((segment, segmentIndex, segments) => {
+            if (/^\\s+$/.test(segment)) return segment;
+            const characterOffset = segments.slice(0, segmentIndex).join("").length;
             return (
-              <span key={wordIndex} className="affiliate-title-word">
-                {Array.from(word).map((character, characterIndex) => (
+              <span key={segmentIndex} className="affiliate-title-word">
+                {Array.from(segment).map((character, characterIndex) => (
                   <span
                     key={characterIndex}
                     className="affiliate-title-character"
@@ -25,7 +26,6 @@ export default function AffiliatesPage() {
                     {character}
                   </span>
                 ))}
-                {wordIndex < words.length - 1 ? " " : ""}
               </span>
             );
           })}</h1>
