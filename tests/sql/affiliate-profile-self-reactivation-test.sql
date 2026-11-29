@@ -85,39 +85,27 @@ begin
 end
 $$;
 
--- Simulate an owner-imposed inactive status: no self-deactivation marker is present.
+-- Legacy and owner-set inactive accounts can be reactivated after successful sign-in.
+-- Formal restrictions use restricted/banned/suspended/exited and remain owner-controlled.
 update public.affiliate_program_members
 set status='inactive',self_deactivated_at=null,updated_at=now()
 where user_id='00000000-0000-4000-8000-000000000092';
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000092',true);
-do $$
-declare
-  v_denied boolean := false;
-begin
-  begin
-    perform public.affiliate_program_reactivate_own_account();
-  exception when others then
-    if position('Only an account voluntarily deactivated by its member' in sqlerrm) = 0 then
-      raise;
-    end if;
-    v_denied := true;
-  end;
-  if not v_denied then
-    raise exception 'An affiliate improperly reactivated an owner-imposed inactive account.';
-  end if;
-end
-$$;
+select public.affiliate_program_reactivate_own_account();
 reset role;
 
-do $$
+do $
 begin
-  if (select status from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000092') <> 'inactive' then
-    raise exception 'A member self-reactivation attempt changed a management-imposed status.';
+  if (select status from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000092') <> 'active' then
+    raise exception 'An inactive affiliate account without a self-deactivation marker could not be reactivated.';
+  end if;
+  if (select self_deactivated_at from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000092') is not null then
+    raise exception 'Reactivation did not clear the inactive account marker.';
   end if;
 end
-$$;
+$;
 
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000093',true);
 select public.affiliate_program_owner_set_member_status(
@@ -147,14 +135,18 @@ reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000093',true);
 select public.affiliate_program_owner_set_member_status(
   (select id from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000091'),
-  'inactive',
-  'Owner explicitly retained the inactive status after review.'
+  'restricted',
+  'Owner applied a temporary conduct restriction after review.',
+  now() + interval '7 days'
 );
 
 do $$
 begin
   if (select self_deactivated_at from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000091') is not null then
-    raise exception 'The owner could not override an existing voluntary inactive status.';
+    raise exception 'The owner restriction did not clear the self-deactivation marker.';
+  end if;
+  if (select status from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000091') <> 'restricted' then
+    raise exception 'The owner restriction was not applied.';
   end if;
 end
 $$;
@@ -168,13 +160,13 @@ begin
   begin
     perform public.affiliate_program_reactivate_own_account();
   exception when others then
-    if position('Only an account voluntarily deactivated by its member' in sqlerrm) = 0 then
+    if position('Only an inactive affiliate membership can be reactivated' in sqlerrm) = 0 then
       raise;
     end if;
     v_denied := true;
   end;
   if not v_denied then
-    raise exception 'An affiliate improperly reversed an owner-imposed inactive decision.';
+    raise exception 'An affiliate improperly reversed an owner-imposed temporary restriction.';
   end if;
 end
 $$;
