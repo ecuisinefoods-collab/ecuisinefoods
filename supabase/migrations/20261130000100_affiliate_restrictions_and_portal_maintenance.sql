@@ -55,6 +55,7 @@ declare
   v_before text;
   v_before_restricted_until timestamptz;
   v_before_reason text;
+  v_before_self_deactivated_at timestamptz;
   v_action_type text;
   v_after_reason text;
 begin
@@ -83,8 +84,8 @@ begin
     raise exception 'An end date is only valid for a temporary restriction.';
   end if;
 
-  select m.status, m.restricted_until, m.restriction_reason
-    into v_before, v_before_restricted_until, v_before_reason
+  select m.status, m.restricted_until, m.restriction_reason, m.self_deactivated_at
+    into v_before, v_before_restricted_until, v_before_reason, v_before_self_deactivated_at
   from public.affiliate_program_members m
   where m.id = p_member_id
   for update;
@@ -96,7 +97,8 @@ begin
   v_after_reason := case when p_status in ('restricted','banned') then trim(p_reason) else null end;
   if v_before = p_status
     and v_before_restricted_until is not distinct from (case when p_status='restricted' then p_restricted_until else null end)
-    and v_before_reason is not distinct from v_after_reason then
+    and v_before_reason is not distinct from v_after_reason
+    and v_before_self_deactivated_at is null then
     return;
   end if;
 
