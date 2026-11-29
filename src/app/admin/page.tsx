@@ -187,6 +187,7 @@ export default function AdminPage() {
     { label: "Stockist directory", description: "Add stockists and maintain their contact and location details.", href: "/admin/stockists", icon: Store, roles: ["owner","store_manager"] },
     { label: "Affiliate applications", description: "Review applicants and activate affiliate dashboards.", href: "/admin/affiliates", icon: Users, roles: ["owner","store_manager","marketing_manager"] },
     { label: "Affiliate team", description: "Monitor affiliate engagement and follow-ups.", href: "/admin/affiliate-manager", icon: ClipboardList, roles: ["owner","affiliate_manager"] },
+    { label: "Affiliate community & points", description: "Manage affiliate group links and monthly leaderboard scoring.", href: "/admin/affiliate-community", icon: Megaphone, roles: ["owner"] },
     { label: "Promotions & banners", description: "Manage active campaigns and storefront promotions.", href: "/admin/promotions", icon: Megaphone, roles: ["owner","marketing_manager"] },
     { label: "Finance & accounts", description: "Review recorded income, expenses and transactions.", href: "/admin/finance", icon: Wallet, roles: ["owner","finance_officer","analyst"] },
     { label: "Delivery & pickup", description: "Manage delivery coverage and pickup locations.", href: "/admin/delivery", icon: Truck, roles: ["owner","store_manager"] },
