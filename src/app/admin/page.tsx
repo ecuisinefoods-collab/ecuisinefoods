@@ -193,7 +193,7 @@ export default function AdminPage() {
 
   const affiliateLinks = [
     { label: "Affiliate applications", description: "Review applicants, check responsibility acceptance and activate members.", href: "/admin/affiliates", icon: Users },
-    { label: "Affiliate manager workspace", description: "Monitor the team, follow-ups, verified participation, discipline and monthly reports.", href: "/admin/affiliate-manager", icon: ClipboardList },
+    { label: "Affiliate manager & account controls", description: "Monitor performance and discipline. The owner can inactivate or reactivate members; affiliates can reactivate only their own voluntary deactivation.", href: "/admin/affiliate-manager#affiliate-account-controls", icon: ClipboardList },
     { label: "Sales verification", description: "Review submitted sales and confirm payment and stock eligibility.", href: "/admin/affiliate-sales", icon: ShieldCheck },
     { label: "Targets, levels & rewards", description: "Set monthly targets, manage levels and review leader rewards.", href: "/admin/affiliate-performance", icon: BarChart3 },
     { label: "Payouts & earnings", description: "View private payout details and manage approved affiliate earnings.", href: "/admin/affiliate-payouts", icon: Wallet },
@@ -272,8 +272,11 @@ export default function AdminPage() {
           {profile.role === "owner" && (
             <section className="mt-10" aria-labelledby="affiliate-control-title">
               <div className="admin-dashboard-section-heading">
-                <div><p className="admin-dashboard-section-eyebrow">AFFILIATE PROGRAMME</p><h2 id="affiliate-control-title">Affiliate programme control centre</h2><p>Manage the full affiliate journey, from applications and onboarding to verified performance, payouts and account discipline.</p></div>
+                <div><p className="admin-dashboard-section-eyebrow">AFFILIATE PROGRAMME</p><h2 id="affiliate-control-title">Affiliate programme control centre</h2><p>Manage the full affiliate journey, from applications and onboarding to verified performance, payouts, member profiles and account discipline.</p></div>
                 <span className="admin-connection-pill inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-semibold"><ShieldCheck size={13}/> Owner controls</span>
+              </div>
+              <div className="mb-4 rounded-2xl border border-[#dce8d9] bg-[#f7faf5] px-4 py-3 text-xs leading-5 text-[#536b55]">
+                Member self-service now includes editing a display name, managing payout details, joining the configured community and voluntarily deactivating or reactivating an account. Management-imposed restrictions and formal reactivation decisions remain owner-controlled.
               </div>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {affiliateLinks.map(item => <Link key={item.href} href={item.href} className="admin-dashboard-tool rounded-2xl border border-[#e6ebe1] bg-white p-4 shadow-sm hover:border-[#cbdcc7] hover:bg-[#fbfcf8]">
