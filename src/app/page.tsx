@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Sparkles, Star, Youtube } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Star, Youtube } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ProductCatalog } from "@/components/product-catalog";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { SiteHeader } from "@/components/site-header";
 
 type Variant = {
@@ -105,9 +106,7 @@ export default async function HomePage() {
 
   return (
     <main className="ec-storefront min-h-screen overflow-hidden bg-white text-[#21382b]">
-      <div className="ec-announcement flex items-center justify-center gap-2 px-4 py-2.5 text-center text-[10px] font-extrabold tracking-[.08em] sm:text-xs">
-        <Sparkles size={14} /> {config.announcement}
-      </div>
+      <AnnouncementBar announcement={config.announcement} />
       <SiteHeader />
 
       <section className={`ec-home-hero relative isolate overflow-hidden ${videoEnabled ? "ec-home-hero--video" : ""}`}>
