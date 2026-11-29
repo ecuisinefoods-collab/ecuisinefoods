@@ -70,7 +70,10 @@ create table public.orders (
   order_number bigint primary key,
   tracking_token_hash text not null unique,
   phone text not null,
-  email text
+  email text,
+  status text not null default 'Pending',
+  payment_status text not null default 'unpaid',
+  created_at timestamptz not null default now()
 );
 
 -- Minimal legacy affiliate application table and the broad legacy policies being retired.
