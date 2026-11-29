@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake, TrendingUp, Boxes } from "lucide-react";
+import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-programme-application-form";
 
@@ -14,25 +14,11 @@ export default function AffiliatesPage() {
           <span className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/> Affiliate Program</span>
           <h1 className="affiliate-hero__title mt-7 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl">Grow through trusted relationships. Build sales together.</h1>
           <p className="mt-6 max-w-2xl text-sm leading-7 text-[#d4e0d5] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
-          <div className="affiliate-unified-card mt-9 grid w-full max-w-2xl gap-5 rounded-[2rem] border border-white/10 bg-white/[.07] p-5 text-left shadow-2xl shadow-black/15 backdrop-blur sm:grid-cols-[auto_1fr] sm:items-center sm:gap-6 sm:p-7">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-[1.35rem] border border-[#e7c96e]/25 bg-[#e7c96e]/10 text-[#f0d98c] sm:mx-0"><Handshake size={30}/></div>
-            <div className="text-center sm:text-left">
-              <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e7c96e]">One affiliate account</p>
-              <h2 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">Two ways to grow. One shared opportunity.</h2>
-              <p className="mt-2 text-xs leading-6 text-[#c5d4c7]">Once approved, you can participate in both product reselling and customer referrals. You do not need to choose one or limit your participation.</p>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:col-span-2">
-              <div className="rounded-2xl border border-white/10 bg-[#0d3022]/55 p-4 text-center">
-                <Boxes size={19} className="mx-auto text-[#e7c96e]"/>
-                <p className="mt-2 text-xs font-extrabold text-white">Product reselling</p>
-                <p className="mt-1 text-[10px] leading-5 text-[#b9cbbd]">Serve customers through authorised stock arrangements.</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-[#0d3022]/55 p-4 text-center">
-                <TrendingUp size={19} className="mx-auto text-[#e7c96e]"/>
-                <p className="mt-2 text-xs font-extrabold text-white">Customer referrals</p>
-                <p className="mt-1 text-[10px] leading-5 text-[#b9cbbd]">Share your referral link and earn on eligible sales.</p>
-              </div>
-            </div>
+          <div className="affiliate-unified-card mt-9 flex w-full max-w-2xl flex-col items-center rounded-[2rem] border border-white/10 bg-white/[.07] p-7 text-center shadow-2xl shadow-black/15 backdrop-blur sm:p-9">
+            <div className="grid h-16 w-16 place-items-center rounded-[1.35rem] border border-[#e7c96e]/25 bg-[#e7c96e]/10 text-[#f0d98c]"><Handshake size={30}/></div>
+            <p className="mt-5 text-[9px] font-black uppercase tracking-[.2em] text-[#e7c96e]">One account. Full programme access.</p>
+            <h2 className="mt-2 text-xl font-black tracking-tight text-white sm:text-2xl">Everything you need to grow as an affiliate.</h2>
+            <p className="mt-3 max-w-xl text-xs leading-7 text-[#c5d4c7] sm:text-sm">Once your account is approved, you can participate in both product reselling and customer referrals. Your membership gives you access to both opportunities, with guidance and programme terms provided by the team.</p>
           </div>
           <div className="affiliate-hero__actions mt-8 flex flex-wrap justify-center gap-3">
             <a href="#affiliate-registration" className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-6 py-4 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Create your affiliate account <ArrowRight size={15}/></a>
