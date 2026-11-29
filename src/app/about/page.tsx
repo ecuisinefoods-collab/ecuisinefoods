@@ -48,7 +48,7 @@ export default function AboutPage(){
    const total=Number(salesResult.data??0);
    if(!salesResult.error&&Number.isFinite(total))setCompletedProductUnits(Math.max(0,Math.floor(total)));
    const baselineRaw=baselineResult.data?.setting_value;
-   if(baselineRaw!==undefined&&baselineRaw!==null&&/^\\d+$/.test(String(baselineRaw)))setHistoricalSalesBaseline(Number(baselineRaw));
+   if(baselineRaw!==undefined&&baselineRaw!==null&&/^\d+$/.test(String(baselineRaw)))setHistoricalSalesBaseline(Number(baselineRaw));
   }).catch(()=>{});
   return()=>{active=false;};
  },[]);
