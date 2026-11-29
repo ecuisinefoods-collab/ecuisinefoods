@@ -4887,3 +4887,114 @@ body:has(.affiliate-page) {
     transition:none!important;
   }
 }
+
+
+/* Affiliate registration: compact black-and-white application experience. */
+html:has(.affiliate-registration-page),
+body:has(.affiliate-registration-page) { background:#050505!important; }
+.affiliate-registration-page { background:#050505!important; color:#fff!important; }
+.affiliate-registration-page .site-header {
+  background:#050505!important;
+  border-bottom:1px solid #252525!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+}
+.affiliate-registration-page .site-header .site-header-main-row {
+  min-height:62px!important;
+  justify-content:center!important;
+  padding:9px 16px!important;
+  background:transparent!important;
+}
+.affiliate-registration-placeholder {
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  color:#fff;
+}
+.affiliate-registration-placeholder__mark {
+  display:grid;
+  width:42px;
+  height:34px;
+  place-items:center;
+  border:1px dashed #666;
+  border-radius:7px;
+  color:#aaa;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.12em;
+}
+.affiliate-registration-placeholder__label {
+  color:#e8e8e8;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.19em;
+}
+.affiliate-registration-page .affiliate-registration-hero {
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.045),transparent 55%),#050505!important;
+}
+.affiliate-registration-page .affiliate-registration-body { color:#fff!important; }
+.affiliate-registration-page .affiliate-form-card {
+  border:1px solid #303030!important;
+  border-radius:19px!important;
+  background:#111!important;
+  color:#fff!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.42)!important;
+}
+.affiliate-registration-page .affiliate-form-card input:not([type="checkbox"]) {
+  min-height:44px;
+  border-radius:9px!important;
+  color:#fff!important;
+  background:#1c1c1c!important;
+  border-color:#414141!important;
+}
+.affiliate-registration-page .affiliate-form-card input:not([type="checkbox"]):focus {
+  border-color:#aaa!important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.08)!important;
+}
+.affiliate-registration-page .affiliate-form-card label { color:#e5e5e5!important; }
+.affiliate-registration-page .affiliate-form-card label:has(input[type="checkbox"]) {
+  background:#191919!important;
+  border-color:#383838!important;
+}
+.affiliate-registration-page .affiliate-form-card label:has(input[type="checkbox"]) span { color:#e5e5e5!important; }
+.affiliate-registration-page .affiliate-responsibilities {
+  border-color:#303030!important;
+  background:#171717!important;
+}
+.affiliate-registration-page .affiliate-responsibility-grid > div {
+  min-width:0;
+  border-color:#292929!important;
+  background:#111!important;
+}
+.affiliate-registration-page .affiliate-form-card button[type="submit"] {
+  background:#fff!important;
+  color:#050505!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+}
+.affiliate-registration-page .affiliate-form-card button[type="submit"]:hover { background:#e6e6e6!important; }
+.affiliate-registration-page .affiliate-form-success {
+  border-color:#333!important;
+  background:#111!important;
+  color:#fff!important;
+}
+.affiliate-registration-page .affiliate-form-success h2 { color:#fff!important; }
+.affiliate-registration-page .affiliate-form-success p { color:#b8b8b8!important; }
+.affiliate-registration-page .affiliate-form-success a { background:#fff!important;color:#050505!important; }
+.affiliate-registration-page .affiliate-registration-body > p { color:#a3a3a3!important; }
+.affiliate-registration-page .affiliate-registration-body > p a { color:#fff!important; }
+@media(max-width:639px) {
+  .affiliate-registration-page .site-header .site-header-main-row { min-height:56px!important;padding:8px 12px!important; }
+  .affiliate-registration-placeholder__mark { width:37px;height:30px;font-size:7px; }
+  .affiliate-registration-placeholder__label { font-size:8px;letter-spacing:.13em; }
+  .affiliate-registration-page .affiliate-registration-hero { padding:20px 16px 22px!important; }
+  .affiliate-registration-page .affiliate-registration-hero h1 { font-size:clamp(1.9rem,8vw,2.45rem)!important;line-height:1.08!important; }
+  .affiliate-registration-page .affiliate-registration-hero p { font-size:12px!important;line-height:1.6!important; }
+  .affiliate-registration-page .affiliate-registration-body { padding:0 11px 30px!important; }
+  .affiliate-registration-page .affiliate-form-card { padding:13px!important;border-radius:16px!important; }
+  .affiliate-registration-page .affiliate-responsibilities { padding:13px!important;border-radius:12px!important; }
+  .affiliate-registration-page .affiliate-responsibility-grid { grid-template-columns:1fr!important;gap:8px!important;margin-top:13px!important; }
+  .affiliate-registration-page .affiliate-responsibility-grid > div { padding:10px!important; }
+  .affiliate-registration-page .affiliate-registration-fields { grid-template-columns:1fr!important;gap:11px!important; }
+  .affiliate-registration-page .affiliate-form-card input:not([type="checkbox"]) { min-height:44px;font-size:16px!important; }
+  .affiliate-registration-page .affiliate-form-card button[type="submit"] { width:100%!important;min-height:49px!important;font-size:12px!important; }
+}

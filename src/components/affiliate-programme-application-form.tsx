@@ -5,12 +5,14 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, LoaderCircle, Send, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
-const RESPONSIBILITIES_VERSION = "2026-11-v2";
+const RESPONSIBILITIES_VERSION = "2026-11-v3";
 const responsibilities = [
-  ["Social media engagement", "Engage meaningfully with official eCuisinefoods content through appropriate likes, comments, shares and approved promotional activity."],
-  ["WhatsApp status participation", "Take part in designated status-sharing activities using approved brand content and programme communications."],
-  ["Affiliate community participation", "Stay connected to the official affiliate WhatsApp community, respond to important programme communications and work respectfully with the team."],
-  ["Brand representation", "Follow eCuisinefoods brand guidelines, protect customer information and represent the business respectfully and honestly."]
+  ["Social media engagement", "Engage appropriately with official eCuisine Foods posts through thoughtful likes, comments and shares."],
+  ["Approved WhatsApp activities", "Participate in approved WhatsApp status-sharing and posting activities using the content provided."],
+  ["Affiliate community participation", "Contribute constructively to the affiliate WhatsApp group and stay informed about important updates."],
+  ["Product knowledge", "Learn the approved product information so you can communicate accurately and confidently."],
+  ["Professional customer engagement", "Approach potential customers respectfully, answer within your knowledge and never make unsupported product claims."],
+  ["Campaigns and programme guidance", "Follow programme instructions, approved campaigns, brand guidelines and updates from the team."]
 ] as const;
 
 export function AffiliateProgrammeApplicationForm() {
@@ -54,63 +56,70 @@ export function AffiliateProgrammeApplicationForm() {
     setFullName("");setEmail("");setPassword("");setConfirmPassword("");setPhone("");setLocation("");setAccepted(false);
   }
 
-  if(success) return <div role="status" className="affiliate-form-success rounded-3xl border border-[#dce9dc] bg-white p-7 shadow-xl shadow-[#163b28]/[.06] sm:p-9">
-    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#e7f3e8] text-[#176044]"><CheckCircle2 size={27}/></span>
-    <h2 className="mt-5 text-2xl font-black text-[#173c2b]">Your registration has been received.</h2>
-    <p className="mt-3 text-sm leading-7 text-[#66796c]">Thank you for creating your affiliate account. Please check your email to confirm your address. Your registration will remain pending until management reviews and approves it. Account creation does not activate affiliate membership.</p>
-    <Link href="/affiliate" className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#0b6849] px-5 py-3.5 text-xs font-extrabold text-white transition hover:bg-[#084f39]">Sign in to your affiliate account</Link>
+  if(success) return <div role="status" className="affiliate-form-success rounded-2xl border border-[#333] bg-[#111] p-6 shadow-2xl sm:p-8">
+    <span className="grid h-12 w-12 place-items-center rounded-xl border border-[#444] bg-[#1b1b1b] text-white"><CheckCircle2 size={24}/></span>
+    <h2 className="mt-4 text-xl font-black text-white sm:text-2xl">Your registration has been received.</h2>
+    <p className="mt-3 text-sm leading-7 text-[#b8b8b8]">Thank you for creating your affiliate account. Please check your email to confirm your address. Your registration will remain pending until management reviews and approves it. Account creation does not activate affiliate membership.</p>
+    <Link href="/affiliate" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 py-3 text-xs font-extrabold text-black transition hover:bg-[#e5e5e5]">Sign in to your affiliate account</Link>
   </div>;
 
-  return <form onSubmit={submit} className="affiliate-form-card rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
-    <section className="mt-2 rounded-2xl border border-[#dfe9dd] bg-[#f8faf6] p-5 sm:p-6">
+  return <form onSubmit={submit} className="affiliate-form-card rounded-2xl border border-[#303030] bg-[#111] p-4 shadow-[0_24px_70px_rgba(0,0,0,.42)] sm:p-7">
+    <section className="affiliate-responsibilities rounded-xl border border-[#303030] bg-[#171717] p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 shrink-0 text-[#477554]" size={22}/>
-        <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a7832]">Required before registration</p><h3 className="mt-1 text-lg font-black text-[#173c2b]">Affiliate Responsibilities & Commitment</h3><p className="mt-2 text-xs leading-6 text-[#718174]">Being an eCuisinefoods affiliate means contributing positively to the brand and its community. Please read the expectations below. Important programme updates and instructions will be communicated by the programme team.</p></div>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#383838] bg-[#202020] text-white"><ShieldCheck size={18}/></span>
+        <div>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.19em] text-[#aaa]">Please review before applying</p>
+          <h2 className="mt-1 text-base font-extrabold text-white sm:text-lg">Affiliate Responsibilities & Commitment</h2>
+          <p className="mt-1.5 text-xs leading-5 text-[#aaa]">Being an affiliate involves active participation, responsible communication and following programme guidance.</p>
+        </div>
       </div>
-      <div className="mt-5 space-y-4">
-        {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e7f0e4] text-[10px] font-black text-[#315b43]">{index+1}</span><div><p className="text-xs font-extrabold text-[#294232]">{title}</p><p className="mt-1 text-xs leading-5 text-[#718174]">{description}</p></div></div>)}
+      <div className="affiliate-responsibility-grid mt-4 grid gap-3 sm:grid-cols-2">
+        {responsibilities.map(([title,description],index)=><div key={title} className="flex gap-2.5 rounded-lg border border-[#292929] bg-[#111] p-3">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#444] text-[10px] font-bold text-white">{index+1}</span>
+          <div><h3 className="text-xs font-bold text-white">{title}</h3><p className="mt-1 text-[11px] leading-[1.55] text-[#aaa]">{description}</p></div>
+        </div>)}
       </div>
-
     </section>
 
-    <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Create your affiliate account</p>
-    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the Affiliate Program</h2>
-    <p className="mt-2 text-xs leading-6 text-[#748277]">Enter your details below to create your account and submit your affiliate application.</p>
+    <div className="mt-5 border-b border-[#292929] pb-3">
+      <h2 className="text-lg font-extrabold text-white sm:text-xl">Your details</h2>
+      <p className="mt-1 text-xs leading-5 text-[#a3a3a3]">Enter your information to create your account and submit your application.</p>
+    </div>
 
-
-    <div className="mt-5 grid gap-4 sm:grid-cols-2">
-      <label className="text-xs font-bold text-[#405648]">Full name *
-        <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="Your full name"/>
+    <div className="affiliate-registration-fields mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
+      <label className="text-xs font-semibold text-[#e5e5e5]">Full name *
+        <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#414141] bg-[#1c1c1c] px-3.5 py-3 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#aaa]" placeholder="Your full name"/>
       </label>
-      <label className="text-xs font-bold text-[#405648]">Email address *
-        <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="you@example.com"/>
+      <label className="text-xs font-semibold text-[#e5e5e5]">Email address *
+        <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#414141] bg-[#1c1c1c] px-3.5 py-3 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#aaa]" placeholder="you@example.com"/>
       </label>
-      <label className="text-xs font-bold text-[#405648]">Create password *
-        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="At least 8 characters"/>
+      <label className="text-xs font-semibold text-[#e5e5e5]">Phone / WhatsApp *
+        <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#414141] bg-[#1c1c1c] px-3.5 py-3 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#aaa]" placeholder="+234 ..."/>
       </label>
-      <label className="text-xs font-bold text-[#405648]">Confirm password *
-        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="Enter your password again"/>
+      <label className="text-xs font-semibold text-[#e5e5e5]">Town / State <span className="font-normal text-[#888]">(optional)</span>
+        <input maxLength={160} value={location} onChange={e=>setLocation(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#414141] bg-[#1c1c1c] px-3.5 py-3 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#aaa]" placeholder="e.g. Jos, Plateau"/>
       </label>
-      <label className="text-xs font-bold text-[#405648]">Phone / WhatsApp *
-        <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="+234 ..."/>
+      <label className="text-xs font-semibold text-[#e5e5e5]">Create password *
+        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#414141] bg-[#1c1c1c] px-3.5 py-3 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#aaa]" placeholder="At least 8 characters"/>
       </label>
-      <label className="text-xs font-bold text-[#405648]">Town / State
-        <input maxLength={160} value={location} onChange={e=>setLocation(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="e.g. Jos, Plateau"/>
+      <label className="text-xs font-semibold text-[#e5e5e5]">Confirm password *
+        <input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#414141] bg-[#1c1c1c] px-3.5 py-3 text-sm font-normal text-white outline-none placeholder:text-[#777] focus:border-[#aaa]" placeholder="Enter your password again"/>
       </label>
     </div>
 
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-[#dce5db] bg-white p-4">
-        <input required type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#0b6849]"/>
-        <span className="text-xs font-semibold leading-6 text-[#405648]">I confirm that I have read, understood and agree to fulfil the affiliate responsibilities and follow eCuisine Foods’ affiliate guidelines and brand standards.</span>
-      </label>
-      <div className="mt-4 rounded-xl border border-[#ead7a4] bg-[#fff9e9] px-4 py-3"><p className="text-xs font-extrabold text-[#76591f]">Important programme notice</p><p className="mt-1 text-xs leading-5 text-[#796b4e]">Failure to comply with these responsibilities or any eCuisine Foods affiliate guideline may result in corrective action, suspension or removal (a ban) from the Affiliate Program.</p></div>
-      <p className="mt-3 text-[10px] leading-5 text-[#8c998d]">Your acceptance is recorded with the version and date of this commitment. You can review these responsibilities from your affiliate dashboard.</p>
-
-
+    <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border border-[#383838] bg-[#191919] p-3.5">
+      <input required type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-white"/>
+      <span className="text-xs font-medium leading-5 text-[#e5e5e5]">I confirm that I have read, understood and agree to fulfil the affiliate responsibilities and follow eCuisine Foods’ affiliate guidelines and brand standards.</span>
+    </label>
+    <div className="mt-3 rounded-lg border border-[#383838] bg-[#1b1b1b] px-3.5 py-3">
+      <p className="text-[11px] font-bold text-white">Important programme notice</p>
+      <p className="mt-1 text-[11px] leading-[1.6] text-[#b5b5b5]">Failure to meet these responsibilities or follow programme guidelines may result in corrective action, suspension or removal from the Affiliate Program.</p>
+    </div>
+    <p className="mt-2.5 text-[10px] leading-5 text-[#888]">Your acceptance is recorded with the commitment version and date. These responsibilities remain available in your affiliate dashboard.</p>
 
     <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
-    {error?<p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</p>:null}
-    <button type="submit" disabled={busy||!accepted} className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white transition hover:bg-[#084f39] disabled:opacity-50 sm:w-auto">
+    {error?<p role="alert" className="mt-4 rounded-lg border border-red-900 bg-[#2a1111] px-4 py-3 text-xs text-red-200">{error}</p>:null}
+    <button type="submit" disabled={busy||!accepted} className="affiliate-registration-submit mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-white px-5 py-3 text-sm font-extrabold text-black transition hover:bg-[#e6e6e6] disabled:cursor-not-allowed disabled:opacity-45">
       {busy?<><LoaderCircle size={16} className="animate-spin"/> Creating account…</>:<>Create account & register <Send size={15}/></>}
     </button>
   </form>;
