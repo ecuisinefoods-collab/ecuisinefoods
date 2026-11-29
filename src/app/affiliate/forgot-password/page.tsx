@@ -23,25 +23,28 @@ export default function AffiliateForgotPasswordPage() {
     setSent(true);
   }
 
-  return <main className="grid min-h-screen place-items-center bg-[#f5f8f2] px-4 py-12 text-[#203b2b]">
-    <section className="w-full max-w-lg rounded-[2rem] border border-white bg-white p-8 shadow-2xl sm:p-12">
-      <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">eCuisinefoods Affiliate Programme</p>
+  return <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+    <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-8">
+      <header className="text-center">
+        <p className="text-[10px] font-black uppercase tracking-[.2em]">Our Affiliate Program</p>
+        <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#888]">Account recovery</p>
+      </header>
       {sent ? <>
-        <span className="mt-7 grid h-14 w-14 place-items-center rounded-2xl bg-[#e7f3e8] text-[#176044]"><MailCheck size={27}/></span>
-        <h1 className="mt-5 text-3xl font-black">Check your email</h1>
-        <p role="status" className="mt-3 text-sm leading-7 text-[#718174]">If an affiliate account exists for <strong>{email.trim()}</strong>, we’ve sent a password-reset link. Follow the link in that email to create a new password. If it doesn’t arrive, check your spam folder or request another link.</p>
-        <Link href="/affiliate" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#0b6849] px-5 py-3.5 text-xs font-extrabold text-white"><ArrowLeft size={15}/>Return to sign in</Link>
+        <span className="mx-auto mt-6 grid h-12 w-12 place-items-center rounded-full border border-[#3a3a3a] bg-[#171717] text-[#dfc477]"><MailCheck size={23}/></span>
+        <h1 className="mt-4 text-center text-xl font-black">Check your email</h1>
+        <p role="status" className="mt-2 text-center text-[10px] leading-6 text-[#aaa]">If an affiliate account exists for <strong className="text-white">{email.trim()}</strong>, we’ve sent a password-reset link. Follow the instructions in that email to create a new password.</p>
+        <Link href="/affiliate" className="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[10px] font-black text-black"><ArrowLeft size={13}/>Return to sign in</Link>
       </> : <>
-        <h1 className="mt-7 text-3xl font-black">Forgot your password?</h1>
-        <p className="mt-3 text-sm leading-7 text-[#718174]">Enter the email address connected to your affiliate account. We’ll send you a secure link to reset your password.</p>
-        <form onSubmit={submit} className="mt-8 space-y-4">
-          <label className="block text-xs font-bold">Email address
-            <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3.5 text-sm font-normal" placeholder="you@example.com"/>
+        <h1 className="mt-6 text-center text-xl font-black">Forgot your password?</h1>
+        <p className="mt-2 text-center text-[10px] leading-5 text-[#999]">Enter the email address linked to your affiliate account. We’ll send you a secure reset link.</p>
+        <form onSubmit={submit} className="mt-5 space-y-3">
+          <label className="block text-[10px] font-bold text-[#ddd]">Email address
+            <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white" placeholder="you@example.com"/>
           </label>
-          {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}
-          <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-4 text-sm font-extrabold text-white disabled:opacity-60">{busy?<LoaderCircle className="animate-spin"/>:null}Send reset link</button>
+          {error&&<p role="alert" className="rounded-lg border border-[#743535] bg-[#190b0b] p-3 text-[10px] text-[#ffcaca]">{error}</p>}
+          <button disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-50">{busy?<LoaderCircle size={14} className="animate-spin"/>:null}Send reset link</button>
         </form>
-        <Link href="/affiliate" className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-[#236448] underline underline-offset-2"><ArrowLeft size={14}/>Back to sign in</Link>
+        <Link href="/affiliate" className="mt-5 inline-flex items-center gap-2 text-[10px] font-bold text-[#ddd] underline underline-offset-2"><ArrowLeft size={13}/>Back to sign in</Link>
       </>}
     </section>
   </main>;
