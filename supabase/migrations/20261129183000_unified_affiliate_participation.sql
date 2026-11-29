@@ -1,4 +1,6 @@
 -- Every approved affiliate can use both reseller and customer-referral workflows.
+update public.affiliate_program_applications set requested_model = 'both' where requested_model in ('reseller','commission');
+update public.affiliate_program_members set affiliate_model = 'both' where affiliate_model in ('reseller','commission');
 alter table public.affiliate_program_applications
   drop constraint if exists affiliate_program_applications_requested_model_check;
 alter table public.affiliate_program_applications
