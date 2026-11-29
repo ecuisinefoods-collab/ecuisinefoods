@@ -216,6 +216,16 @@ begin
     raise exception 'Your affiliate application profile could not be found. Contact programme support.';
   end if;
 
+  select a.full_name
+    into v_old_name
+  from public.affiliate_program_applications a
+  where a.id = v_application_id
+    and a.user_id = (select auth.uid());
+
+  if not found then
+    raise exception 'Your affiliate application profile could not be found. Contact programme support.';
+  end if;
+
   update public.affiliate_program_applications a
   set full_name = v_name,
       updated_at = now()
