@@ -216,8 +216,6 @@ export default async function HomePage() {
             <Link href="/" className="ec-footer-brand__lockup" aria-label="eCuisinefoods home">
               <span className="ec-footer-wordmark"><span className="ec-footer-wordmark__e">e</span><span>Cuisinefoods</span></span>
             </Link>
-            <p className="ec-footer-tagline">Good food, better living.</p>
-            <span className="ec-footer-brand__description">Thoughtful food choices for everyday living.</span>
           </div>
 
           <nav className="ec-footer-group" aria-label="Explore eCuisinefoods">
@@ -261,6 +259,11 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
+        </div>
+        <div className="ec-footer-brand-message" aria-label="eCuisinefoods brand promise">
+          <p className="ec-footer-brand-message__eyebrow">OUR PHILOSOPHY</p>
+          <h2>Good Food. Better Living.</h2>
+          <p>Thoughtful food choices for everyday living.</p>
         </div>
         <div className="ec-store-footer__bottom">
           <div>
