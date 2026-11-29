@@ -267,7 +267,7 @@ export default function StorefrontMediaPage() {
 
         <div className="sticky bottom-3 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e9e1] bg-white/95 p-3 shadow-xl backdrop-blur">
           <p className="max-w-md text-[10px] leading-5 text-[#879184]">Uploading stores the file. Save publishes the media changes to your storefront.</p>
-          <button type="button" disabled={saving || uploadingVideo || uploadingImage || uploadingCartImage} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-xl bg-[#087f5b] px-6 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save homepage media"}</button>
+          <button type="button" disabled={saving || uploadingVideo || uploadingImage || uploadingCartImage} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-xl bg-[#087f5b] px-6 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save storefront media"}</button>
         </div>
       </div>
     </main>
