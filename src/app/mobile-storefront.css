@@ -4278,3 +4278,49 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     height:15px!important;
   }
 }
+
+/* Affiliate masthead colour harmony: match the page canvas and hero palette. */
+.affiliate-page .site-header {
+  background:linear-gradient(110deg,#f6f8f3 0%,#fbfcf8 52%,#f3f6ef 100%)!important;
+  border-bottom:1px solid rgba(49,83,63,.16)!important;
+  box-shadow:0 5px 18px rgba(23,59,43,.055)!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow {
+  background:linear-gradient(135deg,#173c2b 0%,#102b20 100%)!important;
+  border-color:rgba(185,151,83,.68)!important;
+  color:#fffaf0!important;
+  box-shadow:0 4px 13px rgba(16,43,32,.13),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow-label {
+  color:#fffaf0!important;
+  font-weight:900!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+  color:#d8bd7c!important;
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header .site-header-main-row {
+    min-height:56px!important;
+    padding:6px 10px!important;
+  }
+  .affiliate-page .site-header .site-header-brand-content {
+    min-height:42px!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow {
+    min-height:34px!important;
+    max-width:calc(100vw - 28px)!important;
+    gap:7px!important;
+    padding:7px 13px!important;
+    font-size:9px!important;
+    letter-spacing:.085em!important;
+    line-height:1.1!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow-label {
+    font-size:9px!important;
+    letter-spacing:.085em!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+    width:13px!important;
+    height:13px!important;
+  }
+}
