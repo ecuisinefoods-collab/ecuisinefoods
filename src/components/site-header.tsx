@@ -10,7 +10,7 @@ const searchPrompts = [
  "Search products...",
  "Try “Multigrain Tom Brown”",
  "Find your everyday favourites",
- "Explore the eCuisinefoods range",
+ "See what's available", 
  "What would you like today?",
 ];
 
