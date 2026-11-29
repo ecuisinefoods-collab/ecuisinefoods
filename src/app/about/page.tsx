@@ -53,6 +53,7 @@ export default function AboutPage(){
   return()=>{active=false;};
  },[]);
  const paragraphs=story.ceo_message.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+ const mobileParagraphs=paragraphs.filter(p=>p.toLowerCase()!=="with gratitude,");
  const ceoPreview=paragraphs.find(paragraph=>paragraph.length>35)||"A note of gratitude to everyone who has made eCuisinefoods part of their everyday lives.";
  return <main className="ec-story-page min-h-screen overflow-hidden bg-[#fbfaf6] text-[#1c3528]">
   <div className="bg-[#174d35] px-4 py-2.5 text-center text-xs font-bold tracking-[.16em] text-white">GOOD FOOD · BETTER LIVING</div><SiteHeader/>
@@ -66,7 +67,7 @@ export default function AboutPage(){
     <p className="ec-story-mobile-ceo__name">{story.ceo_name||"Chief Executive Officer"}</p>
     <p className="ec-story-mobile-ceo__role">{story.ceo_role}</p>
     <div className="ec-story-mobile-ceo__message">
-     {paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
+     {mobileParagraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
     </div>
     <div className="ec-story-mobile-ceo__signature"><span>With gratitude,</span><strong>{story.ceo_name||"eCuisinefoods"}</strong></div>
    </div>
