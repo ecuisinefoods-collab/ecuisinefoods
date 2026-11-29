@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ChevronDown, ChevronUp, Film, ImagePlus, LoaderCircle, Plus, Save, Trash2, UploadCloud } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, Film, ImagePlus, LoaderCircle, Plus, Save, Trash2, UploadCloud } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type StorefrontConfig = Record<string, unknown> & {
