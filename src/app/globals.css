@@ -3056,3 +3056,139 @@ html, body {
 @media(prefers-reduced-motion:reduce){
   .ec-storefront .ec-announcement-message{animation:none!important}
 }
+
+
+/* Keep the logo, search field, account and cart on one row at every viewport size. */
+.site-header .site-header-main-row{
+  display:grid!important;
+  grid-template-columns:minmax(150px,190px) minmax(190px,360px) max-content;
+  align-items:center!important;
+  justify-content:space-between;
+  column-gap:clamp(10px,1.8vw,22px)!important;
+}
+.site-header .brand-lockup{
+  display:flex!important;
+  width:100%;
+  min-width:0!important;
+  max-width:100%!important;
+  align-items:center;
+  overflow:hidden;
+}
+.site-header .brand-lockup img{
+  display:block;
+  width:auto;
+  max-width:100%!important;
+  max-height:42px!important;
+  object-fit:contain;
+}
+.site-header .site-header-search{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.site-header .site-header-actions{
+  width:max-content;
+  flex-wrap:nowrap!important;
+  justify-self:end;
+}
+.site-header .site-header-actions a{flex:0 0 auto!important}
+
+@media(max-width:640px){
+  .site-header .site-header-main-row{
+    grid-template-columns:minmax(0,clamp(84px,29vw,116px)) minmax(0,1fr) max-content!important;
+    column-gap:clamp(4px,1.35vw,8px)!important;
+    min-height:50px!important;
+    padding:7px 10px!important;
+  }
+  .site-header .brand-lockup{
+    gap:4px!important;
+    white-space:nowrap;
+  }
+  .site-header .brand-lockup img{
+    max-width:100%!important;
+    max-height:32px!important;
+  }
+  .site-header .brand-lockup .brand-emblem{
+    width:28px!important;
+    min-width:28px!important;
+    height:28px!important;
+    font-size:17px!important;
+  }
+  .site-header .brand-lockup > span:not(.brand-emblem){
+    display:block!important;
+    min-width:0!important;
+    flex:1 1 auto;
+    overflow:hidden;
+  }
+  .site-header .brand-lockup > span:not(.brand-emblem) > span:first-child{
+    overflow:hidden;
+    font-size:clamp(9px,2.8vw,11px)!important;
+    letter-spacing:-.055em!important;
+    text-overflow:clip;
+    white-space:nowrap;
+  }
+  .site-header .brand-lockup > span:not(.brand-emblem) > span:last-child{
+    overflow:hidden;
+    font-size:5px!important;
+    letter-spacing:.07em!important;
+    white-space:nowrap;
+  }
+  .site-header .site-header-search{
+    height:34px!important;
+    padding:2px 3px 2px 7px!important;
+    gap:3px!important;
+  }
+  .site-header .site-header-search input{
+    width:100%!important;
+    min-width:0!important;
+    height:26px!important;
+    min-height:26px!important;
+    padding:0 1px!important;
+    font-size:clamp(10px,2.8vw,12px)!important;
+  }
+  .site-header .site-header-search button{
+    width:28px!important;
+    min-width:28px!important;
+    height:28px!important;
+    min-height:28px!important;
+  }
+  .site-header .site-header-actions{
+    gap:clamp(3px,1vw,5px)!important;
+  }
+  .site-header .site-header-actions a{
+    width:clamp(29px,8vw,33px)!important;
+    min-width:clamp(29px,8vw,33px)!important;
+    height:clamp(29px,8vw,33px)!important;
+    min-height:clamp(29px,8vw,33px)!important;
+  }
+}
+@media(max-width:380px){
+  .site-header .site-header-main-row{
+    grid-template-columns:minmax(0,94px) minmax(0,1fr) max-content!important;
+    column-gap:4px!important;
+    padding-inline:8px!important;
+  }
+  .site-header .brand-lockup{gap:3px!important}
+  .site-header .brand-lockup .brand-emblem{
+    width:26px!important;
+    min-width:26px!important;
+    height:26px!important;
+    font-size:16px!important;
+  }
+  .site-header .brand-lockup > span:not(.brand-emblem) > span:first-child{
+    font-size:8.5px!important;
+  }
+  .site-header .brand-lockup > span:not(.brand-emblem) > span:last-child{
+    display:none!important;
+  }
+  .site-header .site-header-search{padding-left:5px!important;gap:2px!important}
+  .site-header .site-header-search input{font-size:10px!important}
+  .site-header .site-header-actions{gap:3px!important}
+  .site-header .site-header-actions a{
+    width:29px!important;
+    min-width:29px!important;
+    height:29px!important;
+    min-height:29px!important;
+  }
+}
