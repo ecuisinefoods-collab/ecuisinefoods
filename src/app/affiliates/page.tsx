@@ -26,13 +26,13 @@ export default function AffiliatesPage() {
               </span>
             );
           })}</h1>
-          <p className="mt-6 max-w-2xl text-sm leading-7 text-[#d4e0d5] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
+          <AffiliateCommunityRotator />
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c4c6c1] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
           <div className="affiliate-unified-card mt-9 flex w-full max-w-2xl flex-col items-center rounded-[2rem] border border-white/10 bg-white/[.07] p-7 text-center shadow-2xl shadow-black/15 backdrop-blur sm:p-9">
             <div className="affiliate-handshake-emblem relative grid h-[76px] w-[76px] place-items-center rounded-full border border-[#e7c96e]/45 bg-[radial-gradient(circle_at_35%_25%,rgba(255,255,255,.16),rgba(231,201,110,.08)_55%,rgba(231,201,110,.02))] text-[#f3d889] shadow-[0_10px_30px_rgba(0,0,0,.18)]"><span className="absolute inset-[6px] rounded-full border border-[#e7c96e]/20"/><Handshake size={32} strokeWidth={1.65}/></div>
             <h2 className="mt-2 text-xl font-black tracking-tight text-white sm:text-2xl">Everything you need to grow as an affiliate.</h2>
             <p className="mt-3 max-w-xl text-xs leading-7 text-[#c5d4c7] sm:text-sm">Once your account is approved, you can participate in both product reselling and customer referrals. Your membership gives you access to both opportunities, with guidance and programme terms provided by the team.</p>
           </div>
-          <AffiliateCommunityRotator />
           <div className="affiliate-hero__actions mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/affiliates/register" className="affiliate-create-account-btn inline-flex items-center gap-3 rounded-full px-7 py-4 text-xs font-extrabold transition">Create your affiliate account <ArrowRight size={15}/></Link>
             <Link href="/affiliate" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-4 text-xs font-bold text-white transition hover:bg-white/10">Sign in</Link>
