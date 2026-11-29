@@ -68,7 +68,7 @@ export function AssistantWidget(){
  };
 
  return <>
-  {open&&<section aria-label="eCuisinefoods AI assistant" className="fixed bottom-[106px] right-3 z-[80] flex h-[min(650px,calc(100dvh-132px))] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] border border-[#dce7d9] bg-[#fffefa] shadow-[0_24px_80px_rgba(14,49,29,.24)] sm:bottom-24 sm:right-6">
+  {open&&<section aria-label="eCuisinefoods AI assistant" className="fixed bottom-[216px] right-3 z-[80] flex h-[min(560px,calc(100dvh-240px))] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] border border-[#dce7d9] bg-[#fffefa] shadow-[0_24px_80px_rgba(14,49,29,.24)] sm:bottom-24 sm:right-6">
    <header className="flex items-center justify-between gap-3 bg-[#174d35] px-5 py-4 text-white">
     <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-[#f4dc87]"><Bot size={23}/></span><div><p className="text-base font-extrabold">eCuisine assistant</p><p className="mt-0.5 text-xs text-white/75">Helpful answers · Human support when needed</p></div></div>
     <button type="button" aria-label="Close assistant" onClick={()=>setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X size={19}/></button>
@@ -102,8 +102,8 @@ export function AssistantWidget(){
     <p className="mt-2 px-1 text-xs leading-5 text-[#8a9689]">Chats are saved so eCuisine support can help when needed. Please don’t share passwords, PINs, OTPs or banking codes.</p>
    </form>
   </section>}
-  <button type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Close eCuisine assistant":"Chat with eCuisinefoods assistant"} title={open?"Close assistant":"Chat with eCuisinefoods"} className="assistant-widget-launcher fixed bottom-[104px] right-4 z-[81] grid h-[58px] w-[58px] place-items-center rounded-[20px] border-[3px] border-[#fffefa] bg-[#07543f] p-0 text-[#f2d47d] shadow-[0_12px_35px_rgba(7,84,63,.30)] transition hover:-translate-y-1 sm:bottom-6 sm:right-6">
-   {open?<X size={22} strokeWidth={2.4}/>:<MessageCircle size={24} strokeWidth={2.25}/>}
+  <button type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Close eCuisine assistant":"Chat with eCuisinefoods assistant"} title={open?"Close assistant":"Chat with eCuisinefoods"} className="assistant-widget-launcher fixed bottom-[104px] right-4 z-[81] grid h-[46px] w-[46px] place-items-center rounded-[16px] border-2 border-[#fffefa] bg-[#07543f] p-0 text-[#f2d47d] shadow-[0_10px_26px_rgba(7,84,63,.26)] transition hover:-translate-y-1 sm:bottom-[82px] sm:right-6">
+   {open?<X size={20} strokeWidth={2.4}/>:<MessageCircle size={20} strokeWidth={2.25}/>}
   </button>
  </>;
 }
