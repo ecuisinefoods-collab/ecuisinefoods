@@ -96,7 +96,7 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000092'
 select public.affiliate_program_reactivate_own_account();
 reset role;
 
-do $
+do $body$
 begin
   if (select status from public.affiliate_program_members where user_id='00000000-0000-4000-8000-000000000092') <> 'active' then
     raise exception 'An inactive affiliate account without a self-deactivation marker could not be reactivated.';
@@ -105,7 +105,7 @@ begin
     raise exception 'Reactivation did not clear the inactive account marker.';
   end if;
 end
-$;
+$body$;
 
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000093',true);
 select public.affiliate_program_owner_set_member_status(
