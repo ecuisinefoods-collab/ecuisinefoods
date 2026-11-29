@@ -248,6 +248,18 @@ export default function AffiliatePortalPage() {
     setApplicant(null);
     setMember(currentMember as Member);
 
+    if (currentMember.status !== "active") {
+      const { data: actions } = await supabase
+        .from("affiliate_program_compliance_actions")
+        .select("id,action_type,action_note,created_at")
+        .eq("member_id", currentMember.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      setComplianceActions((actions || []) as ComplianceAction[]);
+      setLoading(false);
+      return;
+    }
+
     const profileResult = currentMember.application_id
       ? await supabase.from("affiliate_program_applications")
         .select("full_name")
@@ -266,18 +278,6 @@ export default function AffiliatePortalPage() {
     const ownName = profileResult.data?.full_name || "";
     setProfileName(ownName);
     setProfileNameDraft(ownName);
-
-    if (currentMember.status !== "active") {
-      const { data: actions } = await supabase
-        .from("affiliate_program_compliance_actions")
-        .select("id,action_type,action_note,created_at")
-        .eq("member_id", currentMember.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
-      setComplianceActions((actions || []) as ComplianceAction[]);
-      setLoading(false);
-      return;
-    }
 
     const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult] = await Promise.all([
       supabase.from("affiliate_program_sales")
@@ -604,7 +604,7 @@ export default function AffiliatePortalPage() {
   }
 
   async function reactivateMembership() {
-    if (!supabase || !member || !member.self_deactivated_at) return;
+    if (!supabase || !member || member.status !== "inactive") return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -755,9 +755,9 @@ export default function AffiliatePortalPage() {
                   : "Please contact programme support for the review timeline.")
               : member.status === "banned"
                 ? "Your affiliate membership has been permanently banned by programme management. This decision cannot be reversed from the member dashboard. You may contact the programme team to request a review."
-                : member.self_deactivated_at
-                  ? "You chose to deactivate your affiliate membership. You can reactivate it yourself below whenever you are ready to return."
-                  : "Your membership status was set by programme management. A management-imposed restriction cannot be reversed from the member dashboard. Contact programme support for assistance."}
+                : member.status === "inactive"
+                  ? "Your affiliate membership is currently inactive. You can reactivate it here to return to your dashboard. Your previous programme records will remain available."
+                  : "Your membership status was set by programme management. This restriction cannot be reversed from the member dashboard. Contact programme support for assistance."}
           </p>
           {(member.status === "restricted" || member.status === "banned") && (
             <div className="mt-4 rounded-xl border border-[#6b5830] bg-[#161209] p-3">
@@ -770,26 +770,13 @@ export default function AffiliatePortalPage() {
             </div>
           )}
 
-          {!["suspended", "exited", "restricted", "banned"].includes(member.status) && (
-            <div className="mt-4 rounded-xl border border-[#303030] bg-[#080808] p-3">
-              <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Your profile</p>
-              <form onSubmit={saveAffiliateName} className="mt-3 space-y-2">
-                <label className="block text-[10px] font-bold text-[#ddd]">Full name
-                  <input required minLength={2} maxLength={160} value={profileNameDraft} onChange={event => setProfileNameDraft(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white"/>
-                </label>
-                <button disabled={busy} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#555] px-4 py-2 text-[10px] font-black text-white disabled:opacity-50">
-                  {busy ? <LoaderCircle size={13} className="animate-spin"/> : <Save size={13}/>}Save name
-                </button>
-              </form>
-            </div>
-          )}
 
-          {member.self_deactivated_at && (
-            <div className="mt-4 rounded-xl border border-[#315b43] bg-[#0b170e] p-3">
-              <p className="text-[10px] font-black text-white">Reactivate your membership</p>
-              <p className="mt-1 text-[9px] leading-5 text-[#b5c8b9]">Your previous affiliate records remain available when you return. Reactivation restores your access; it does not erase past activity or guarantee any pending reward.</p>
+          {member.status === "inactive" && (
+            <div className="mt-4 rounded-xl border border-[#315b43] bg-[#0b170e] p-4">
+              <p className="text-[11px] font-black text-white">Reactivate your affiliate account</p>
+              <p className="mt-1 text-[10px] leading-5 text-[#b5c8b9]">Your membership is inactive. Reactivate it to return to your affiliate dashboard. Your previous sales, referrals and programme history will remain available.</p>
               {!showReactivateConfirmation ? (
-                <button type="button" onClick={() => { setShowReactivateConfirmation(true); setError(""); }} className="mt-3 min-h-10 w-full rounded-lg bg-white px-4 py-2.5 text-[10px] font-black text-black">Reactivate my account</button>
+                <button type="button" onClick={() => { setShowReactivateConfirmation(true); setError(""); }} className="mt-3 min-h-11 w-full rounded-lg bg-white px-4 py-2.5 text-[11px] font-black text-black">Reactivate my account</button>
               ) : (
                 <div className="mt-3 rounded-lg border border-[#49634d] bg-[#08110a] p-3">
                   <p className="text-[10px] font-bold text-white">Confirm that you want to return to the programme?</p>
