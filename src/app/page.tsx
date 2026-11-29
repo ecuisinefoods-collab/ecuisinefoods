@@ -214,7 +214,13 @@ export default async function HomePage() {
         <div className="ec-store-footer__main">
           <div className="ec-footer-brand">
             <Link href="/" className="ec-footer-brand__lockup" aria-label="eCuisinefoods home">
-              <span className="ec-footer-wordmark"><span className="ec-footer-wordmark__e">e</span><span>Cuisinefoods</span></span>
+              <span className="ec-footer-script-stage" aria-hidden="true">
+                <span className="ec-footer-script-line ec-footer-script-line--brand"><span className="ec-footer-script-gold">e</span><span className="ec-footer-script-purple">CUI</span><span className="ec-footer-script-cream">sinefoods</span></span>
+                <span className="ec-footer-script-line ec-footer-script-line--feel"><span className="ec-footer-script-gold">The </span><span className="ec-footer-script-cream">eCuisine </span><span className="ec-footer-script-purple">Feel</span></span>
+                <span className="ec-footer-script-line ec-footer-script-line--tagline"><span className="ec-footer-script-cream">Good Food. </span><span className="ec-footer-script-gold">Better Living.</span></span>
+                <span className="ec-footer-script-line ec-footer-script-line--thought"><span className="ec-footer-script-purple">Thoughtful</span><span className="ec-footer-script-cream"> food choices.</span></span>
+              </span>
+              <span className="sr-only">eCuisinefoods — The eCuisine Feel. Good Food. Better Living. Thoughtful food choices.</span>
             </Link>
           </div>
 
