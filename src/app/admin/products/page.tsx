@@ -28,9 +28,7 @@ export default function ProductsAdminPage() {
   const [deleteCategoryId, setDeleteCategoryId] = useState<string | null>(null);
   const [replacementCategoryId, setReplacementCategoryId] = useState("");
   const [draft, setDraft] = useState<ProductDraft>(blankProduct);
-  const [newProductPackSize, setNewProductPackSize] = useState("500 g");
-  const [newProductPrice, setNewProductPrice] = useState("");
-  const [newProductAvailability, setNewProductAvailability] = useState<"available" | "out_of_stock">("available");
+  const [newProductVariants, setNewProductVariants] = useState<VariantDraft[]>([{ ...blankVariant, pack_size: "500 g" }]);
   const [variantDrafts, setVariantDrafts] = useState<Record<string, VariantDraft>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [editingVariants, setEditingVariants] = useState<Record<string, string>>({});
@@ -285,6 +283,16 @@ export default function ProductsAdminPage() {
     await load();
   };
 
+  const updateNewProductVariant = (index: number, patch: Partial<VariantDraft>) => {
+    setNewProductVariants(current => current.map((variant, row) => row === index ? { ...variant, ...patch } : variant));
+  };
+  const addNewProductVariant = () => {
+    setNewProductVariants(current => [...current, { ...blankVariant }]);
+  };
+  const removeNewProductVariant = (index: number) => {
+    setNewProductVariants(current => current.length > 1 ? current.filter((_, row) => row !== index) : current);
+  };
+
   const saveProduct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase || !authorized) return;
@@ -301,13 +309,46 @@ export default function ProductsAdminPage() {
       }
     }
     const payload = { name: draft.name.trim(), slug: slugify(draft.slug || draft.name), category: draft.category.trim(), short_description: draft.short_description.trim() || null, description: draft.description.trim() || null, ingredients: draft.ingredients.trim() || null, highlights: draft.highlights.split("\n").map(item => item.trim()).filter(Boolean), usage_instructions: draft.usage_instructions.trim() || null, storage_instructions: draft.storage_instructions.trim() || null, allergy_info: draft.allergy_info.trim() || null, nutrition_info: nutritionInfo, image_url: draft.image_url.trim() || null, is_featured: draft.is_featured, is_active: draft.is_active, updated_at: new Date().toISOString() };
-    const initialStock = newProductAvailability === "available" ? 1 : 0;
     if (!editing) {
-      const initialPrice = Number(newProductPrice);
-      if (!newProductPackSize.trim() || !Number.isFinite(initialPrice) || initialPrice <= 0) {
-        setError("Enter this product's pack size, a valid price and its availability.");
+      if (!newProductVariants.length) {
+        setError("Add at least one pack size to this product.");
         setSaving(false);
         return;
+      }
+      const seenPackSizes = new Set<string>();
+      for (const [index, variant] of newProductVariants.entries()) {
+        const packSize = variant.pack_size.trim();
+        const price = Number(variant.price);
+        const discount = variant.discount_percent.trim() ? Number(variant.discount_percent) : 0;
+        const key = packSize.toLowerCase();
+        if (!packSize) {
+          setError("Enter a pack size for row " + (index + 1) + ".");
+          setSaving(false);
+          return;
+        }
+        if (seenPackSizes.has(key)) {
+          setError("Each pack size must be unique. Check the repeated “" + packSize + "” size.");
+          setSaving(false);
+          return;
+        }
+        seenPackSizes.add(key);
+        if (!Number.isFinite(price) || price <= 0) {
+          setError("Enter a valid price for " + packSize + ".");
+          setSaving(false);
+          return;
+        }
+        if (!Number.isFinite(discount) || discount < 0 || discount >= 100) {
+          setError("Enter a discount between 0 and 99 percent for " + packSize + ".");
+          setSaving(false);
+          return;
+        }
+        const startsAt = discount > 0 && variant.sale_starts_at ? new Date(variant.sale_starts_at) : null;
+        const endsAt = discount > 0 && variant.sale_ends_at ? new Date(variant.sale_ends_at) : null;
+        if (startsAt && endsAt && startsAt >= endsAt) {
+          setError("The discount end date for " + packSize + " must be after its start date.");
+          setSaving(false);
+          return;
+        }
       }
     }
     const result = editing
@@ -315,28 +356,31 @@ export default function ProductsAdminPage() {
       : await supabase.from("products").insert(payload).select("id").single();
     if (result.error) setError(result.error.message);
     else if (!editing && result.data?.id) {
-      const { error: variantError } = await supabase.from("product_variants").insert({
-        product_id: result.data.id,
-        pack_size: newProductPackSize.trim(),
-        price: Number(newProductPrice),
-        sale_price: null,
-        sale_starts_at: null,
-        sale_ends_at: null,
-        stock_quantity: initialStock,
+      const variantsToSave = newProductVariants.map(variant => {
+        const price = Number(variant.price);
+        const discount = variant.discount_percent.trim() ? Number(variant.discount_percent) : 0;
+        return {
+          product_id: result.data.id,
+          pack_size: variant.pack_size.trim(),
+          price,
+          sale_price: discount > 0 ? Number((price * (1 - discount / 100)).toFixed(2)) : null,
+          sale_starts_at: discount > 0 ? toIsoDateTime(variant.sale_starts_at) : null,
+          sale_ends_at: discount > 0 ? toIsoDateTime(variant.sale_ends_at) : null,
+          stock_quantity: variant.availability === "available" ? 1 : 0,
+        };
       });
+      const { error: variantError } = await supabase.from("product_variants").insert(variantsToSave);
       if (variantError) {
-        setError("The product was created, but its pack size and price could not be saved. Open its product card below and add the pack details: " + variantError.message);
+        setError("The product was created, but its pack sizes could not be saved. Open this product card below to add them: " + variantError.message);
         await load();
       } else {
-        setMessage("Separate product created with its own pack size, price and availability. Create another product for a different size.");
+        setMessage("Product created with " + variantsToSave.length + " pack size" + (variantsToSave.length === 1 ? "" : "s") + ". All sizes are saved under this one product.");
         setDraft(blankProduct);
-        setNewProductPackSize("500 g");
-        setNewProductPrice("");
-        setNewProductAvailability("available");
+        setNewProductVariants([{ ...blankVariant, pack_size: "500 g" }]);
         await load();
       }
     } else {
-      setMessage("Only this product's details were updated. Its pack size, price and availability remain independently editable below.");
+      setMessage("Product details updated. Manage all its pack sizes together on this product card.");
       setDraft(blankProduct);
       setEditing(null);
       await load();
@@ -423,14 +467,26 @@ export default function ProductsAdminPage() {
       <section className="h-fit rounded-2xl border border-[#e5ebe2] bg-white p-5 shadow-sm sm:p-6"><div className="flex items-center justify-between"><h2 className="text-sm font-bold text-[#304735]">{editing ? "Edit one product" : "Create a product"}</h2><Package size={18} className="text-[#66806a]"/></div>
         <form onSubmit={saveProduct} className="mt-5 space-y-4">
           {editing && <p className="rounded-xl bg-[#eef5eb] px-3 py-2 text-[11px] font-bold text-[#386344]">Editing only: {products.find(item => item.id === editing)?.name}. Other products remain unchanged.</p>}
-          {!editing && <div className="rounded-xl border border-[#dce8d7] bg-[#f5f9f2] px-3 py-3 text-[11px] leading-5 text-[#49634b]"><strong>One product, multiple pack sizes.</strong> Start with its first size, then add more sizes below the product card. Each size has its own price, availability and optional discount.</div>}
+          {!editing && <div className="rounded-xl border border-[#dce8d7] bg-[#f5f9f2] px-3 py-3 text-[11px] leading-5 text-[#49634b]"><strong>Create the product once.</strong> Add every available pack size below. They will all appear under the same product, each with its own price, stock status and optional discount.</div>}
           <label className="block text-xs font-bold text-[#526352]">Product name<input required maxLength={100} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value,slug:editing?draft.slug:slugify(e.target.value)})} placeholder="e.g. Multigrain Tom Brown" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">URL slug<input required value={draft.slug} onChange={e=>setDraft({...draft,slug:slugify(e.target.value)})} placeholder="multigrain-tom-brown" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">Category<select required value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"><option value="" disabled>Select a category</option>{categories.map(category=><option key={category.id} value={category.name}>{category.name}</option>)}{draft.category && !categories.some(category=>category.name===draft.category) && <option value={draft.category}>{draft.category} (legacy)</option>}</select><span className="mt-1 block text-[10px] font-normal text-[#899487]">Manage category names in the Category Manager below.</span></label>
-          {!editing && <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#e5ebe2] bg-[#fbfcfa] p-3 sm:grid-cols-3">
-            <label className="block text-xs font-bold text-[#526352]">This product&apos;s size<input required maxLength={40} value={newProductPackSize} onChange={e=>setNewProductPackSize(e.target.value)} placeholder="e.g. 500 g" className="mt-2 w-full rounded-lg border border-[#dfe7dc] bg-white px-3 py-3 text-sm"/></label>
-            <label className="block text-xs font-bold text-[#526352]">Price (₦)<input required type="number" min="0.01" step="0.01" value={newProductPrice} onChange={e=>setNewProductPrice(e.target.value)} placeholder="Enter price" className="mt-2 w-full rounded-lg border border-[#dfe7dc] bg-white px-3 py-3 text-sm"/></label>
-            <label className="block text-xs font-bold text-[#526352]">Availability<select value={newProductAvailability} onChange={e=>setNewProductAvailability(e.target.value as "available" | "out_of_stock")} className="mt-2 w-full rounded-lg border border-[#dfe7dc] bg-white px-3 py-3 text-sm"><option value="available">Available</option><option value="out_of_stock">Out of stock</option></select></label>
+          {!editing && <div className="rounded-xl border border-[#e5ebe2] bg-[#fbfcfa] p-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div><h3 className="text-xs font-extrabold text-[#405744]">Pack sizes for this product</h3><p className="mt-1 text-[10px] font-normal text-[#899487]">Add one row for each size you sell. Every row belongs to this single product.</p></div>
+              <button type="button" onClick={addNewProductVariant} className="inline-flex items-center gap-1 rounded-lg border border-[#cbdcc7] bg-white px-3 py-2 text-[10px] font-bold text-[#42664a]"><Plus size={12}/> Add another size</button>
+            </div>
+            <div className="space-y-3">
+              {newProductVariants.map((variant, index) => <div key={index} className="rounded-lg border border-[#e5ebe2] bg-white p-3">
+                <div className="mb-2 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-[#899487]">Pack size {index + 1}</span>{newProductVariants.length > 1 && <button type="button" onClick={() => removeNewProductVariant(index)} aria-label={"Remove pack size row " + (index + 1)} className="inline-flex items-center gap-1 text-[10px] font-bold text-[#a05f54]"><Trash2 size={12}/> Remove</button>}</div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <label className="block text-[10px] font-bold text-[#667565]">Pack size<input required maxLength={40} value={variant.pack_size} onChange={e=>updateNewProductVariant(index,{pack_size:e.target.value})} placeholder="e.g. 500 g" className="mt-1 w-full rounded-lg border border-[#dfe7dc] px-3 py-2.5 text-xs"/></label>
+                  <label className="block text-[10px] font-bold text-[#667565]">Price (₦)<input required type="number" min="0.01" step="0.01" value={variant.price} onChange={e=>updateNewProductVariant(index,{price:e.target.value})} placeholder="Enter price" className="mt-1 w-full rounded-lg border border-[#dfe7dc] px-3 py-2.5 text-xs"/></label>
+                  <label className="block text-[10px] font-bold text-[#667565]">Availability<select value={variant.availability} onChange={e=>updateNewProductVariant(index,{availability:e.target.value as "available" | "out_of_stock"})} className="mt-1 w-full rounded-lg border border-[#dfe7dc] bg-white px-3 py-2.5 text-xs"><option value="available">In stock</option><option value="out_of_stock">Out of stock</option></select></label>
+                  <label className="block text-[10px] font-bold text-[#667565]">Discount (% off)<input type="number" min="0" max="99" step="1" value={variant.discount_percent} onChange={e=>updateNewProductVariant(index,{discount_percent:e.target.value})} placeholder="0 = no discount" className="mt-1 w-full rounded-lg border border-[#dfe7dc] px-3 py-2.5 text-xs"/></label>
+                </div>
+              </div>)}
+            </div>
           </div>}
           <label className="block text-xs font-bold text-[#526352]">Short description / tagline<input maxLength={220} value={draft.short_description} onChange={e=>setDraft({...draft,short_description:e.target.value})} placeholder="A concise line shown on product cards" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">Full product description<textarea rows={5} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})} placeholder="Tell customers what makes this product special, how it is prepared and what to expect." className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
@@ -442,7 +498,7 @@ export default function ProductsAdminPage() {
           <label className="block text-xs font-bold text-[#526352]">Nutrition information (JSON)<textarea rows={4} value={draft.nutrition_info} onChange={e=>setDraft({...draft,nutrition_info:e.target.value})} placeholder={'{"energy":"120 kcal","protein":"5 g"}'} className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 font-mono text-xs outline-none focus:border-[#719477]"/><span className="mt-1 block text-[10px] font-normal text-[#899487]">Optional. Enter a valid JSON object using verified nutrition values.</span></label>
           <div className="block text-xs font-bold text-[#526352]">Product image<label className="mt-2 flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-[#b9cbb6] bg-[#f7faf5] px-4 py-4 text-center text-xs font-semibold text-[#42664a]">{uploadingImage ? "Uploading image…" : "Choose product photo (max 5 MB)"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingImage} onChange={e=>void uploadProductImage(e.target.files?.[0])} className="sr-only"/></label>{draft.image_url && <div className="mt-3 flex items-center gap-3"><img src={draft.image_url} alt="Product preview" className="h-20 w-20 rounded-lg bg-white object-contain"/><button type="button" onClick={()=>setDraft({...draft,image_url:""})} className="text-[10px] font-bold text-red-600">Remove image</button></div>}</div>
           <div className="flex flex-wrap gap-5"><label className="flex items-center gap-2 text-xs font-semibold text-[#526352]"><input type="checkbox" checked={draft.is_featured} onChange={e=>setDraft({...draft,is_featured:e.target.checked})}/> Feature on homepage</label><label className="flex items-center gap-2 text-xs font-semibold text-[#526352]"><input type="checkbox" checked={draft.is_active} onChange={e=>setDraft({...draft,is_active:e.target.checked})}/> Published</label></div>
-          <div className="flex gap-2"><button disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#245b42] px-4 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={14}/>{saving ? "Saving…" : editing ? "Save this product only" : "Create product + size"}</button>{editing && <button type="button" onClick={()=>{setEditing(null);setDraft(blankProduct)}} className="rounded-xl border border-[#e1e8de] px-4 py-3 text-xs font-bold text-[#657463]">Cancel</button>}</div>
+          <div className="flex gap-2"><button disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#245b42] px-4 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={14}/>{saving ? "Saving…" : editing ? "Save product details" : "Create product with pack sizes"}</button>{editing && <button type="button" onClick={()=>{setEditing(null);setDraft(blankProduct)}} className="rounded-xl border border-[#e1e8de] px-4 py-3 text-xs font-bold text-[#657463]">Cancel</button>}</div>
         </form>
       </section>
       <section className="space-y-4"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#9a8351]">Your inventory</p><h2 className="mt-1 text-xl font-bold text-[#173e2d]">Product catalogue</h2><p className="mt-1 text-xs text-[#899487]">Search, review and manage each product.</p></div><span className="rounded-full bg-white/80 px-3 py-2 text-[10px] font-bold text-[#536b57]">{filteredProducts.length} shown</span></div><div className="rounded-2xl border border-white/80 bg-white/75 p-3 shadow-sm"><label className="flex items-center gap-2 rounded-xl border border-[#e2e9df] bg-[#fbfcfa] px-3 py-2.5"><Search size={15} className="shrink-0 text-[#81917d]"/><input value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Search products, categories or URL slugs…" className="min-w-0 flex-1 border-0 bg-transparent text-xs outline-none focus:ring-0"/></label><div className="mt-3 flex flex-wrap gap-2">{([{value:"all",label:"All products"},{value:"published",label:"Published"},{value:"paused",label:"Paused"}] as const).map(option=><button key={option.value} type="button" onClick={()=>setStatusFilter(option.value)} className={`rounded-full px-3 py-2 text-[10px] font-bold transition ${statusFilter===option.value?"bg-[#245b42] text-white shadow-sm":"border border-[#e2e9df] bg-white text-[#657463] hover:bg-[#f3f7f0]"}`}>{option.label}</button>)}</div></div>
