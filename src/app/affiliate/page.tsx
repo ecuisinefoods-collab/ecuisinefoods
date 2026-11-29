@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase";
 type Member = {
   id: string;
   affiliate_code: string;
-  affiliate_model: "reseller" | "commission";
+  affiliate_model: "reseller" | "commission" | "both";
   level: string;
   status: string;
   programme_start_date: string;
@@ -20,7 +20,7 @@ type Application = {
   id: string;
   full_name: string;
   email: string;
-  requested_model: "reseller" | "commission";
+  requested_model: "reseller" | "commission" | "both";
   status: "submitted" | "under_review" | "approved" | "rejected" | "withdrawn";
   created_at: string;
 };
@@ -289,7 +289,7 @@ export default function AffiliatePortalPage() {
       account_number: ownPayout?.account_number || "",
     });
 
-    if (currentMember.affiliate_model === "commission") {
+    if (currentMember.affiliate_model === "commission" || currentMember.affiliate_model === "both") {
       const { data: summary, error: summaryError } = await supabase.rpc("get_affiliate_program_own_referral_summary");
       if (summaryError) setError("Your referral figures are temporarily unavailable.");
       else if (summary) {
@@ -531,7 +531,7 @@ export default function AffiliatePortalPage() {
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Application status</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">{label(applicant.status)}</p></div>
-              <div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Affiliate model</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">{label(applicant.requested_model)}</p></div>
+              <div className="rounded-2xl bg-[#f7f9f5] p-4"><p className="text-[10px] font-black uppercase tracking-widest text-[#899689]">Programme access</p><p className="mt-2 text-sm font-extrabold text-[#315b43]">Reselling & referrals</p></div>
             </div>
             <p className="mt-6 text-xs leading-6 text-[#879487]">Need assistance? <a className="font-bold text-[#236448] underline" href="mailto:ecuisinefoods@gmail.com">Contact the programme team</a>.</p>
           </section>
@@ -602,7 +602,7 @@ export default function AffiliatePortalPage() {
     );
   }
 
-  const isReseller = member.affiliate_model === "reseller";
+
   const referralUrl = typeof window !== "undefined"
     ? window.location.origin + "/shop?ref=" + encodeURIComponent(member.affiliate_code)
     : "/shop?ref=" + member.affiliate_code;
@@ -625,7 +625,7 @@ export default function AffiliatePortalPage() {
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden rounded-full border border-[#dce7d8] bg-[#f2f7ef] px-3 py-2 text-[10px] font-bold text-[#3d6947] sm:inline-flex">
-              <BadgeCheck className="mr-1.5" size={13}/>{label(member.affiliate_model)}
+              <BadgeCheck className="mr-1.5" size={13}/>Both opportunities
             </span>
             <button type="button" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#dce5d9] bg-white px-3 py-2 text-xs font-bold text-[#46654a] hover:bg-[#f7faf4]">
               <RefreshCw size={14}/><span className="hidden sm:inline">Refresh</span>
@@ -651,7 +651,7 @@ export default function AffiliatePortalPage() {
             <Trophy size={16}/> Leaderboard
           </button>
           <button type="button" aria-pressed={activeTab === "record"} onClick={() => setActiveTab("record")} className={"flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-extrabold transition " + (activeTab === "record" ? "bg-[#173f2e] text-white shadow-sm" : "text-[#657666] hover:bg-[#f1f5ed]")}>
-            <Send size={16}/> {isReseller ? "Record a sale" : "Referral tools"}
+            <Send size={16}/> Sales & referrals
           </button>
         </nav>
 
@@ -667,7 +667,7 @@ export default function AffiliatePortalPage() {
                 <p className="mt-1 text-xs text-[#788678]">{monthLabel()} · Only approved, fully paid sales count.</p>
               </div>
               <button type="button" onClick={() => setActiveTab("record")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0f6849] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0b543b]">
-                <Send size={14}/>{isReseller ? "Record a sale" : "Open referral tools"}
+                <Send size={14}/>Sales & referrals
               </button>
             </div>
 
@@ -726,10 +726,10 @@ export default function AffiliatePortalPage() {
           </section>
         )}
 
-        {activeTab === "record" && isReseller && (
+        {activeTab === "record" && (
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
             <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
-              <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Reseller task</p>
+              <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Product reselling</p>
               <h1 className="mt-1 text-2xl font-black text-[#1c422e]">Record a product sale</h1>
               <p className="mt-1 text-xs leading-5 text-[#879487]">Select what you sold and the quantity. The catalogue price is applied automatically; you do not enter money.</p>
 
@@ -802,9 +802,9 @@ export default function AffiliatePortalPage() {
           </div>
         )}
 
-        {activeTab === "record" && !isReseller && (
+        {activeTab === "record" && (
           <section className="rounded-2xl border border-[#e4e8dd] bg-white p-4 shadow-sm sm:p-6">
-            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Commission affiliate</p>
+            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#9a7b37]">Customer referrals</p>
             <h1 className="mt-1 text-2xl font-black text-[#1c422e]">Your referral tools</h1>
             <p className="mt-1 text-xs leading-5 text-[#879487]">Share your personal code or link. eCuisinefoods handles customer orders, payments and fulfilment.</p>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
