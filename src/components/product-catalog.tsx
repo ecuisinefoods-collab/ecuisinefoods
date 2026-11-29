@@ -106,6 +106,14 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
           const variants = product.product_variants ?? [];
           const available = variants.some(variant => variant.stock_quantity > 0);
           const discount = Math.max(0, ...variants.map(getDiscountPercent));
+          const pricedVariants = variants
+            .map(variant => ({
+              currentPrice: getEffectivePrice(variant),
+              regularPrice: Number(variant.price),
+            }))
+            .filter(item => Number.isFinite(item.currentPrice) && item.currentPrice > 0)
+            .sort((a, b) => a.currentPrice - b.currentPrice);
+          const lowestPrice = pricedVariants[0] ?? null;
           const sizeLabel = variants.length === 1
             ? "1 size option"
             : variants.length > 1
@@ -140,6 +148,21 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                 <p className="ec-product-card-description mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#778176]">
                   {product.short_description || product.description || "Open this product to view its details and available pack sizes."}
                 </p>
+                <div className="ec-product-card-price mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1" aria-label="Product price">
+                  {lowestPrice ? (
+                    <>
+                      <span className="ec-product-card-price__current text-lg font-black leading-none tabular-nums text-[#07543f]">
+                        {pricedVariants.length > 1 ? "From " : ""}{money(lowestPrice.currentPrice)}
+                      </span>
+                      {lowestPrice.regularPrice > lowestPrice.currentPrice && (
+                        <span className="text-xs font-semibold text-[#9a9f94] line-through tabular-nums">{money(lowestPrice.regularPrice)}</span>
+                      )}
+                      <span className="text-[9px] font-semibold text-[#829083]">per pack</span>
+                    </>
+                  ) : (
+                    <span className="text-xs font-semibold text-[#9a5143]">Price currently unavailable</span>
+                  )}
+                </div>
                 <div className="ec-product-card-meta mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1e9] pt-3">
                   <span className="text-[10px] font-bold text-[#52705a]">{sizeLabel}</span>
                   <span className={"text-[9px] font-extrabold uppercase tracking-wide " + (available ? "text-[#47764a]" : "text-[#9a5143]")}>{available ? "In stock" : "Out of stock"}</span>
