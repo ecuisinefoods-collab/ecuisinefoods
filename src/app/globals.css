@@ -3192,3 +3192,9 @@ html, body {
     min-height:29px!important;
   }
 }
+
+
+/* Search prompt typewriter cue and blinking caret. */
+.site-header-search-typing-caret{animation:ec-search-caret-blink 1s steps(2,start) infinite;}
+@keyframes ec-search-caret-blink{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.site-header-search-typing-caret{animation:none!important;}}
