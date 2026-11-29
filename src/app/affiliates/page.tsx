@@ -12,7 +12,7 @@ export default function AffiliatesPage() {
         <div className="pointer-events-none absolute -bottom-36 left-[12%] h-80 w-80 rounded-full border border-[#e3c66f]/20" />
         <div className="affiliate-hero__inner relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <h1 className="affiliate-hero__title mt-7 min-h-[2.1em] max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl"><AffiliateHeadlineTypewriter /></h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c4c6c1] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c4c6c1] sm:text-base">Join the eCuisine Foods affiliate community. Share our food products, build genuine customer relationships, and grow through product reselling and customer referrals.</p>
           <div className="affiliate-unified-card mt-9 flex w-full max-w-2xl flex-col items-center rounded-[2rem] border border-white/10 bg-white/[.07] p-7 text-center shadow-2xl shadow-black/15 backdrop-blur sm:p-9">
             <div className="affiliate-handshake-emblem relative grid h-[76px] w-[76px] place-items-center rounded-full border border-[#e7c96e]/45 bg-[radial-gradient(circle_at_35%_25%,rgba(255,255,255,.16),rgba(231,201,110,.08)_55%,rgba(231,201,110,.02))] text-[#f3d889] shadow-[0_10px_30px_rgba(0,0,0,.18)]"><span className="absolute inset-[6px] rounded-full border border-[#e7c96e]/20"/><Handshake size={32} strokeWidth={1.65}/></div>
             <h2 className="mt-2 text-xl font-black tracking-tight text-white sm:text-2xl">Everything you need to grow as an affiliate.</h2>
