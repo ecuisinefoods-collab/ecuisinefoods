@@ -1,9 +1,18 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, ShieldCheck, Users, Handshake } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { AffiliateProgrammeApplicationForm } from "@/components/affiliate-programme-application-form";
 
 export default function AffiliatesPage() {
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const registrationRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (registrationOpen) registrationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [registrationOpen]);
+
   return (
     <main className="affiliate-page min-h-screen bg-[#f6f8f3] pb-24 text-[#203b2b]">
       <SiteHeader hideSearch hideActions />
@@ -21,7 +30,7 @@ export default function AffiliatesPage() {
             <p className="mt-3 max-w-xl text-xs leading-7 text-[#c5d4c7] sm:text-sm">Once your account is approved, you can participate in both product reselling and customer referrals. Your membership gives you access to both opportunities, with guidance and programme terms provided by the team.</p>
           </div>
           <div className="affiliate-hero__actions mt-8 flex flex-wrap justify-center gap-3">
-            <a href="#affiliate-registration" className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-6 py-4 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Create your affiliate account <ArrowRight size={15}/></a>
+            <button type="button" onClick={() => setRegistrationOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-6 py-4 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Create your affiliate account <ArrowRight size={15}/></button>
             <Link href="/affiliate" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-4 text-xs font-bold text-white transition hover:bg-white/10">Sign in</Link>
           </div>
         </div>
@@ -45,7 +54,7 @@ export default function AffiliatesPage() {
         </div>
       </section>
 
-      <section id="affiliate-registration" className="affiliate-registration mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-5 pb-14 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
+      {registrationOpen ?       <section ref={registrationRef} id="affiliate-registration" className="affiliate-registration mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-5 pb-14 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
         <div className="lg:sticky lg:top-28">
           <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Start here</p>
           <h2 className="mt-3 text-3xl font-black leading-tight tracking-tight text-[#173c2b]">Let’s build meaningful growth together.</h2>
@@ -57,7 +66,7 @@ export default function AffiliatesPage() {
           <p className="mt-5 text-xs leading-6 text-[#879487]">Questions? <a className="font-bold text-[#236448] underline underline-offset-2" href="mailto:ecuisinefoods@gmail.com?subject=Affiliate%20programme%20question">Email the eCuisinefoods team</a>.</p>
         </div>
         <AffiliateProgrammeApplicationForm />
-      </section>
+      </section> : null}
     </main>
   );
 }
