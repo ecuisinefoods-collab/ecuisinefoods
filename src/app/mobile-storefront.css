@@ -2835,3 +2835,54 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
   .ec-checkout-announcement__message{display:none;animation:none;transform:none;opacity:0;}
   .ec-checkout-announcement__message:first-child{position:static;display:flex;opacity:1;}
 }
+
+
+/* Handwritten footer signature: each phrase is revealed, held, then gently cleared. */
+.ec-footer-script-stage{
+  position:relative;
+  display:block;
+  width:min(100%,390px);
+  height:74px;
+  overflow:hidden;
+  isolation:isolate;
+}
+.ec-footer-script-line{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  overflow:hidden;
+  color:#fff8e9;
+  font-family:"Segoe Script","Snell Roundhand","Bradley Hand","Brush Script MT","URW Chancery L",cursive;
+  font-size:clamp(27px,2.7vw,39px);
+  font-style:italic;
+  font-weight:600;
+  letter-spacing:-.045em;
+  line-height:1.2;
+  white-space:nowrap;
+  opacity:0;
+  clip-path:inset(0 100% 0 0);
+  animation:ec-footer-handwrite 28s ease-in-out infinite both;
+  text-shadow:0 3px 16px rgba(0,0,0,.17);
+}
+.ec-footer-script-line--feel{animation-delay:7s;}
+.ec-footer-script-line--tagline{animation-delay:14s;}
+.ec-footer-script-line--thought{animation-delay:21s;}
+.ec-footer-script-gold{color:#e8ca75;}
+.ec-footer-script-purple{color:#b49af4;}
+.ec-footer-script-cream{color:#fff8e9;}
+@keyframes ec-footer-handwrite{
+  0%,2%{opacity:0;clip-path:inset(0 100% 0 0);}
+  15%,21%{opacity:1;clip-path:inset(0 0 0 0);}
+  24%{opacity:0;clip-path:inset(0 0 0 100%);}
+  25%,100%{opacity:0;clip-path:inset(0 0 0 100%);}
+}
+@media(max-width:639px){
+  .ec-footer-script-stage{height:62px;width:100%;}
+  .ec-footer-script-line{font-size:clamp(25px,7vw,32px);}
+}
+@media(prefers-reduced-motion:reduce){
+  .ec-footer-script-line{animation:none;clip-path:none;opacity:0;}
+  .ec-footer-script-line--brand{opacity:1;}
+}
