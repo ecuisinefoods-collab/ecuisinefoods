@@ -50,11 +50,11 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
     setNotice(product.name+" · "+variant.pack_size+" × "+quantityToAdd+" added to your cart");
     setAskCheckout(true);
   }
-  function openBuyOptions(product:Product) {
+  function openBuyOptions(product:Product, variantId?:string) {
     const variants=product.product_variants??[];
     const firstAvailable=variants.find(variant=>variant.stock_quantity>0)??variants[0];
     setBuyingProduct(product);
-    setSelectedVariantId(firstAvailable?.id??"");
+    setSelectedVariantId(variantId??firstAvailable?.id??"");
     setBuyQuantity(1);
   }
 
@@ -149,19 +149,44 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
               <p className="text-[10px] font-black uppercase tracking-[.17em] text-[#8a9689]">{product.category}</p>
               <h3 className="mt-2 text-base font-extrabold leading-snug text-[#203329]">{product.name}</h3>
               <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#778176]">{product.short_description||product.description||"View product information and the pack sizes currently listed."}</p>
-              <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#eef1e9] pt-3">
-                <div className="min-w-0">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-[#788579]">{startingPrice!==null?(startingPrice===highestPrice?"Price":"Price range"):"Price"}</p>
-                  <p className="mt-1 whitespace-nowrap font-sans text-[19px] font-semibold leading-tight tracking-normal tabular-nums text-[#087f5b]">{startingPrice!==null?(startingPrice===highestPrice?money(startingPrice):money(startingPrice)+" – "+money(highestPrice!)):"To be announced"}</p>
-                  {packSizes.length>0&&<p className="mt-1.5 text-[11px] font-medium text-[#667568]">Available sizes: <span className="font-semibold text-[#344b3a]">{packSizes.join(" · ")}</span></p>}
+              <div className="mt-4 border-t border-[#eef1e9] pt-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#788579]">Pack size & price</p>
+                  <span className="text-[9px] font-semibold text-[#9a792e]">Per pack · NGN</span>
                 </div>
-                <Link href={"/products/"+product.slug} className="inline-flex shrink-0 items-center gap-1 text-[11px] font-extrabold text-[#245b42]">Product details <ArrowRight size={13}/></Link>
+                {variants.length>0?(
+                  <div className={`grid gap-2 ${variants.length===1?"grid-cols-1":"grid-cols-2"}`}>
+                    {variants.map(variant=>{
+                      const price=getEffectivePrice(variant);
+                      const discountPercent=getDiscountPercent(variant);
+                      const inStock=variant.stock_quantity>0;
+                      return <button
+                        key={variant.id}
+                        type="button"
+                        disabled={!inStock}
+                        onClick={()=>openBuyOptions(product,variant.id)}
+                        aria-label={`Choose ${variant.pack_size} at ${money(price)}`}
+                        className="flex min-w-0 flex-col rounded-xl border border-[#dfe8dc] bg-[#fffefa] px-3 py-3 text-left transition hover:border-[#8eaf91] hover:bg-[#f5f8f1] disabled:cursor-not-allowed disabled:border-[#ecece4] disabled:bg-[#faf9f5] disabled:hover:border-[#ecece4]"
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold text-[#304936]">{variant.pack_size}</span>
+                          <span className={`rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-wide ${inStock?"bg-[#eaf4e7] text-[#47764a]":"bg-[#f2eee8] text-[#8b8171]"}`}>{inStock?"In stock":"Out of stock"}</span>
+                        </span>
+                        <span className="mt-2 text-lg font-black leading-tight tabular-nums text-[#07543f]">{money(price)}</span>
+                        {discountPercent>0&&<span className="mt-1 text-[10px] font-semibold text-[#9a6b39]"><span className="line-through">{money(Number(variant.price))}</span> · {discountPercent}% off</span>}
+                      </button>;
+                    })}
+                  </div>
+                ):<p className="rounded-xl border border-dashed border-[#e3e8dd] bg-[#fafbf7] px-3 py-4 text-xs leading-5 text-[#849184]">Pack sizes and prices will appear here when they are confirmed.</p>}
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <Link href={"/products/"+product.slug} className="inline-flex shrink-0 items-center gap-1 text-[11px] font-extrabold text-[#245b42]">Product details <ArrowRight size={13}/></Link>
+                  <span className="text-[9px] font-medium text-[#899288]">Current catalogue pricing</span>
+                </div>
               </div>
-              <div className="mt-5 border-t border-[#eef1e9] pt-4">
-                <button type="button" onClick={()=>openBuyOptions(product)} className="ec-shop-buy-button flex w-full items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-black uppercase tracking-[.08em] text-white transition" aria-label={"Buy "+product.name}>
-                  <ShoppingBag size={18} strokeWidth={2.5}/> <span>Buy now</span>
+              <div className="mt-4 border-t border-[#eef1e9] pt-4">
+                <button type="button" onClick={()=>openBuyOptions(product)} disabled={!available} className="ec-shop-buy-button flex w-full items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-black uppercase tracking-[.08em] text-white transition disabled:cursor-not-allowed disabled:opacity-45" aria-label={"Buy "+product.name}>
+                  <ShoppingBag size={18} strokeWidth={2.5}/> <span>{available?"Buy now":"Currently unavailable"}</span>
                 </button>
-                {!variants.length&&<p className="mt-2 text-center text-[10px] font-medium text-[#899288]">Pack sizes and prices will be announced soon.</p>}
               </div>
             </div>
           </article>;
