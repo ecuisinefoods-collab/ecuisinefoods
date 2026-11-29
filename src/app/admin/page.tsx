@@ -154,7 +154,7 @@ export default function AdminPage() {
             <button type="submit" disabled={working} className="w-full rounded-xl bg-[#1d4b34] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#143a28] disabled:opacity-60">{working ? "Please wait..." : mode === "signup" ? "Create owner account" : "Sign in to dashboard"}</button>
           </form>
           <div className="mt-6 flex items-start gap-2 rounded-xl bg-[#f1f5ee] p-3 text-[11px] leading-5 text-[#687968]"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#3d704b]"/> Access is granted by the secure admin role stored in the database. A normal customer account cannot enter this dashboard.</div>
-          <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setNotice(""); setEmail("ecuisinefoods@gmail.com"); }} className="mt-5 block text-xs font-bold text-[#42694b] hover:underline">{mode === "signin" ? "First time? Set up the owner account" : "Already set up? Sign in"}</button><a href="/" className="mt-4 inline-flex text-xs font-semibold text-[#42694b] hover:underline">← Back to storefront</a>
+          <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setNotice(""); setEmail("ecuisinefoods@gmail.com"); }} className="mt-5 block text-xs font-bold text-[#42694b] hover:underline">{mode === "signin" ? "First time? Set up the owner account" : "Already set up? Sign in"}</button><Link href="/" className="mt-4 inline-flex text-xs font-semibold text-[#42694b] hover:underline">← Back to storefront</Link>
         </section>
       </main>
     );
@@ -185,14 +185,23 @@ export default function AdminPage() {
     { label: "Customer orders", description: "Review and process customer orders.", href: "/admin/orders", icon: ShoppingBag, roles: ["owner","store_manager","order_officer","finance_officer","analyst"] },
     { label: "Products & inventory", description: "Maintain product details, pack sizes and available stock.", href: "/admin/products", icon: Package, roles: ["owner","store_manager"] },
     { label: "Stockist directory", description: "Add stockists and maintain their contact and location details.", href: "/admin/stockists", icon: Store, roles: ["owner","store_manager"] },
-    { label: "Affiliate applications", description: "Review applicants and activate affiliate dashboards.", href: "/admin/affiliates", icon: Users, roles: ["owner","store_manager","marketing_manager"] },
-    { label: "Affiliate team", description: "Monitor affiliate engagement and follow-ups.", href: "/admin/affiliate-manager", icon: ClipboardList, roles: ["owner","affiliate_manager"] },
-    { label: "Affiliate community & points", description: "Manage affiliate group links and monthly leaderboard scoring.", href: "/admin/affiliate-community", icon: Megaphone, roles: ["owner"] },
     { label: "Promotions & banners", description: "Manage active campaigns and storefront promotions.", href: "/admin/promotions", icon: Megaphone, roles: ["owner","marketing_manager"] },
     { label: "Finance & accounts", description: "Review recorded income, expenses and transactions.", href: "/admin/finance", icon: Wallet, roles: ["owner","finance_officer","analyst"] },
     { label: "Delivery & pickup", description: "Manage delivery coverage and pickup locations.", href: "/admin/delivery", icon: Truck, roles: ["owner","store_manager"] },
     { label: "Reports & analytics", description: "Review business activity and performance trends.", href: "/admin/analytics", icon: BarChart3, roles: ["owner","store_manager","finance_officer","analyst"] },
   ].filter(item => item.roles.includes(profile.role));
+
+  const affiliateLinks = [
+    { label: "Affiliate applications", description: "Review applicants, check responsibility acceptance and activate members.", href: "/admin/affiliates", icon: Users },
+    { label: "Affiliate manager workspace", description: "Monitor the team, follow-ups, verified participation, discipline and monthly reports.", href: "/admin/affiliate-manager", icon: ClipboardList },
+    { label: "Sales verification", description: "Review submitted sales and confirm payment and stock eligibility.", href: "/admin/affiliate-sales", icon: ShieldCheck },
+    { label: "Targets, levels & rewards", description: "Set monthly targets, manage levels and review leader rewards.", href: "/admin/affiliate-performance", icon: BarChart3 },
+    { label: "Payouts & earnings", description: "View private payout details and manage approved affiliate earnings.", href: "/admin/affiliate-payouts", icon: Wallet },
+    { label: "Affiliate stock transfers", description: "Record and monitor stock issued to reseller affiliates.", href: "/admin/affiliate-stock", icon: Package },
+    { label: "Community & points", description: "Add WhatsApp/community links and view the fixed monthly scoring rules.", href: "/admin/affiliate-community", icon: Megaphone },
+    { label: "Appeals & account history", description: "Review affiliate appeals and account actions.", href: "/admin/affiliate-appeals", icon: ShieldCheck },
+    { label: "Assign affiliate manager", description: "Invite a manager with a separate login and controlled access permissions.", href: "/admin/team", icon: Users },
+  ];
 
   const firstName = profile.display_name?.trim().split(/\s+/)[0] || "there";
 
@@ -259,6 +268,22 @@ export default function AdminPage() {
               </Link>)}
             </div>
           </section>
+
+          {profile.role === "owner" && (
+            <section className="mt-10" aria-labelledby="affiliate-control-title">
+              <div className="admin-dashboard-section-heading">
+                <div><p className="admin-dashboard-section-eyebrow">AFFILIATE PROGRAMME</p><h2 id="affiliate-control-title">Affiliate programme control centre</h2><p>Manage the full affiliate journey, from applications and onboarding to verified performance, payouts and account discipline.</p></div>
+                <span className="admin-connection-pill inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-semibold"><ShieldCheck size={13}/> Owner controls</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {affiliateLinks.map(item => <Link key={item.href} href={item.href} className="admin-dashboard-tool rounded-2xl border border-[#e6ebe1] bg-white p-4 shadow-sm hover:border-[#cbdcc7] hover:bg-[#fbfcf8]">
+                  <span className="admin-dashboard-tool-icon"><item.icon size={18}/></span>
+                  <span className="min-w-0 flex-1"><strong>{item.label}</strong><small>{item.description}</small></span>
+                  <span className="admin-dashboard-tool-go"><ChevronRight size={15}/></span>
+                </Link>)}
+              </div>
+            </section>
+          )}
 
           <section className="mt-9" aria-labelledby="recent-orders-title">
             <div className="admin-dashboard-section-heading">

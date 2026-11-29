@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, Check, ChevronDown, CircleAlert, Clock3, Mail, Plus, RefreshCw,
+  ArrowLeft, Check, ChevronDown, CircleAlert, Clock3, Plus, RefreshCw,
   ShieldCheck, Trash2, UserPlus, Users, UserX, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -21,7 +21,7 @@ const roles = [
   { value: "order_officer", label: "Order officer", description: "Customer orders and fulfilment progress." },
   { value: "finance_officer", label: "Finance officer", description: "Finance records and financial entries." },
   { value: "marketing_manager", label: "Marketing manager", description: "Promotional banners and campaigns." },
-  { value: "affiliate_manager", label: "Affiliate manager", description: "Lead the affiliate community, track verified physical sales, coordinate reactivation and submit monthly performance reports." },
+  { value: "affiliate_manager", label: "Affiliate manager", description: "Monitor affiliate activity, referrals, verified sales and targets; record follow-ups and formal warnings. Cannot approve sales, payouts or stock transfers, or suspend accounts." },
   { value: "analyst", label: "Analyst", description: "Read-only access to permitted reports." },
 ];
 const formatDate = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(new Date(value));
