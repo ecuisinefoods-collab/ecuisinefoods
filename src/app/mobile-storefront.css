@@ -3368,3 +3368,75 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     font-size:10px!important;
   }
 }
+
+
+/* Affiliate registration CTA: confident, elegant and deliberately not gold-filled. */
+.affiliate-page .affiliate-hero__actions{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  margin-top:34px!important;
+}
+.affiliate-page .affiliate-create-account-btn{
+  min-height:54px;
+  padding:0 25px 0 29px;
+  border:1px solid rgba(255,255,255,.88);
+  border-radius:999px;
+  background:linear-gradient(135deg,#fffdf7 0%,#f0f5ed 100%);
+  color:#174a34;
+  box-shadow:0 12px 30px rgba(0,0,0,.19),inset 0 1px 0 #fff;
+  letter-spacing:.005em;
+}
+.affiliate-page .affiliate-create-account-btn svg{
+  display:block;
+  width:29px;
+  height:29px;
+  padding:7px;
+  border-radius:50%;
+  background:#e4eee1;
+  color:#176044;
+  transition:transform .2s ease,background .2s ease;
+}
+.affiliate-page .affiliate-create-account-btn:hover{
+  transform:translateY(-2px);
+  background:#fff;
+  box-shadow:0 16px 34px rgba(0,0,0,.23),inset 0 1px 0 #fff;
+}
+.affiliate-page .affiliate-create-account-btn:hover svg{
+  transform:translateX(2px);
+  background:#d8e8d5;
+}
+.affiliate-page .affiliate-hero__actions a{
+  min-height:50px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 23px;
+  border-radius:999px;
+}
+@media(max-width:639px){
+  .affiliate-page .affiliate-hero__actions{
+    display:grid!important;
+    width:min(100%,360px);
+    grid-template-columns:1fr!important;
+    gap:11px!important;
+    margin:26px auto 0!important;
+  }
+  .affiliate-page .affiliate-create-account-btn{
+    width:100%;
+    min-height:52px;
+    justify-content:center;
+    padding:0 17px;
+    font-size:11px;
+  }
+  .affiliate-page .affiliate-hero__actions a{
+    width:100%;
+    min-height:46px!important;
+    padding:0 15px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .affiliate-page .affiliate-create-account-btn,
+  .affiliate-page .affiliate-create-account-btn svg{transition:none!important;}
+}
