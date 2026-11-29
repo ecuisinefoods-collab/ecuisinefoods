@@ -5177,3 +5177,27 @@ body:has(.affiliate-registration-page) { background:#050505!important; }
     background:#191919!important;
   }
 }
+
+
+/* Remove the remaining grey panel fills from the affiliate registration screen. */
+.affiliate-registration-page .affiliate-form-card,
+.affiliate-registration-page .affiliate-responsibilities,
+.affiliate-registration-page .affiliate-registration-details-heading,
+.affiliate-registration-page .affiliate-registration-accept,
+.affiliate-registration-page .affiliate-registration-notice {
+  background:#000!important;
+  background-image:none!important;
+}
+.affiliate-registration-page .affiliate-form-card {
+  border-color:#292929!important;
+}
+.affiliate-registration-page .affiliate-responsibilities,
+.affiliate-registration-page .affiliate-registration-details-heading,
+.affiliate-registration-page .affiliate-registration-accept,
+.affiliate-registration-page .affiliate-registration-notice {
+  border-color:#333!important;
+}
+.affiliate-registration-page .affiliate-registration-accept span,
+.affiliate-registration-page .affiliate-registration-details-heading h2 {
+  color:#fff!important;
+}
