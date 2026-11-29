@@ -26,6 +26,13 @@ export function AffiliateHeadlineTypewriter() {
     let deleting = false;
     let timer: number | undefined;
 
+    const typingDelay = (character: string, nextCharacter: string) => {
+      if (/[.!?]/.test(character)) return 620;
+      if (/[,;:]/.test(character)) return 380;
+      if (character === " " && nextCharacter) return 145;
+      return 78 + Math.floor(Math.random() * 48);
+    };
+
     const animate = () => {
       const message = headlineMessages[messageIndex];
 
@@ -34,9 +41,11 @@ export function AffiliateHeadlineTypewriter() {
         setText(message.slice(0, characterIndex));
         if (characterIndex === message.length) {
           deleting = true;
-          timer = window.setTimeout(animate, 1900);
+          timer = window.setTimeout(animate, 2600);
         } else {
-          timer = window.setTimeout(animate, 54);
+          const typedCharacter = message[characterIndex - 1];
+          const nextCharacter = message[characterIndex];
+          timer = window.setTimeout(animate, typingDelay(typedCharacter, nextCharacter));
         }
       } else {
         characterIndex = Math.max(characterIndex - 1, 0);
@@ -44,9 +53,10 @@ export function AffiliateHeadlineTypewriter() {
         if (characterIndex === 0) {
           deleting = false;
           messageIndex = (messageIndex + 1) % headlineMessages.length;
-          timer = window.setTimeout(animate, 380);
+          timer = window.setTimeout(animate, 650);
         } else {
-          timer = window.setTimeout(animate, 24);
+          const removedCharacter = message[characterIndex];
+          timer = window.setTimeout(animate, /[.!?,;:]/.test(removedCharacter) ? 75 : 42);
         }
       }
     };
