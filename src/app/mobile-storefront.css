@@ -4193,3 +4193,88 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     height:14px!important;
   }
 }
+
+/* Affiliate landing masthead: isolate the programme label from storefront logo rules.
+   Ivory lettering gives the label clear contrast; champagne remains an accent only. */
+.affiliate-page .site-header .site-header-main-row {
+  display:flex!important;
+  width:100%!important;
+  min-height:76px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:12px 18px!important;
+}
+.affiliate-page .site-header .site-header-brand-content {
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:52px!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow {
+  display:inline-flex!important;
+  min-height:44px!important;
+  max-width:calc(100vw - 32px)!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  padding:11px 22px!important;
+  border:1px solid rgba(224,195,129,.78)!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#17432f 0%,#102d20 100%)!important;
+  color:#fffaf0!important;
+  box-shadow:0 7px 22px rgba(10,31,20,.2),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  font-size:12px!important;
+  font-weight:900!important;
+  letter-spacing:.13em!important;
+  line-height:1.15!important;
+  text-shadow:none!important;
+  white-space:nowrap!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow-label {
+  display:inline-block!important;
+  color:#fffaf0!important;
+  font-size:inherit!important;
+  font-weight:900!important;
+  line-height:inherit!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+  width:16px!important;
+  height:16px!important;
+  flex:0 0 auto!important;
+  color:#e8cb8b!important;
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header .site-header-main-row {
+    display:flex!important;
+    min-height:64px!important;
+    padding:8px 12px!important;
+  }
+  .affiliate-page .site-header .site-header-brand-content {
+    width:100%!important;
+    min-height:46px!important;
+    max-width:none!important;
+    justify-content:center!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow {
+    min-height:40px!important;
+    max-width:calc(100vw - 28px)!important;
+    gap:8px!important;
+    padding:9px 15px!important;
+    font-size:clamp(10px,3.2vw,11px)!important;
+    letter-spacing:.11em!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+    width:15px!important;
+    height:15px!important;
+  }
+}
