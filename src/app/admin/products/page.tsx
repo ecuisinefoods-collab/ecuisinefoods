@@ -6,6 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Eye, EyeOff, ImagePlus, Lo
 import { supabase } from "@/lib/supabase";
 import { BrandLogoUploader } from "@/components/brand-logo-uploader";
 
+type Category = { id: string; name: string; slug: string };
 type Variant = { id: string; product_id: string; pack_size: string; price: number; sale_price: number | null; sale_starts_at: string | null; sale_ends_at: string | null; stock_quantity: number };
 type GalleryImage = { id: string; url: string; storage_path: string; alt_text: string };
 type Product = { id: string; name: string; slug: string; category: string; short_description: string | null; description: string | null; ingredients: string | null; highlights: string[] | null; usage_instructions: string | null; storage_instructions: string | null; allergy_info: string | null; nutrition_info: unknown; image_url: string | null; gallery_images: GalleryImage[] | null; is_featured: boolean; is_active: boolean; product_variants: Variant[] };
@@ -20,6 +21,10 @@ const money = (value: number) => "₦" + Number(value || 0).toLocaleString("en-N
 
 export default function ProductsAdminPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryName, setCategoryName] = useState("");
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [categorySaving, setCategorySaving] = useState(false);
   const [draft, setDraft] = useState<ProductDraft>(blankProduct);
   const [variantDrafts, setVariantDrafts] = useState<Record<string, VariantDraft>>({});
   const [editing, setEditing] = useState<string | null>(null);
@@ -51,13 +56,58 @@ export default function ProductsAdminPage() {
     }
     setAuthorized(true);
     setRole(profile.role);
-    const { data, error: queryError } = await supabase.from("products").select("id,name,slug,category,short_description,description,ingredients,highlights,usage_instructions,storage_instructions,allergy_info,nutrition_info,image_url,gallery_images,is_featured,is_active,product_variants(id,product_id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)").order("created_at", { ascending: false });
+    const [{ data, error: queryError }, { data: categoryRows, error: categoryError }] = await Promise.all([
+      supabase.from("products").select("id,name,slug,category,short_description,description,ingredients,highlights,usage_instructions,storage_instructions,allergy_info,nutrition_info,image_url,gallery_images,is_featured,is_active,product_variants(id,product_id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)").order("created_at", { ascending: false }),
+      supabase.from("product_categories").select("id,name,slug").order("name", { ascending: true }),
+    ]);
     if (queryError) setError(queryError.message);
     else setProducts((data ?? []) as Product[]);
+    if (categoryError) setError(categoryError.message);
+    else setCategories((categoryRows ?? []) as Category[]);
     setLoading(false);
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  const saveCategory = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase || !authorized || !categoryName.trim()) return;
+    const name = categoryName.trim();
+    const slug = slugify(name);
+    if (!slug) { setError("Enter a valid category name."); return; }
+    setCategorySaving(true); setError(""); setMessage("");
+    const duplicate = categories.find(item => item.name.toLowerCase() === name.toLowerCase() && item.id !== editingCategoryId);
+    if (duplicate) { setError("A category with this name already exists."); setCategorySaving(false); return; }
+    if (editingCategoryId) {
+      const previous = categories.find(item => item.id === editingCategoryId);
+      if (!previous) { setError("Category not found. Refresh and try again."); setCategorySaving(false); return; }
+      const { error: productUpdateError } = await supabase.from("products").update({ category: name, updated_at: new Date().toISOString() }).eq("category", previous.name);
+      if (productUpdateError) { setError(productUpdateError.message); setCategorySaving(false); return; }
+      const { error: categoryUpdateError } = await supabase.from("product_categories").update({ name, slug }).eq("id", editingCategoryId);
+      if (categoryUpdateError) {
+        await supabase.from("products").update({ category: previous.name, updated_at: new Date().toISOString() }).eq("category", name);
+        setError(categoryUpdateError.message);
+      } else {
+        setMessage("Category renamed and linked products updated.");
+        setEditingCategoryId(null); setCategoryName(""); await load();
+      }
+    } else {
+      const { error: insertError } = await supabase.from("product_categories").insert({ name, slug });
+      if (insertError) setError(insertError.message);
+      else { setMessage("Product category added."); setCategoryName(""); await load(); }
+    }
+    setCategorySaving(false);
+  };
+
+  const deleteCategory = async (category: Category) => {
+    if (!supabase || role !== "owner") return;
+    const assigned = products.filter(product => product.category === category.name).length;
+    if (assigned) { setError(`Move ${assigned} product(s) out of “${category.name}” before deleting this category.`); return; }
+    if (!window.confirm(`Delete the “${category.name}” category? This cannot be undone.`)) return;
+    const { error: deleteError } = await supabase.from("product_categories").delete().eq("id", category.id);
+    if (deleteError) setError(deleteError.message);
+    else { setMessage("Category deleted."); if (editingCategoryId === category.id) { setEditingCategoryId(null); setCategoryName(""); } await load(); }
+  };
 
   const startEdit = (product: Product) => {
     setEditing(product.id);
@@ -296,6 +346,12 @@ export default function ProductsAdminPage() {
     <Link href="/admin" className="inline-flex items-center gap-2 text-xs font-bold text-[#65806a]"><ArrowLeft size={14}/> Admin overview</Link>
     <div className="mt-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a8351]">eCuisine · Store management</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173e2d] sm:text-4xl">Product studio</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#738071]">A clear workspace for your catalogue. Create products, manage pack sizes and prices, update stock, and schedule discounts without affecting other products.</p></div><div className="flex flex-wrap items-center gap-2"><Link href="/" target="_blank" className="inline-flex items-center gap-2 rounded-xl border border-[#dce6d8] bg-white/80 px-4 py-2.5 text-xs font-bold text-[#315b43]"><ExternalLink size={14}/> View storefront</Link><span className="rounded-xl bg-[#e7f1e4] px-4 py-2.5 text-xs font-bold text-[#315b43]">{products.length} products</span></div></div>
     <div className="mt-6"><BrandLogoUploader /></div>
+    <section className="mt-7 rounded-2xl border border-[#e5ebe2] bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#9a8351]">Catalogue organisation</p><h2 className="mt-1 text-lg font-bold text-[#173e2d]">Category manager</h2><p className="mt-1 text-xs leading-5 text-[#738071]">Add and rename categories here. Deletion is restricted to the owner and only allowed when no products use that category.</p></div><span className="rounded-full bg-[#eef4eb] px-3 py-1.5 text-[10px] font-bold text-[#42664a]">{categories.length} categories</span></div>
+      <form onSubmit={saveCategory} className="mt-4 flex flex-col gap-2 sm:flex-row"><input required maxLength={80} value={categoryName} onChange={event=>setCategoryName(event.target.value)} placeholder="e.g. Grains and Flour" className="min-w-0 flex-1 rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/><button disabled={categorySaving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#245b42] px-4 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={13}/>{categorySaving ? "Saving…" : editingCategoryId ? "Save category name" : "Add category"}</button>{editingCategoryId && <button type="button" onClick={()=>{setEditingCategoryId(null);setCategoryName("");}} className="rounded-xl border border-[#e1e8de] px-4 py-3 text-xs font-bold text-[#657463]">Cancel</button>}</form>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">{categories.map(category=><div key={category.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#edf0eb] bg-[#fbfcfa] px-3 py-3"><div className="min-w-0"><p className="truncate text-xs font-bold text-[#405744]">{category.name}</p><p className="mt-1 text-[10px] text-[#899487]">{products.filter(product=>product.category===category.name).length} assigned product(s)</p></div><div className="flex shrink-0 gap-1"><button type="button" onClick={()=>{setEditingCategoryId(category.id);setCategoryName(category.name);setError("");setMessage("");}} className="rounded-lg border border-[#e1e8de] px-2.5 py-1.5 text-[10px] font-bold text-[#42664a]">Rename</button>{role==="owner"&&<button type="button" onClick={()=>void deleteCategory(category)} aria-label={`Delete ${category.name}`} className="rounded-lg border border-[#f0dfdc] p-1.5 text-[#a05f54]"><Trash2 size={12}/></button>}</div></div>)}</div>
+    </section>
+
     <div className="mt-6 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm"><p className="text-[10px] font-bold uppercase tracking-wider text-[#899487]">Total products</p><p className="mt-2 text-2xl font-bold text-[#173e2d]">{products.length}</p><p className="mt-1 text-[10px] text-[#899487]">In your catalogue</p></div><div className="rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm"><p className="text-[10px] font-bold uppercase tracking-wider text-[#899487]">Published</p><p className="mt-2 text-2xl font-bold text-[#2d7548]">{products.filter(item => item.is_active).length}</p><p className="mt-1 text-[10px] text-[#899487]">Visible on the storefront</p></div><div className="rounded-2xl border border-white/80 bg-white/75 p-4 shadow-sm"><p className="text-[10px] font-bold uppercase tracking-wider text-[#899487]">Pack sizes</p><p className="mt-2 text-2xl font-bold text-[#b17a26]">{products.reduce((sum,item) => sum + (item.product_variants?.length ?? 0),0)}</p><p className="mt-1 text-[10px] text-[#899487]">Prices and stock options</p></div></div>
     {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}
     {message && <p role="status" className="mt-5 rounded-xl bg-[#eaf3e8] p-3 text-xs text-[#386344]">{message}</p>}
@@ -305,7 +361,7 @@ export default function ProductsAdminPage() {
           {editing && <p className="rounded-xl bg-[#eef5eb] px-3 py-2 text-[11px] font-bold text-[#386344]">Editing only: {products.find(item => item.id === editing)?.name}. Other products remain unchanged.</p>}
           <label className="block text-xs font-bold text-[#526352]">Product name<input required maxLength={100} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value,slug:editing?draft.slug:slugify(e.target.value)})} placeholder="e.g. Multigrain Tom Brown" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">URL slug<input required value={draft.slug} onChange={e=>setDraft({...draft,slug:slugify(e.target.value)})} placeholder="multigrain-tom-brown" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
-          <label className="block text-xs font-bold text-[#526352]">Category<input required value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} placeholder="Tom Brown / Cereal" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
+          <label className="block text-xs font-bold text-[#526352]">Category<select required value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"><option value="" disabled>Select a category</option>{categories.map(category=><option key={category.id} value={category.name}>{category.name}</option>)}{draft.category && !categories.some(category=>category.name===draft.category) && <option value={draft.category}>{draft.category} (legacy)</option>}</select><span className="mt-1 block text-[10px] font-normal text-[#899487]">Manage category names in the Category Manager below.</span></label>
           <label className="block text-xs font-bold text-[#526352]">Short description / tagline<input maxLength={220} value={draft.short_description} onChange={e=>setDraft({...draft,short_description:e.target.value})} placeholder="A concise line shown on product cards" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">Full product description<textarea rows={5} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})} placeholder="Tell customers what makes this product special, how it is prepared and what to expect." className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">Key highlights (one per line)<textarea rows={3} value={draft.highlights} onChange={e=>setDraft({...draft,highlights:e.target.value})} placeholder={"Made with carefully selected grains\nConvenient for breakfast"} className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
