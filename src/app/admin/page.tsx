@@ -203,7 +203,7 @@ export default function AdminPage() {
     { label: "Assign affiliate manager", description: "Invite a manager with a separate login and controlled access permissions.", href: "/admin/team", icon: Users },
   ];
 
-  const firstName = profile.display_name?.trim().split(/\\s+/)[0] || "there";
+  const firstName = profile.display_name?.trim().split(/\s+/)[0] || "there";
 
 
 
