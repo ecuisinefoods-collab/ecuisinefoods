@@ -167,7 +167,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                   ) : (
                     <div className="ec-product-placeholder relative z-10 flex flex-col items-center">
                       <span aria-hidden="true" className="ec-product-placeholder__bag"><span className="ec-product-placeholder__handle" /></span>
-                      <p className="mt-3 text-[10px] font-black uppercase tracking-[.2em] text-[#8a744b]">eCuisine</p>
+                      <p className="mt-3 text-[10px] font-black uppercase tracking-[.2em] text-[#8a744b]">eCuisine Foods</p>
                       <p className="mt-1 text-xs font-semibold text-[#6e8167]">Product image coming soon</p>
                     </div>
                   )}
@@ -321,7 +321,7 @@ export function CartPage(){
     {items.length>0&&<button type="button" onClick={()=>save([])} className="text-xs font-bold text-[#9a5143] hover:text-[#783b32]">Clear cart</button>}
    </div>
    <div className="mt-7 flex flex-wrap items-end justify-between gap-3">
-    <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#a17c20]">eCuisinefoods · Your basket</p><h1 className="mt-2 text-3xl font-black tracking-tight text-[#173e2d] sm:text-4xl">Your shopping cart</h1><p className="mt-2 text-sm text-[#7b887c]">{totalQty} {totalQty===1?"item":"items"} ready for review</p></div>
+    <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#a17c20]">eCuisine Foods · Your cart</p><h1 className="mt-2 text-3xl font-black tracking-tight text-[#173e2d] sm:text-4xl">Your shopping cart</h1><p className="mt-2 text-sm text-[#7b887c]">{totalQty} {totalQty===1?"item":"items"} ready for review</p></div>
    </div>
    {items.length?<>
     <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -364,7 +364,7 @@ export function CartPage(){
    </>:<div className="mt-8 rounded-[2rem] border border-dashed border-[#d9e4d4] bg-white px-6 py-14 text-center shadow-sm">
     <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#edf6e8] text-[#087f5b]"><ShoppingBag size={27}/></span>
     <h2 className="mt-5 text-xl font-black text-[#203b2a]">Your cart is waiting for something good.</h2>
-    <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#7b887c]">Explore the eCuisine collection and add the products you would like to order.</p>
+    <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#7b887c]">Explore the eCuisine Foods collection and add the products you would like to order.</p>
     <Link href="/shop" className="ec-cart-explore-link"><span>Explore the shop</span><span className="ec-cart-explore-link__icon"><ArrowRight size={16}/></span></Link>
    </div>}
   </div>
