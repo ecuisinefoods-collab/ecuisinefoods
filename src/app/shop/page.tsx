@@ -50,7 +50,11 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
       try {
         const savedConfig = JSON.parse(rawConfig);
         if (typeof savedConfig.announcement === "string" && savedConfig.announcement.trim()) announcement = savedConfig.announcement.trim();
-        if (typeof savedConfig.shop_cart_image_url === "string" && /^https?:\/\//i.test(savedConfig.shop_cart_image_url)) cartImageUrl = savedConfig.shop_cart_image_url;
+        const savedImages = Array.isArray(savedConfig.shop_cart_image_urls)
+          ? savedConfig.shop_cart_image_urls.filter((url: unknown): url is string => typeof url === "string" && /^https?:\/\//i.test(url.trim())).map((url: string) => url.trim())
+          : [];
+        if (savedImages.length) cartImageUrls = savedImages;
+        else if (typeof savedConfig.shop_cart_image_url === "string" && /^https?:\/\//i.test(savedConfig.shop_cart_image_url)) cartImageUrls = [savedConfig.shop_cart_image_url.trim()];
       } catch { /* Keep the safe fallback storefront settings. */ }
     }
   }
