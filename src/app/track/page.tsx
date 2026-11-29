@@ -96,7 +96,7 @@ export default function TrackOrderPage() {
   const supportUrl = "https://wa.me/2348080942328?text=" + encodeURIComponent(supportText);
 
   return (
-    <main className="min-h-screen bg-[#f5f7f2] px-4 pb-24 pt-7 sm:px-6 sm:pt-10">
+    <main className="ec-track-page min-h-screen bg-[#f5f7f2] px-4 pb-24 pt-7 sm:px-6 sm:pt-10">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#41634b] transition hover:text-[#173e2d]">
           <ArrowLeft size={15} /> Back to store
