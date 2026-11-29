@@ -5,6 +5,12 @@ import { useEffect, useState } from "react";
 const headlineMessages = [
   "One membership. Two ways to grow.",
   "Grow through trusted relationships. Build sales together.",
+  "One community.",
+  "Turn connections into opportunities.",
+  "Share our products. Build your own success.",
+  "More connections. More possibilities. Shared growth.",
+  "Recommend with confidence. Grow with purpose.",
+  "Your network. Your opportunity. Our shared journey.",
 ];
 
 export function AffiliateHeadlineTypewriter() {
@@ -29,9 +35,9 @@ export function AffiliateHeadlineTypewriter() {
         setText(message.slice(0, characterIndex));
         if (characterIndex === message.length) {
           deleting = true;
-          timer = window.setTimeout(animate, 1750);
+          timer = window.setTimeout(animate, 1900);
         } else {
-          timer = window.setTimeout(animate, 58);
+          timer = window.setTimeout(animate, 54);
         }
       } else {
         characterIndex = Math.max(characterIndex - 1, 0);
@@ -39,9 +45,9 @@ export function AffiliateHeadlineTypewriter() {
         if (characterIndex === 0) {
           deleting = false;
           messageIndex = (messageIndex + 1) % headlineMessages.length;
-          timer = window.setTimeout(animate, 420);
+          timer = window.setTimeout(animate, 380);
         } else {
-          timer = window.setTimeout(animate, 27);
+          timer = window.setTimeout(animate, 24);
         }
       }
     };
