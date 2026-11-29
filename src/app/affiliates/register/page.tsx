@@ -12,7 +12,7 @@ export default function AffiliateRegistrationPage() {
         hideNavigation
         brandContent={<span aria-label="Our Affiliate Program" className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Our Affiliate Program</span></span>}
       />
-      <section className="affiliate-registration-hero relative isolate overflow-hidden bg-[#102b20] px-5 pb-12 pt-8 text-white sm:pb-16 sm:pt-12">
+      <section className="affiliate-registration-hero relative isolate overflow-hidden bg-[#111b16] px-5 pb-12 pt-8 text-white sm:pb-16 sm:pt-12">
         <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-36 left-[10%] h-72 w-72 rounded-full border border-[#e3c66f]/20" />
         <div className="relative mx-auto max-w-4xl">
