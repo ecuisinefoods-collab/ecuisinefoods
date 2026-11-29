@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { SiteHeader } from "@/components/site-header";
+import { AnnouncementBar } from "@/components/announcement-bar";
 import { ProductCatalog } from "@/components/product-catalog";
 import { supabase } from "@/lib/supabase";
 import { ArrowRight, BadgePercent, Coffee, Cookie, Leaf, PackageCheck, ShoppingBasket, Sparkles, Sprout, Truck } from "lucide-react";
@@ -24,19 +25,30 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
   const initialCategory=Array.isArray(params.category)?params.category[0]||"All products":params.category||"All products";
   const initialSearch=Array.isArray(params.search)?params.search[0]||"":params.search||"";
   let products:Product[]=[];
+  let announcement = "Good food, better living.";
   if(supabase) {
-    const {data}=await supabase.from("products")
-      .select("id,name,slug,category,short_description,description,ingredients,highlights,image_url,is_featured,created_at,product_variants(id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)")
-      .eq("is_active",true).order("name");
-    products=(data||[]) as Product[];
+    const [productsResult, settingsResult] = await Promise.all([
+      supabase.from("products")
+        .select("id,name,slug,category,short_description,description,ingredients,highlights,image_url,is_featured,created_at,product_variants(id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)")
+        .eq("is_active",true).order("name"),
+      supabase.from("site_settings").select("setting_key,setting_value").eq("setting_key","storefront_config").maybeSingle()
+    ]);
+    products=(productsResult.data||[]) as Product[];
+    const rawConfig = settingsResult.data?.setting_value;
+    if (typeof rawConfig === "string") {
+      try {
+        const savedConfig = JSON.parse(rawConfig);
+        if (typeof savedConfig.announcement === "string" && savedConfig.announcement.trim()) {
+          announcement = savedConfig.announcement.trim();
+        }
+      } catch { /* Keep the safe fallback announcement. */ }
+    }
   }
   const categories=Array.from(new Set(products.map(product=>product.category).filter(Boolean)));
   const catalog=products as unknown as Parameters<typeof ProductCatalog>[0]["products"];
 
   return <main className="ec-shop-page min-h-screen overflow-hidden bg-[#fffdf7] text-[#203329]">
-    <div className="ec-shop-announcement flex items-center justify-center gap-2 px-4 py-2.5 text-center text-[10px] font-extrabold tracking-[.08em] sm:text-xs">
-      <Sparkles size={14}/> GOOD FOOD · BETTER LIVING
-    </div>
+    <AnnouncementBar announcement={announcement}/>
     <SiteHeader/>
 
     <section className="ec-shop-hero relative overflow-hidden">
