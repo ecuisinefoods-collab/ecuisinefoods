@@ -142,7 +142,7 @@ export default function AdminPage() {
         <section className="w-full max-w-md rounded-[2rem] border border-[#e4e9df] bg-white p-7 shadow-xl shadow-[#1b3825]/5 sm:p-9">
           <div className="mb-8 flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#1d4b34] text-xl font-black text-white">e</div>
-            <div><p className="text-lg font-extrabold tracking-tight text-[#1b3b2a]">eCuisine</p><p className="text-xs text-[#7b887c]">Business control centre</p></div>
+            <div><p className="text-lg font-extrabold tracking-tight text-[#1b3b2a]">eCuisine Foods</p><p className="text-xs text-[#7b887c]">Business control centre</p></div>
           </div>
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#8b9a85]">Secure administrator access</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#193b2a]">{mode === "signup" ? "Set up your owner access." : "Welcome back."}</h1>
