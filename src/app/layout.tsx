@@ -19,15 +19,13 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   let showDiscountMascot = false;
-  let brandLogoUrl: string | null = null;
   if (supabase) {
     const { data } = await supabase
       .from("site_settings")
-      .select("setting_key,setting_value")
-      .in("setting_key", ["discount_mascot_enabled", "store_logo_url"]);
-    showDiscountMascot = data?.find((row) => row.setting_key === "discount_mascot_enabled")?.setting_value === "true";
-    const logo = data?.find((row) => row.setting_key === "store_logo_url")?.setting_value;
-    if (typeof logo === "string" && /^https?:\/\//i.test(logo)) brandLogoUrl = logo;
+      .select("setting_value")
+      .eq("setting_key", "discount_mascot_enabled")
+      .maybeSingle();
+    showDiscountMascot = data?.setting_value === "true";
   }
 
   return (
@@ -46,8 +44,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             }}
           />
         ) : null}
-        <Suspense fallback={<BrandLoadingFallback logoUrl={brandLogoUrl} />}>
-          <BrandLoadingScreen initialLogoUrl={brandLogoUrl} />
+        <Suspense fallback={<BrandLoadingFallback />}>
+          <BrandLoadingScreen />
         </Suspense>
         <ReferralTracker />
         {children}
