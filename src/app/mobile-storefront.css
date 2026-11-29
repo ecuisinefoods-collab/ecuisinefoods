@@ -5044,3 +5044,90 @@ body:has(.affiliate-registration-page) { background:#050505!important; }
   .affiliate-registration-page .affiliate-form-card button[type="submit"] { min-height:43px!important; margin-top:10px!important; font-size:11px!important; }
   .affiliate-registration-page .affiliate-registration-body > p { margin-top:12px!important; }
 }
+
+
+/* Final registration palette: true-black fields, neutral typography and separated consent checkbox. */
+.affiliate-registration-page .affiliate-form-card,
+.affiliate-registration-page .affiliate-form-card label,
+.affiliate-registration-page .affiliate-form-card label span,
+.affiliate-registration-page .affiliate-form-card h2,
+.affiliate-registration-page .affiliate-form-card h3,
+.affiliate-registration-page .affiliate-registration-body > p,
+.affiliate-registration-page .affiliate-registration-body > p a {
+  color:#fff!important;
+}
+.affiliate-registration-page .affiliate-form-card input:not([type="checkbox"]),
+.affiliate-registration-page .affiliate-form-card input:not([type="checkbox"]):focus {
+  color:#fff!important;
+  background:#050505!important;
+  border-color:#3c3c3c!important;
+  caret-color:#fff!important;
+  box-shadow:none!important;
+}
+.affiliate-registration-page .affiliate-form-card input:not([type="checkbox"])::placeholder {
+  color:#777!important;
+  opacity:1!important;
+}
+.affiliate-registration-page .affiliate-form-card label {
+  color:#f2f2f2!important;
+}
+.affiliate-registration-page .affiliate-form-card label span {
+  color:#f2f2f2!important;
+}
+.affiliate-registration-page .affiliate-registration-accept {
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:14px!important;
+  padding:13px 14px!important;
+  background:#151515!important;
+  border-color:#383838!important;
+}
+.affiliate-registration-page .affiliate-registration-accept input[type="checkbox"] {
+  display:block!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  height:18px!important;
+  min-height:18px!important;
+  margin:2px 0 0!important;
+  accent-color:#fff!important;
+}
+.affiliate-registration-page .affiliate-registration-accept span {
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  color:#f2f2f2!important;
+}
+.affiliate-registration-page .affiliate-responsibilities h2 {
+  color:#fff!important;
+}
+.affiliate-registration-page .affiliate-responsibilities p {
+  color:#b6b6b6!important;
+}
+.affiliate-registration-page .affiliate-registration-details-heading h2 {
+  color:#fff!important;
+}
+.affiliate-registration-page .affiliate-form-card .affiliate-registration-notice p {
+  color:#aaa!important;
+}
+.affiliate-registration-page .affiliate-form-card .affiliate-registration-notice strong {
+  color:#fff!important;
+}
+.affiliate-registration-page .affiliate-form-card > p:last-of-type {
+  color:#858585!important;
+}
+.affiliate-registration-page .affiliate-form-card button[type="submit"] {
+  color:#050505!important;
+  background:#fff!important;
+}
+@media(max-width:639px) {
+  .affiliate-registration-page .affiliate-registration-accept {
+    gap:14px!important;
+    padding:12px 13px!important;
+  }
+  .affiliate-registration-page .affiliate-registration-accept span {
+    line-height:1.6!important;
+  }
+}
+
+/* Preserve the requested mixed-case text in the registration header placeholder. */
+.affiliate-registration-page .affiliate-registration-placeholder { text-transform:none!important; letter-spacing:.04em!important; }
