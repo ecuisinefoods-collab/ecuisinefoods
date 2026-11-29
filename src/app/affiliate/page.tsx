@@ -168,7 +168,7 @@ export default function AffiliatePortalPage() {
           ? "company"
           : transfer.source_type + ":" + (transfer.source_name || "");
         const name = transfer.source_type === "company"
-          ? "eCuisinefoods"
+          ? "eCuisine Foods"
           : (transfer.source_name || label(transfer.source_type));
         unique.set(key, {
           key,
@@ -357,6 +357,22 @@ export default function AffiliatePortalPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Check the signed-in member's own status periodically so an owner restriction
+  // is reflected in an already-open dashboard without requiring a manual refresh.
+  useEffect(() => {
+    if (!supabase || !member || member.status !== "active") return;
+    const checkAccountStatus = async () => {
+      const { data: latest, error: statusError } = await supabase
+        .from("affiliate_program_members")
+        .select("status")
+        .eq("id", member.id)
+        .maybeSingle();
+      if (!statusError && latest && latest.status !== member.status) void load();
+    };
+    const timer = window.setInterval(() => { void checkAccountStatus(); }, 30000);
+    return () => window.clearInterval(timer);
+  }, [member?.id, member?.status, load]);
 
   useEffect(() => {
     if (member?.status !== "restricted" || !member.restricted_until) return;
