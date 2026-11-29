@@ -27,17 +27,18 @@ export function AnnouncementBar({ announcement }: { announcement: string }) {
   );
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const messageCount = messages.length;
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches || messages.length < 2) return;
+    if (reducedMotion.matches || messageCount < 2) return;
 
     const interval = window.setInterval(() => {
-      setActiveIndex(current => (current + 1) % messages.length);
+      setActiveIndex(current => (current + 1) % messageCount);
     }, 4600);
 
     return () => window.clearInterval(interval);
-  }, [messages.length]);
+  }, [messageCount]);
 
   const activeMessage = messages[activeIndex] ?? messages[0];
   const Icon = activeMessage.Icon;
