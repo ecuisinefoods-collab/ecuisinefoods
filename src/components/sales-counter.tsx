@@ -15,7 +15,7 @@ export function SalesCounter({ total, historicalBaseline = 1500 }: { total: numb
   const [activeNote, setActiveNote] = useState(0);
   const websiteSales = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0));
   const baseline = Math.max(0, Math.floor(Number.isFinite(historicalBaseline) ? historicalBaseline : 1500));
-  const allTimeSales = baseline + websiteSales;
+  // Keep the public milestone calm: advance only after each complete block of 500 sales.\n  const allTimeSales = baseline + Math.floor(websiteSales / 500) * 500;
   const display = new Intl.NumberFormat("en-NG").format(count);
 
   useEffect(() => {
