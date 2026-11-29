@@ -319,7 +319,7 @@ export function CartPage(){
  const total=items.reduce((sum,item)=>sum+item.price*item.qty,0);
  const totalQty=items.reduce((sum,item)=>sum+item.qty,0);
  const canCheckout=stockChecked&&!stockError&&items.length>0&&items.every(item=>Number(item.stock_quantity)>0&&Number(item.stock_quantity)>=item.qty);
- return <main className="storefront-glass min-h-screen bg-[#fffdf7] px-4 py-8 text-[#203329] sm:px-6 sm:py-12">
+ return <main className="ec-cart-page storefront-glass min-h-screen bg-[#fffdf7] px-4 py-8 text-[#203329] sm:px-6 sm:py-12">
   <div className="mx-auto max-w-6xl">
    <div className="flex flex-wrap items-center justify-between gap-3">
     <Link href="/shop" className="inline-flex items-center gap-2 text-sm font-bold text-[#245b42] transition hover:text-[#087f5b]">← Continue shopping</Link>
