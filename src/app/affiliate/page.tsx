@@ -804,7 +804,7 @@ export default function AffiliatePortalPage() {
           <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Affiliate portal under maintenance</h1>
           <p className="mt-3 text-sm leading-7 text-[#b8bcbc]">{affiliateMaintenance.message}</p>
           <p className="mt-5 rounded-xl border border-[#303434] bg-[#0b0d0d] px-4 py-3 text-[11px] leading-6 text-[#9fa5a2]">
-            Your membership and historical records remain محفوظ. Please return after the programme team completes its updates.
+            Your membership and historical records remain safely stored. Please return after the programme team completes its updates.
           </p>
           <a href="mailto:ecuisinefoods@gmail.com?subject=Affiliate%20portal%20maintenance" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#4c4c4c] px-4 py-3 text-xs font-bold text-white hover:bg-white/[.05]">Contact programme support</a>
           <button onClick={() => void signOut()} className="mt-3 min-h-11 w-full rounded-xl bg-white px-4 py-3 text-xs font-black text-black">Sign out</button>
