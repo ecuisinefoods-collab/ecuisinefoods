@@ -5,6 +5,7 @@ import { useEffect,useState } from "react";
 import { ArrowRight,Heart,Leaf,ShieldCheck,Sparkles,Sprout,Users,Quote } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { supabase } from "@/lib/supabase";
+import { SalesCounter } from "@/components/sales-counter";
 
 type Member={name:string;role:string;bio:string;image_url:string};
 type Story={
@@ -33,7 +34,24 @@ const defaults:Story={
 
 export default function AboutPage(){
  const [story,setStory]=useState<Story>(defaults);
+ const [completedProductUnits,setCompletedProductUnits]=useState(0);
+ const [historicalSalesBaseline,setHistoricalSalesBaseline]=useState(1500);
  useEffect(()=>{let active=true;if(!supabase)return;supabase.from("site_settings").select("setting_value").eq("setting_key","about_page_config").maybeSingle().then(({data})=>{if(active&&data?.setting_value){try{setStory({...defaults,...JSON.parse(data.setting_value)});}catch{/* keep the designed defaults */}}});return()=>{active=false;};},[]);
+ useEffect(()=>{
+  let active=true;
+  if(!supabase)return;
+  Promise.all([
+   supabase.rpc("get_public_completed_product_units"),
+   supabase.from("site_settings").select("setting_value").eq("setting_key","sales_counter_historical_baseline").maybeSingle()
+  ]).then(([salesResult,baselineResult])=>{
+   if(!active)return;
+   const total=Number(salesResult.data??0);
+   if(!salesResult.error&&Number.isFinite(total))setCompletedProductUnits(Math.max(0,Math.floor(total)));
+   const baselineRaw=baselineResult.data?.setting_value;
+   if(baselineRaw!==undefined&&baselineRaw!==null&&/^\d+$/.test(String(baselineRaw)))setHistoricalSalesBaseline(Number(baselineRaw));
+  }).catch(()=>{});
+  return()=>{active=false;};
+ },[]);
  const paragraphs=story.ceo_message.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
  const ceoPreview=paragraphs.find(paragraph=>paragraph.length>35)||"A note of gratitude to everyone who has made eCuisinefoods part of their everyday lives.";
  return <main className="ec-story-page min-h-screen overflow-hidden bg-[#fbfaf6] text-[#1c3528]">
@@ -53,6 +71,12 @@ export default function AboutPage(){
       <div className="absolute left-5 top-5 rounded-full border border-white/50 bg-white/90 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-[#28543a]">eCuisinefoods · Good food, better living</div>
      </div><div className="absolute -bottom-7 -left-5 grid h-20 w-20 place-items-center rounded-[1.7rem] bg-[#174d35] text-[#f5d775] shadow-xl sm:-left-8 sm:h-24 sm:w-24"><Leaf size={36}/></div>
     </div>
+   </div>
+  </section>
+
+  <section className="ec-story-sales-band" aria-label="eCuisinefoods products sold milestone">
+   <div className="mx-auto max-w-7xl px-5 py-7 sm:py-9">
+    <SalesCounter total={completedProductUnits} historicalBaseline={historicalSalesBaseline}/>
    </div>
   </section>
 

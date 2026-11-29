@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Sparkles, Sprout, Star, Youtube } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Sparkles, Star, Youtube } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ProductCatalog } from "@/components/product-catalog";
 import { SiteHeader } from "@/components/site-header";
-import { SalesCounter } from "@/components/sales-counter";
 
 type Variant = {
   id: string; pack_size: string; price: number; sale_price: number | null;
@@ -68,31 +67,25 @@ function categoryDescription(category: string) {
 
 export default async function HomePage() {
   let products: Product[] = [];
-  let completedProductUnits = 0;
-  let historicalSalesBaseline = 1500;
-  let storeLogoUrl: string | null = null;
+    let storeLogoUrl: string | null = null;
   let config: StoreConfig = { ...defaults };
 
   if (supabase) {
-    const [settingsResult, productsResult, salesResult] = await Promise.all([
+    const [settingsResult, productsResult] = await Promise.all([
       supabase.from("site_settings").select("setting_key,setting_value")
-        .in("setting_key", ["storefront_config", "store_logo_url", "sales_counter_historical_baseline"]),
+        .in("setting_key", ["storefront_config", "store_logo_url"]),
       supabase.from("products")
         .select("id,name,slug,category,short_description,description,ingredients,highlights,image_url,is_featured,created_at,product_variants(id,pack_size,price,sale_price,sale_starts_at,sale_ends_at,stock_quantity)")
-        .eq("is_active", true).order("created_at", { ascending: false }).limit(60),
-      supabase.rpc("get_public_completed_product_units")
+        .eq("is_active", true).order("created_at", { ascending: false }).limit(60)
     ]);
 
     const raw = settingsResult.data?.find(row => row.setting_key === "storefront_config")?.setting_value;
     const logo = settingsResult.data?.find(row => row.setting_key === "store_logo_url")?.setting_value;
-    const baselineRaw = settingsResult.data?.find(row => row.setting_key === "sales_counter_historical_baseline")?.setting_value;
-    if (baselineRaw !== undefined && baselineRaw !== null && /^\d+$/.test(String(baselineRaw))) historicalSalesBaseline = Number(baselineRaw);
     if (typeof logo === "string" && /^https?:\/\//i.test(logo)) storeLogoUrl = logo;
     if (raw) {
       try { config = { ...defaults, ...JSON.parse(raw) }; } catch { config = { ...defaults }; }
     }
     products = (productsResult.data ?? []) as Product[];
-    completedProductUnits = Number(salesResult.data ?? 0);
   }
 
   // The homepage hero tagline and calls to action use the approved brand wording.
@@ -101,6 +94,7 @@ export default async function HomePage() {
   config.hero_primary_cta = "Shop our products";
   config.hero_secondary_cta = "Our story";
   config.hero_description = "Thoughtful food choices for everyday living.";
+  config.hero_eyebrow = "Enjoy the eCuisine feel";
 
   const featured = products.filter(product => product.is_featured).slice(0, 8);
   const latest = [...products].sort((a, b) =>
@@ -134,9 +128,7 @@ export default async function HomePage() {
         <div className="ec-hero-orb ec-hero-orb-two absolute -right-20 bottom-0 h-80 w-80 rounded-full" />
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:py-20 md:py-28">
           <div className="ec-hero-copy max-w-3xl">
-            <p className="ec-hero-eyebrow inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.16em]">
-              <Sprout size={15} /> {config.hero_eyebrow}
-            </p>
+            <p className="ec-hero-eyebrow">{config.hero_eyebrow}</p>
             <h1 aria-label="Nourish your day, live a little better." className="ec-hero-title ec-typewriter-title mt-6 text-[3.2rem] font-black leading-[.98] tracking-[-.065em] sm:text-6xl lg:text-[5rem]">
               <span className="ec-typewriter-line block" aria-hidden="true">{Array.from(config.hero_title).map((letter, index) => <span key={index} className="ec-typewriter-letter" style={{ animationDelay: `${0.35 + index * 0.065}s` }}>{letter === " " ? "\u00a0" : letter}</span>)}</span>
               <span className="ec-hero-highlight ec-typewriter-line block" aria-hidden="true">{Array.from(config.hero_highlight).map((letter, index) => <span key={index} className="ec-typewriter-letter" style={{ animationDelay: `${1.65 + index * 0.065}s` }}>{letter === " " ? "\u00a0" : letter}</span>)}</span>
@@ -156,12 +148,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      <section className="mx-auto w-full max-w-7xl px-5" aria-label="eCuisine all-time sales milestone">
-        <SalesCounter total={completedProductUnits} historicalBaseline={historicalSalesBaseline} />
-      </section>
-
-
 
       <section className="ec-category-section py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5">
