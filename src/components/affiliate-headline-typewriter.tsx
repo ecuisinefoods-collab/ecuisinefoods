@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 const headlineMessages = [
-  "One membership. Two ways to grow.",
   "Grow through trusted relationships. Build sales together.",
   "One community.",
   "Turn connections into opportunities.",
@@ -18,7 +17,7 @@ export function AffiliateHeadlineTypewriter() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setText(headlineMessages[0]);
+      setText("Grow through trusted relationships. Build sales together.");
       return;
     }
 
