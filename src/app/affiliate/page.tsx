@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  BadgeCheck, CheckCircle2, ChevronRight, Copy, LoaderCircle, LogOut,
-  RefreshCw, Send, ShieldCheck, Trophy, Wallet, MessageCircle, Instagram, Facebook, ExternalLink, Sparkles,
+  CheckCircle2, Copy, LoaderCircle, LogOut, RefreshCw, Send, ShieldCheck, Trophy, Wallet,
+  MessageCircle, Instagram, Facebook, ExternalLink,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -180,7 +180,6 @@ export default function AffiliatePortalPage() {
     else if (stockSource && !stockSources.some(source => source.key === stockSource)) setStockSource("");
   }, [stockSources, stockSource]);
   const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
-  const verifiedUnits = ownLeaderboardRow?.approved_units ?? 0;
   const pendingSales = sales.filter(sale => sale.status === "pending_verification").length;
   const approvedSales = sales.filter(sale => sale.status === "approved").length;
 
@@ -648,12 +647,6 @@ export default function AffiliatePortalPage() {
     "Engage potential customers honestly, respectfully and professionally.",
     "Follow programme guidance, campaign instructions and updates throughout your membership.",
   ];
-  const opportunityLabel = member.affiliate_model === "both"
-    ? "Product reselling + referrals"
-    : member.affiliate_model === "reseller"
-      ? "Product reselling"
-      : "Customer referrals";
-
   return (
     <main className="min-h-screen bg-[#050505] pb-10 text-white">
       <div className="mx-auto w-full max-w-5xl px-3 py-3 sm:px-6 sm:py-5">
