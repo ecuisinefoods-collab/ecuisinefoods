@@ -350,7 +350,7 @@ begin
     $schedule$;
   end if;
 end;
-$;
+$body$;
 
 -- A blocked member cannot continue adding sale-item rows to an existing pending sale.
 drop policy if exists affiliate_program_sale_items_submit_own on public.affiliate_program_sale_items;
