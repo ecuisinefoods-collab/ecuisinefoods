@@ -544,7 +544,7 @@ export default function AffiliatePortalPage() {
   async function saveAffiliateName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
-    const normalizedName = profileNameDraft.trim().replace(/\\s+/g, " ");
+    const normalizedName = profileNameDraft.trim().replace(/\s+/g, " ");
     if (normalizedName.length < 2 || normalizedName.length > 160) {
       setError("Enter a name between 2 and 160 characters.");
       return;
