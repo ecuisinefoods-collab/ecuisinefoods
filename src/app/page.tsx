@@ -194,7 +194,7 @@ export default async function HomePage() {
 
       <section className="ec-why-section py-14 sm:py-20">
         <div className="mx-auto max-w-4xl px-5 text-center">
-          <p className="ec-kicker">Why eCuisinefoods</p>
+          <p className="ec-kicker">Why eCuisine Foods</p>
           <h2 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{config.promise_title}</h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#68786c]">{config.promise_description}</p>
           <Link href="/about" className="ec-primary-cta mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-extrabold">Our vision & story <ArrowRight size={15} /></Link>
@@ -213,12 +213,12 @@ export default async function HomePage() {
       <footer className="ec-store-footer">
         <div className="ec-store-footer__main">
           <div className="ec-footer-brand">
-            <Link href="/" className="ec-footer-brand__lockup ec-footer-brand-name" aria-label="eCuisinefoods home">
-              eCuisinefoods
+            <Link href="/" className="ec-footer-brand__lockup ec-footer-brand-name" aria-label="eCuisine Foods home">
+              eCuisine Foods
             </Link>
           </div>
 
-          <nav className="ec-footer-group" aria-label="Explore eCuisinefoods">
+          <nav className="ec-footer-group" aria-label="Explore eCuisine Foods">
             <h3>Explore</h3>
             <div className="ec-footer-links">
               <Link href="/shop">Shop all products</Link>
@@ -239,7 +239,7 @@ export default async function HomePage() {
           </nav>
 
           <div className="ec-footer-group ec-footer-connect">
-            <h3>Let’s connect</h3>
+            <h3>Contact us</h3>
             <div className="ec-footer-links">
               <a href="mailto:ecuisinefoods@gmail.com">ecuisinefoods@gmail.com</a>
               <a href="https://wa.me/2348080942328" target="_blank" rel="noreferrer">WhatsApp · +234 808 094 2328</a>
@@ -260,14 +260,14 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        <div className="ec-footer-brand-message" aria-label="eCuisinefoods brand promise">
+        <div className="ec-footer-brand-message" aria-label="eCuisine Foods brand promise">
           <p className="ec-footer-brand-message__eyebrow">OUR PHILOSOPHY</p>
           <h2>Good Food. Better Living.</h2>
           <p>Thoughtful food choices for everyday living.</p>
         </div>
         <div className="ec-store-footer__bottom">
           <div>
-            <span>© {new Date().getFullYear()} eCuisinefoods. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} eCuisine Foods. All rights reserved.</span>
             <span>Good food. Better living.</span>
           </div>
         </div>
