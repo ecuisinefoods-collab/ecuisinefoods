@@ -245,7 +245,7 @@ begin
   end if;
 
   for v_member in
-    select m.id, m.restricted_until, m.restriction_reason
+    select m.id, m.user_id, m.restricted_until, m.restriction_reason
     from public.affiliate_program_members m
     where m.status = 'restricted'
       and m.restricted_until is not null
@@ -318,7 +318,7 @@ begin
     insert into public.affiliate_program_compliance_actions(member_id, action_type, action_note, created_by)
     values (v_member.id, 'restriction_expired',
       'The temporary restriction period ended and affiliate access was automatically restored.',
-      (select id from auth.users where id = v_member.id limit 1));
+      v_member.user_id);
 
     insert into public.affiliate_program_audit_log(actor_user_id, entity_type, entity_id, action, reason, before_data, after_data)
     values (null, 'affiliate_member', v_member.id, 'restriction_expired',
