@@ -88,6 +88,7 @@ jobs:
             supabase/migrations/20261129235500_affiliate_self_deactivation_rpc_hardening.sql \
             supabase/migrations/20261129235900_affiliate_member_profile_and_self_reactivation.sql \
             supabase/migrations/20261130000100_affiliate_restrictions_and_portal_maintenance.sql
+            supabase/migrations/20261130010000_affiliate_inactive_member_self_reactivation.sql
           do
             echo "Applying $migration"
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
