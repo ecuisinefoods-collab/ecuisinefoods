@@ -102,8 +102,8 @@ export function AssistantWidget(){
     <p className="mt-2 px-1 text-xs leading-5 text-[#8a9689]">Chats are saved so eCuisine support can help when needed. Please don’t share passwords, PINs, OTPs or banking codes.</p>
    </form>
   </section>}
-  <button type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Close eCuisine assistant":"Chat with eCuisine assistant"} className="fixed bottom-[104px] right-4 z-[81] flex items-center gap-3 rounded-full border-2 border-white bg-[#174d35] px-4 py-3.5 text-white shadow-[0_12px_35px_rgba(15,54,31,.3)] transition hover:-translate-y-1 sm:bottom-6 sm:right-6">
-   {open?<X size={21}/>:<MessageCircle size={22}/>}<span className="pr-1 text-sm font-extrabold">{open?"Close chat":"Ask eCuisine"}</span>
+  <button type="button" onClick={()=>setOpen(value=>!value)} aria-label={open?"Close eCuisine assistant":"Chat with eCuisinefoods assistant"} title={open?"Close assistant":"Chat with eCuisinefoods"} className="assistant-widget-launcher fixed bottom-[104px] right-4 z-[81] grid h-[58px] w-[58px] place-items-center rounded-[20px] border-[3px] border-[#fffefa] bg-[#07543f] p-0 text-[#f2d47d] shadow-[0_12px_35px_rgba(7,84,63,.30)] transition hover:-translate-y-1 sm:bottom-6 sm:right-6">
+   {open?<X size={22} strokeWidth={2.4}/>:<MessageCircle size={24} strokeWidth={2.25}/>}
   </button>
  </>;
 }
