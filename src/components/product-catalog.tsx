@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Trash2 } from "lucide-react";
+import { ArrowRight, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Trash2, X } from "lucide-react";
+import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { supabase } from "@/lib/supabase";
 import { getEffectivePrice, getDiscountPercent } from "@/lib/product-pricing";
 
@@ -19,6 +20,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
   const [availability, setAvailability] = useState<"all" | "in-stock" | "on-sale">("all");
   const [search, setSearch] = useState(initialSearch);
   const [sort, setSort] = useState("featured");
+  const [buyProduct, setBuyProduct] = useState<Product | null>(null);
 
   useEffect(() => {
     setCart(readCart());
@@ -112,7 +114,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
 
           return (
             <article key={product.id} className="ec-product-card group overflow-hidden rounded-[1.45rem] border bg-white transition duration-300">
-              <Link href={"/products/" + product.slug} aria-label={"View " + product.name + " and choose a pack size"} className="ec-product-card-link">
+              <Link href={"/products/" + product.slug} aria-label={"View details for " + product.name} className="ec-product-card-link">
                 <div className="ec-product-card-image relative flex aspect-[4/3] items-center justify-center overflow-hidden p-5">
                   {product.image_url ? (
                     <img src={product.image_url} alt={product.name} loading="lazy" className="relative z-10 h-full w-full object-contain transition duration-500 group-hover:scale-105" />
@@ -145,10 +147,58 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                   </span>
                 </div>
               </Link>
+              <div className="ec-product-card-content p-5">
+                <p className="text-[10px] font-black uppercase tracking-[.17em] text-[#8a9689]">{product.category}</p>
+                <h3 className="mt-2 text-base font-extrabold leading-snug text-[#203329]">
+                  <Link href={"/products/" + product.slug} className="transition hover:text-[#087f5b]">{product.name}</Link>
+                </h3>
+                <p className="ec-product-card-description mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#778176]">
+                  {product.short_description || product.description || "Open this product to view its details and available pack sizes."}
+                </p>
+                <div className="ec-product-card-meta mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1e9] pt-3">
+                  <span className="text-[10px] font-bold text-[#52705a]">{sizeLabel}</span>
+                  <span className={"text-[9px] font-extrabold uppercase tracking-wide " + (available ? "text-[#47764a]" : "text-[#9a5143]")}>{available ? "In stock" : "Out of stock"}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBuyProduct(product)}
+                  disabled={!available}
+                  className="ec-product-card-cta mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#07543f] px-4 py-3 text-xs font-black text-white transition hover:bg-[#087f5b] disabled:cursor-not-allowed disabled:bg-[#9aa79b]"
+                >
+                  {available ? "Buy" : "Out of stock"}
+                  {available && <ArrowRight size={14} />}
+                </button>
+              </div>
             </article>
           );
         })}
       </div>
+
+      {buyProduct && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#10251a]/65 p-3 backdrop-blur-sm sm:p-5"
+          onMouseDown={event => { if (event.target === event.currentTarget) setBuyProduct(null); }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="ec-buy-options-title" className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-[1.5rem] bg-[#fffefa] p-4 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#9a792e]">Choose your pack</p>
+                <h2 id="ec-buy-options-title" className="mt-1 text-xl font-black text-[#173e2d]">{buyProduct.name}</h2>
+                <p className="mt-1 text-xs leading-5 text-[#71816f]">Select the size and quantity that work for you.</p>
+              </div>
+              <button type="button" onClick={() => setBuyProduct(null)} aria-label="Close pack size options" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e3e9df] bg-white text-[#526657] transition hover:bg-[#f1f6ed]">
+                <X size={17} />
+              </button>
+            </div>
+            <ProductPurchasePanel
+              productId={buyProduct.id}
+              productName={buyProduct.name}
+              productImage={buyProduct.image_url}
+              variants={buyProduct.product_variants ?? []}
+            />
+          </section>
+        </div>
+      )}
 
       {!shown.length && (
         <div className="ec-catalogue-empty mt-7 rounded-3xl border border-dashed p-10 text-center">
