@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity, BarChart3, Bot, Boxes, CalendarDays, ChevronDown, ClipboardList, CreditCard, Handshake, Trophy,
   LayoutDashboard, MapPin, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Wallet,
-  Database, Star, Image as ImageIcon, Tags, Users, type LucideIcon,
+  Database, Star, Image as ImageIcon, Tags, Users, Menu, X, type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -70,6 +70,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const [identity, setIdentity] = useState<AdminIdentity | null>(null);
   const [ready, setReady] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup?.label ?? null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const loadIdentity = useCallback(async (userId: string) => {
     if (!supabase) { setIdentity(null); setReady(true); return; }
@@ -106,7 +107,15 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
 
   useEffect(() => {
     setExpandedGroup(activeGroup?.label ?? null);
+    setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [mobileMenuOpen]);
 
   const hasAccess = Boolean(identity?.is_active);
   const visibleGroups = groups.map(group => ({
@@ -123,7 +132,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
         <Link key={item.href} href={item.href} className={[
           "admin-global-link", isActive(item.href) ? "is-active" : "",
           mobile ? "admin-global-mobile-link" : "",
-        ].filter(Boolean).join(" ")}>
+        ].filter(Boolean).join(" ")} onClick={mobile ? () => setMobileMenuOpen(false) : undefined}>
           <item.icon size={16}/><span>{item.label}</span>
         </Link>
       ))}
@@ -137,7 +146,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           <aside className="admin-global-sidebar" aria-label="Admin workspace navigation">
             <Link href="/admin" className="admin-global-brand">
               <span className="admin-global-brand-mark">e</span>
-              <span><strong>eCuisinefoods</strong><small>Business workspace</small></span>
+              <span><strong>eCuisine Foods</strong><small>Business workspace</small></span>
             </Link>
             <div className="admin-global-overview">
               <span className="admin-global-section-label">Workspace</span>
@@ -166,22 +175,42 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           </aside>
           <div className="admin-global-mobile-nav">
             <div className="admin-global-mobile-top">
-              <Link href="/admin" className="admin-global-mobile-brand"><span className="admin-global-brand-mark">e</span><strong>eCuisinefoods</strong></Link>
-              <span className="admin-global-mobile-role">{roleName(identity?.role || "admin")}</span>
+              <Link href="/admin" className="admin-global-mobile-brand">
+                <span className="admin-global-brand-mark">e</span>
+                <span className="admin-global-mobile-brand-copy"><strong>eCuisine Foods</strong><small>Admin workspace</small></span>
+              </Link>
+              <div className="admin-global-mobile-actions">
+                <span className="admin-global-mobile-role">{roleName(identity?.role || "admin")}</span>
+                <button type="button" className="admin-global-mobile-menu-button" aria-label="Open admin navigation" aria-expanded={mobileMenuOpen}
+                  onClick={() => setMobileMenuOpen(true)}><Menu size={19}/></button>
+              </div>
             </div>
-            <div className="admin-global-mobile-menu" aria-label="Admin menu">
-              <Link href="/admin" className={isActive("/admin") ? "admin-global-mobile-overview is-active" : "admin-global-mobile-overview"}><LayoutDashboard size={15}/> Overview</Link>
-              {visibleGroups.map(group => {
-                const expanded = expandedGroup === group.label;
-                return <section className="admin-global-mobile-group" key={group.label}>
-                  <button type="button" className={expanded ? "admin-global-mobile-group-toggle is-expanded" : "admin-global-mobile-group-toggle"}
-                    aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
-                    <group.icon size={15}/><span>{group.label}</span><ChevronDown size={15} className="admin-global-group-chevron"/>
-                  </button>
-                  {expanded && renderGroupLinks(group, true)}
-                </section>;
-              })}
-            </div>
+            {mobileMenuOpen && (
+              <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
+                <aside className="admin-mobile-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
+                  <header className="admin-mobile-drawer-header">
+                    <Link href="/admin" className="admin-global-mobile-brand" onClick={() => setMobileMenuOpen(false)}>
+                      <span className="admin-global-brand-mark">e</span>
+                      <span className="admin-global-mobile-brand-copy"><strong>eCuisine Foods</strong><small>Business workspace</small></span>
+                    </Link>
+                    <button type="button" className="admin-global-mobile-menu-button" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={19}/></button>
+                  </header>
+                  <div className="admin-global-mobile-menu">
+                    <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview is-active" : "admin-global-mobile-overview"}><LayoutDashboard size={15}/> Overview</Link>
+                    {visibleGroups.map(group => {
+                      const expanded = expandedGroup === group.label;
+                      return <section className="admin-global-mobile-group" key={group.label}>
+                        <button type="button" className={expanded ? "admin-global-mobile-group-toggle is-expanded" : "admin-global-mobile-group-toggle"}
+                          aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
+                          <group.icon size={15}/><span>{group.label}</span><ChevronDown size={15} className="admin-global-group-chevron"/>
+                        </button>
+                        {expanded && renderGroupLinks(group, true)}
+                      </section>;
+                    })}
+                  </div>
+                </aside>
+              </div>
+            )}
           </div>
         </>
       )}
