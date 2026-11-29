@@ -132,10 +132,10 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
             {categories.map(category => (
               <button type="button" key={category} onClick={() => setFilter(category)} aria-pressed={safeFilter === category} className={"ec-filter-chip " + (safeFilter === category ? "is-active" : "")}>{category}</button>
             ))}
-          </div>
             {(safeFilter !== "All products" || search) && (
               <button type="button" onClick={() => { setSearch(""); setFilter("All products"); setSort("featured"); }} className="ml-auto text-[10px] font-extrabold text-[#9a792e]">Clear filters</button>
             )}
+          </div>
         </div>
       )}
 
