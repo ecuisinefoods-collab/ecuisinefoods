@@ -147,7 +147,7 @@ export default async function HomePage() {
       <section className="ec-category-section py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5">
           <div className="ec-section-intro flex items-end justify-between gap-4">
-            <div><p className="ec-kicker">Good food for every day</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Shop by category</h2><p className="mt-2 text-sm text-[#748277]">Browse our growing range of food products.</p></div>
+            <div><p className="ec-kicker">A little goodness, every day</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Shop by category</h2><p className="mt-2 text-sm text-[#748277]">Browse our growing range of food products.</p></div>
             <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">All products <ArrowRight size={14} /></Link>
           </div>
           <div className="ec-category-word-grid mt-8">
