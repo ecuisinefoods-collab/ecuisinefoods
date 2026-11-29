@@ -26,6 +26,7 @@ export default function AffiliateManagerDashboard(){
  const [rows,setRows]=useState<RosterRow[]>([]);const [followups,setFollowups]=useState<Record<string,Followup>>({});
  const [scorecards,setScorecards]=useState<Scorecard[]>([]);const [participation,setParticipation]=useState<Participation[]>([]);const [complianceActions,setComplianceActions]=useState<ComplianceAction[]>([]);const [pointsRows,setPointsRows]=useState<PointsRow[]>([]);const [adminRole,setAdminRole]=useState("");const [month,setMonth]=useState(monthStart());
  const [complianceForm,setComplianceForm]=useState({member_id:"",action_type:"reminder",action_note:""});
+ const [restrictionDurationDays,setRestrictionDurationDays]=useState("7");
  const [activityForm,setActivityForm]=useState({member_id:"",activity_type:"social_media_engagement",activity_date:new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Lagos"}),participation_status:"completed",evidence_reference:"",manager_note:""});
  const [filter,setFilter]=useState("all");const [search,setSearch]=useState("");
  const [loading,setLoading]=useState(true);const [busy,setBusy]=useState("");const [error,setError]=useState("");const [notice,setNotice]=useState("");
