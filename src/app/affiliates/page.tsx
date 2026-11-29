@@ -12,7 +12,25 @@ export default function AffiliatesPage() {
         <div className="pointer-events-none absolute -bottom-36 left-[12%] h-80 w-80 rounded-full border border-[#e3c66f]/20" />
         <div className="affiliate-hero__inner relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <span className="affiliate-hero__eyebrow inline-flex items-center gap-2 rounded-full border border-[#e5c978]/25 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-[.2em] text-[#f0d98c]"><Users size={14}/><span className="affiliate-hero__eyebrow-label">Affiliate Program</span></span>
-          <h1 className="affiliate-hero__title mt-7 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl" aria-label="Grow through trusted relationships. Build sales together.">{Array.from("Grow through trusted relationships. Build sales together.").map((character, index) => (<span key={index} className={character === " " ? "affiliate-title-space" : "affiliate-title-character"} style={character === " " ? undefined : { animationDelay: `${index * 37}ms` }}>{character}</span>))}</h1>
+          <h1 className="affiliate-hero__title mt-7 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl" aria-label="Grow through trusted relationships. Build sales together.">{ "Grow through trusted relationships. Build sales together.".split(" ").map((word, wordIndex, words) => {
+            const characterOffset = words.slice(0, wordIndex).join(" ").length + (wordIndex > 0 ? 1 : 0);
+            return (
+              <span key={wordIndex} className="affiliate-title-word-wrap">
+                <span className="affiliate-title-word">
+                  {Array.from(word).map((character, characterIndex) => (
+                    <span
+                      key={characterIndex}
+                      className="affiliate-title-character"
+                      style={{ animationDelay: `${(characterOffset + characterIndex) * 37}ms` }}
+                    >
+                      {character}
+                    </span>
+                  ))}
+                </span>
+                {wordIndex < words.length - 1 ? " " : ""}
+              </span>
+            );
+          })}</h1>
           <p className="mt-6 max-w-2xl text-sm leading-7 text-[#d4e0d5] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
           <div className="affiliate-unified-card mt-9 flex w-full max-w-2xl flex-col items-center rounded-[2rem] border border-white/10 bg-white/[.07] p-7 text-center shadow-2xl shadow-black/15 backdrop-blur sm:p-9">
             <div className="affiliate-handshake-emblem relative grid h-[76px] w-[76px] place-items-center rounded-full border border-[#e7c96e]/45 bg-[radial-gradient(circle_at_35%_25%,rgba(255,255,255,.16),rgba(231,201,110,.08)_55%,rgba(231,201,110,.02))] text-[#f3d889] shadow-[0_10px_30px_rgba(0,0,0,.18)]"><span className="absolute inset-[6px] rounded-full border border-[#e7c96e]/20"/><Handshake size={32} strokeWidth={1.65}/></div>
