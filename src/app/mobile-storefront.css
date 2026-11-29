@@ -3297,3 +3297,74 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
   .affiliate-page .affiliate-model-card,
   .affiliate-page .affiliate-form-card input{transition:none!important;}
 }
+
+
+/* Unified affiliate hero: one centred invitation and one shared programme path. */
+.affiliate-page .affiliate-hero{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(231,201,110,.15),transparent 40%),
+    radial-gradient(circle at 8% 92%,rgba(63,135,91,.2),transparent 34%),
+    linear-gradient(135deg,#102b20 0%,#173f2e 55%,#0d3022 100%);
+}
+.affiliate-page .affiliate-unified-card{
+  border-color:rgba(231,201,110,.2);
+  box-shadow:0 28px 70px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.09);
+}
+@media(max-width:639px){
+  .affiliate-page .affiliate-hero{padding:42px 16px 40px!important;}
+  .affiliate-page .affiliate-hero__inner{gap:0!important;}
+  .affiliate-page .affiliate-hero__title{
+    max-width:100%!important;
+    margin-top:20px!important;
+    font-size:clamp(30px,8.2vw,37px)!important;
+    line-height:1.08!important;
+    text-align:center!important;
+  }
+  .affiliate-page .affiliate-hero__inner>p{
+    max-width:100%;
+    margin-top:16px!important;
+    font-size:12px!important;
+    line-height:1.7!important;
+    text-align:center!important;
+  }
+  .affiliate-page .affiliate-unified-card{
+    display:flex!important;
+    flex-direction:column!important;
+    gap:0!important;
+    margin-top:23px!important;
+    padding:22px 18px!important;
+    border-radius:23px!important;
+    text-align:center!important;
+  }
+  .affiliate-page .affiliate-unified-card>div:first-child{
+    width:52px!important;
+    height:52px!important;
+    border-radius:17px!important;
+  }
+  .affiliate-page .affiliate-unified-card>div:first-child svg{width:24px;height:24px;}
+  .affiliate-page .affiliate-unified-card h2{
+    font-size:18px!important;
+    line-height:1.2!important;
+  }
+  .affiliate-page .affiliate-unified-card>p:last-child{
+    font-size:11px!important;
+    line-height:1.65!important;
+  }
+  .affiliate-page .affiliate-hero__actions{
+    display:grid!important;
+    width:100%;
+    grid-template-columns:1fr!important;
+    gap:9px!important;
+    margin-top:21px!important;
+  }
+  .affiliate-page .affiliate-hero__actions a{
+    width:100%;
+    min-height:47px!important;
+    justify-content:center!important;
+    font-size:11px!important;
+  }
+  .affiliate-page .affiliate-hero__inner>p:last-child{
+    margin-top:14px!important;
+    font-size:10px!important;
+  }
+}

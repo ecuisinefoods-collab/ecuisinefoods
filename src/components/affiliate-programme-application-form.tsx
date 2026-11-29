@@ -24,7 +24,6 @@ export function AffiliateProgrammeApplicationForm() {
   const [confirmPassword,setConfirmPassword]=useState("");
   const [phone,setPhone]=useState("");
   const [location,setLocation]=useState("");
-  const [model,setModel]=useState<"reseller"|"commission">("reseller");
   const [website,setWebsite]=useState("");
   const [accepted,setAccepted]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -48,7 +47,7 @@ export function AffiliateProgrammeApplicationForm() {
       email:email.trim().toLowerCase(),
       phone:phone.trim(),
       location:location.trim() || null,
-      requested_model:model,
+      requested_model:"both",
       responsibilities_accepted:true,
       responsibilities_version:RESPONSIBILITIES_VERSION,
       responsibilities_accepted_at:new Date().toISOString()
@@ -69,20 +68,7 @@ export function AffiliateProgrammeApplicationForm() {
   return <form onSubmit={submit} className="affiliate-form-card rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
     <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Create your affiliate account</p>
     <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the Affiliate Program</h2>
-    <p className="mt-2 text-xs leading-6 text-[#748277]">Choose your preferred affiliate model, create your sign-in details and review the responsibilities before registering. Final commercial terms are confirmed after approval.</p>
-    <fieldset className="mt-6 grid gap-3 sm:grid-cols-2">
-      <legend className="mb-3 text-xs font-bold text-[#405648]">Preferred affiliate model</legend>
-      <label className={`cursor-pointer rounded-2xl border p-4 ${model==="reseller"?"border-[#2f7650] bg-[#f0f6ee]":"border-[#dce5db] bg-white"}`}>
-        <input type="radio" name="affiliate-model" value="reseller" checked={model==="reseller"} onChange={()=>setModel("reseller")} className="mr-2 accent-[#0b6849]"/>
-        <span className="text-sm font-extrabold text-[#294232]">Reseller</span>
-        <span className="mt-2 block text-xs leading-5 text-[#718174]">Acquire stock through an authorised source and earn from the difference between your acquisition price and selling price.</span>
-      </label>
-      <label className={`cursor-pointer rounded-2xl border p-4 ${model==="commission"?"border-[#2f7650] bg-[#f0f6ee]":"border-[#dce5db] bg-white"}`}>
-        <input type="radio" name="affiliate-model" value="commission" checked={model==="commission"} onChange={()=>setModel("commission")} className="mr-2 accent-[#0b6849]"/>
-        <span className="text-sm font-extrabold text-[#294232]">Commission-based</span>
-        <span className="mt-2 block text-xs leading-5 text-[#718174]">Promote products, refer customers and earn commission on eligible sales after payment and management verification, subject to agreed terms.</span>
-      </label>
-    </fieldset>
+    <p className="mt-2 text-xs leading-6 text-[#748277]">Create one account for access to both product reselling and customer referrals. Set up your sign-in details and review the responsibilities before registering. Programme terms are confirmed after approval.</p>
     <div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-xs font-bold text-[#405648]">Full name *
         <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5db] bg-[#fbfcfa] px-4 py-3 text-sm font-normal text-[#203b2b] outline-none focus:border-[#4c805b]" placeholder="Your full name"/>
