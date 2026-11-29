@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import {
   BookOpen, CheckCircle2, ClipboardList, Copy, LayoutDashboard, Link2, LoaderCircle, LogOut,
-  MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Send, Settings, ShieldCheck, Users, Wallet,
+  MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -14,6 +14,8 @@ type Member = {
   affiliate_model: "reseller" | "commission" | "both";
   level: string;
   status: string;
+  application_id: string | null;
+  self_deactivated_at: string | null;
   programme_start_date: string;
 };
 type Application = {
@@ -122,6 +124,8 @@ export default function AffiliatePortalPage() {
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
   const [payout, setPayout] = useState<Payout>(null);
   const [payoutForm, setPayoutForm] = useState({ bank_name: "", account_name: "", account_number: "" });
+  const [profileName, setProfileName] = useState("");
+  const [profileNameDraft, setProfileNameDraft] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -129,6 +133,7 @@ export default function AffiliatePortalPage() {
   const [notice, setNotice] = useState("");
   const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "community" | "payout" | "guidelines" | "account">("overview");
   const [showDeactivateConfirmation, setShowDeactivateConfirmation] = useState(false);
+  const [showReactivateConfirmation, setShowReactivateConfirmation] = useState(false);
 
   const [saleDate, setSaleDate] = useState(today());
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -192,7 +197,7 @@ export default function AffiliatePortalPage() {
 
     const { data: currentMember, error: memberError } = await supabase
       .from("affiliate_program_members")
-      .select("id,affiliate_code,affiliate_model,level,status,programme_start_date")
+      .select("id,application_id,affiliate_code,affiliate_model,level,status,self_deactivated_at,programme_start_date")
       .eq("user_id", session.user.id)
       .maybeSingle();
 
@@ -220,6 +225,8 @@ export default function AffiliatePortalPage() {
         }
         if (application) {
           setApplicant(application as Application);
+          setProfileName(application.full_name);
+          setProfileNameDraft(application.full_name);
           setMember(null);
           setLoading(false);
           return;
@@ -233,6 +240,25 @@ export default function AffiliatePortalPage() {
 
     setApplicant(null);
     setMember(currentMember as Member);
+
+    const profileResult = currentMember.application_id
+      ? await supabase.from("affiliate_program_applications")
+        .select("full_name")
+        .eq("id", currentMember.application_id)
+        .eq("user_id", session.user.id)
+        .maybeSingle()
+      : await supabase.from("affiliate_program_applications")
+        .select("full_name")
+        .eq("user_id", session.user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+    if (profileResult.error) {
+      setError("Your affiliate profile name could not be loaded. Please refresh or contact programme support.");
+    }
+    const ownName = profileResult.data?.full_name || "";
+    setProfileName(ownName);
+    setProfileNameDraft(ownName);
 
     if (currentMember.status !== "active") {
       const { data: actions } = await supabase
@@ -515,6 +541,50 @@ export default function AffiliatePortalPage() {
     setBusy(false);
   }
 
+  async function saveAffiliateName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    const normalizedName = profileNameDraft.trim().replace(/\\s+/g, " ");
+    if (normalizedName.length < 2 || normalizedName.length > 160) {
+      setError("Enter a name between 2 and 160 characters.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { data, error: saveError } = await supabase.rpc("affiliate_program_update_own_name", {
+      p_full_name: normalizedName,
+    });
+    if (saveError) {
+      setError(saveError.message);
+    } else {
+      const savedName = typeof data === "string" ? data : normalizedName;
+      setProfileName(savedName);
+      setProfileNameDraft(savedName);
+      setNotice("Your name has been updated and will appear in the affiliate management roster and leaderboard.");
+    }
+    setBusy(false);
+  }
+
+  async function reactivateMembership() {
+    if (!supabase || !member || !member.self_deactivated_at) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: reactivateError } = await supabase.rpc("affiliate_program_reactivate_own_account");
+    if (reactivateError) {
+      setError(reactivateError.message);
+      setBusy(false);
+      return;
+    }
+    setShowReactivateConfirmation(false);
+    setLoading(true);
+    await load();
+    setActiveSection("account");
+    setNotice("Your membership is active again. You can continue using your affiliate dashboard.");
+    setBusy(false);
+  }
+
   async function savePayout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
@@ -640,7 +710,44 @@ export default function AffiliatePortalPage() {
           </header>
           <div className="mt-6 flex justify-center"><ShieldCheck size={28} className="text-[#d7b96f]"/></div>
           <h1 className="mt-3 text-center text-lg font-black">Your access is {label(member.status).toLowerCase()}.</h1>
-          <p className="mt-2 text-center text-[10px] leading-5 text-[#999]">Your membership status has changed following programme review. See any note below or contact the programme team.</p>
+          <p className="mt-2 text-center text-[10px] leading-5 text-[#999]">
+            {member.self_deactivated_at
+              ? "You chose to deactivate your affiliate membership. You can reactivate it yourself below whenever you are ready to return."
+              : "Your membership status was set by programme management. A management-imposed restriction cannot be reversed from the member dashboard. Contact programme support for assistance."}
+          </p>
+
+          {member.status !== "suspended" && member.status !== "exited" && (
+            <div className="mt-4 rounded-xl border border-[#303030] bg-[#080808] p-3">
+              <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Your profile</p>
+              <form onSubmit={saveAffiliateName} className="mt-3 space-y-2">
+                <label className="block text-[10px] font-bold text-[#ddd]">Full name
+                  <input required minLength={2} maxLength={160} value={profileNameDraft} onChange={event => setProfileNameDraft(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white"/>
+                </label>
+                <button disabled={busy} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#555] px-4 py-2 text-[10px] font-black text-white disabled:opacity-50">
+                  {busy ? <LoaderCircle size={13} className="animate-spin"/> : <Save size={13}/>}Save name
+                </button>
+              </form>
+            </div>
+          )}
+
+          {member.self_deactivated_at && (
+            <div className="mt-4 rounded-xl border border-[#315b43] bg-[#0b170e] p-3">
+              <p className="text-[10px] font-black text-white">Reactivate your membership</p>
+              <p className="mt-1 text-[9px] leading-5 text-[#b5c8b9]">Your previous affiliate records remain available when you return. Reactivation restores your access; it does not erase past activity or guarantee any pending reward.</p>
+              {!showReactivateConfirmation ? (
+                <button type="button" onClick={() => { setShowReactivateConfirmation(true); setError(""); }} className="mt-3 min-h-10 w-full rounded-lg bg-white px-4 py-2.5 text-[10px] font-black text-black">Reactivate my account</button>
+              ) : (
+                <div className="mt-3 rounded-lg border border-[#49634d] bg-[#08110a] p-3">
+                  <p className="text-[10px] font-bold text-white">Confirm that you want to return to the programme?</p>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" onClick={() => setShowReactivateConfirmation(false)} disabled={busy} className="min-h-10 flex-1 rounded-lg border border-[#444] px-3 py-2 text-[9px] font-bold text-white">Not now</button>
+                    <button type="button" onClick={() => void reactivateMembership()} disabled={busy} className="min-h-10 flex-1 rounded-lg bg-white px-3 py-2 text-[9px] font-black text-black disabled:opacity-50">{busy ? <LoaderCircle size={13} className="animate-spin"/> : "Confirm reactivation"}</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="mt-4 space-y-2">
             {complianceActions.length ? complianceActions.map(action => (
               <article key={action.id} className="rounded-lg border border-[#333] bg-black p-3">
@@ -982,20 +1089,31 @@ export default function AffiliatePortalPage() {
         {activeSection === "account" && (
           <section className="mt-4 mx-auto max-w-2xl">
             <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Account settings</p>
-            <h1 className="mt-1 text-lg font-black text-white">Membership & access</h1>
+            <h1 className="mt-1 text-lg font-black text-white">Profile, membership & access</h1>
+            <form onSubmit={saveAffiliateName} className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-4">
+              <h2 className="text-sm font-black text-white">Your display name</h2>
+              <p className="mt-1 text-[9px] leading-5 text-[#999]">This name appears in your affiliate profile, the management roster and the monthly leaderboard.</p>
+              <label className="mt-3 block text-[10px] font-bold text-[#ddd]">Full name
+                <input required minLength={2} maxLength={160} value={profileNameDraft} onChange={event => setProfileNameDraft(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white"/>
+              </label>
+              <button disabled={busy} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[10px] font-black text-black disabled:opacity-50">
+                {busy ? <LoaderCircle size={13} className="animate-spin"/> : <Save size={13}/>}Save name
+              </button>
+              {profileName && <p className="mt-2 text-[9px] text-[#777]">Current saved name: {profileName}</p>}
+            </form>
             <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div><p className="text-[8px] font-bold uppercase tracking-wide text-[#888]">Membership status</p><p className="mt-1 text-sm font-black text-white">Active</p></div>
                 <span className="rounded-full border border-[#315b43] bg-[#0b170e] px-3 py-1 text-[8px] font-black uppercase tracking-wider text-[#b9e3c4]">Active</span>
               </div>
-              <p className="mt-3 text-[10px] leading-5 text-[#aaa]">You can deactivate your affiliate membership whenever you choose. Deactivation immediately ends access to affiliate tools. Your sales, payout and programme history will be retained for business, verification and financial recordkeeping.</p>
+              <p className="mt-3 text-[10px] leading-5 text-[#aaa]">You can deactivate your affiliate membership whenever you choose. Deactivation immediately ends access to affiliate tools. Your sales, payout and programme history will be retained for business, verification and financial recordkeeping. When you later sign in, you can reactivate this account yourself unless programme management has separately imposed a restriction.</p>
               <p className="mt-2 text-[10px] leading-5 text-[#888]">If you want to permanently erase personal information, contact the programme team so the request can be reviewed against outstanding payments and legal recordkeeping requirements.</p>
               {!showDeactivateConfirmation ? (
                 <button type="button" onClick={() => { setShowDeactivateConfirmation(true); setError(""); setNotice(""); }} className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-[#704040] bg-[#180d0d] px-4 py-2.5 text-[10px] font-black text-[#f0b6b6] hover:bg-[#241010] focus-visible:outline-none focus-visible:ring-0">Deactivate my membership</button>
               ) : (
                 <div className="mt-4 rounded-lg border border-[#704040] bg-[#150b0b] p-3">
                   <p className="text-[11px] font-black text-white">Are you sure you want to deactivate?</p>
-                  <p className="mt-1 text-[9px] leading-5 text-[#bbb]">Your affiliate access will end immediately. You will need the programme team to reactivate your membership.</p>
+                  <p className="mt-1 text-[9px] leading-5 text-[#bbb]">Your affiliate access will end immediately. You can reactivate a voluntary deactivation yourself from the member-access screen the next time you sign in.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" onClick={() => setShowDeactivateConfirmation(false)} disabled={busy} className="min-h-10 rounded-lg border border-[#444] px-4 py-2 text-[10px] font-bold text-white">Keep my account</button>
                     <button type="button" onClick={() => void deactivateMembership()} disabled={busy} className="min-h-10 rounded-lg bg-white px-4 py-2 text-[10px] font-black text-black disabled:opacity-50">{busy ? <LoaderCircle size={13} className="animate-spin"/> : "Confirm deactivation"}</button>
