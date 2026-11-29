@@ -962,7 +962,7 @@
   .site-header .site-header-main-row{
     display:grid!important;
     grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
-    grid-template-areas:"brand brand actions" "search search search"!important;
+    grid-template-areas:". brand actions" "search search search"!important;
     align-items:center!important;
     column-gap:8px!important;
     row-gap:8px!important;
