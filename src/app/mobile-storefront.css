@@ -3617,3 +3617,75 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 @media(prefers-reduced-motion:reduce){
   .affiliate-registration-page a{transition:none!important;}
 }
+
+
+/* Affiliate programme: elevated black-and-gold editorial hero. */
+.affiliate-page .affiliate-hero{
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(191,155,78,.16),transparent 42%),
+    radial-gradient(ellipse at 4% 100%,rgba(255,255,255,.055),transparent 35%),
+    radial-gradient(ellipse at 100% 78%,rgba(143,116,65,.09),transparent 32%),
+    linear-gradient(135deg,#080a09 0%,#111412 48%,#090b0a 100%)!important;
+}
+.affiliate-page .affiliate-hero:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.32;
+  background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.025) 48%,transparent 72%);
+}
+.affiliate-page .affiliate-hero__eyebrow{
+  border-color:rgba(215,185,112,.42)!important;
+  background:rgba(255,255,255,.045)!important;
+  color:#e7d4a5!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.affiliate-page .affiliate-hero__title{
+  color:#fffdf7!important;
+  text-shadow:0 3px 28px rgba(0,0,0,.32);
+}
+.affiliate-page .affiliate-hero__inner>p{
+  color:#c4c6c1!important;
+}
+.affiliate-page .affiliate-unified-card{
+  border:1px solid rgba(214,183,112,.27)!important;
+  background:linear-gradient(145deg,rgba(39,42,38,.88),rgba(21,24,22,.94))!important;
+  box-shadow:0 30px 85px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.075)!important;
+  backdrop-filter:blur(18px);
+}
+.affiliate-page .affiliate-handshake-emblem{
+  border-color:rgba(218,190,126,.55)!important;
+  background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.13),rgba(193,159,91,.12) 56%,rgba(193,159,91,.035))!important;
+  color:#e7cf97!important;
+}
+.affiliate-page .affiliate-handshake-emblem>span{
+  border-color:rgba(218,190,126,.27)!important;
+}
+.affiliate-page .affiliate-unified-card>p:first-of-type{
+  color:#d8bd80!important;
+}
+.affiliate-page .affiliate-unified-card h2{
+  color:#fffdf7!important;
+}
+.affiliate-page .affiliate-unified-card>p:last-child{
+  color:#c2c5be!important;
+}
+.affiliate-page .affiliate-hero__actions>a:last-child{
+  border-color:rgba(255,255,255,.25)!important;
+  background:rgba(255,255,255,.055)!important;
+  color:#f8f6ef!important;
+}
+.affiliate-page .affiliate-hero__actions>a:last-child:hover{
+  background:rgba(255,255,255,.11)!important;
+}
+@media(max-width:639px){
+  .affiliate-page .affiliate-hero{
+    padding-top:39px!important;
+    padding-bottom:36px!important;
+  }
+  .affiliate-page .affiliate-unified-card{
+    background:linear-gradient(145deg,rgba(38,41,37,.96),rgba(18,21,19,.98))!important;
+  }
+}
