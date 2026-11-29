@@ -2925,3 +2925,68 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 @media(prefers-reduced-motion:reduce){
  .ec-cart-continue-link,.ec-cart-continue-link svg,.ec-cart-explore-link,.ec-cart-explore-link__icon{transition:none;}
 }
+
+
+/* Footer signature: keep the brand name present while supporting phrases animate beneath it. */
+.ec-footer-script-stage{
+  height:104px;
+}
+.ec-footer-script-line--brand{
+  position:relative;
+  inset:auto;
+  display:flex;
+  width:100%;
+  height:58px;
+  opacity:1;
+  clip-path:inset(0 0 0 0);
+  animation:ec-footer-brand-write 2.8s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes ec-footer-brand-write{
+  0%{opacity:.35;clip-path:inset(0 100% 0 0);transform:translateX(-5px);}
+  100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateX(0);}
+}
+.ec-footer-script-line--feel,
+.ec-footer-script-line--tagline,
+.ec-footer-script-line--thought{
+  inset:auto;
+  top:60px;
+  right:0;
+  bottom:auto;
+  left:0;
+  height:34px;
+  font-size:clamp(16px,1.7vw,22px);
+  animation:ec-footer-support-rotate 21s ease-in-out infinite both;
+}
+.ec-footer-script-line--feel{animation-delay:0s;}
+.ec-footer-script-line--tagline{animation-delay:7s;}
+.ec-footer-script-line--thought{animation-delay:14s;}
+@keyframes ec-footer-support-rotate{
+  0%,4%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(4px);}
+  12%,25%{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0);}
+  30%,100%{opacity:0;clip-path:inset(0 0 0 100%);transform:translateY(-3px);}
+}
+@media(max-width:639px){
+  .ec-footer-script-stage{height:92px;width:100%;}
+  .ec-footer-script-line--brand{height:52px;font-size:clamp(25px,7vw,32px);}
+  .ec-footer-script-line--feel,
+  .ec-footer-script-line--tagline,
+  .ec-footer-script-line--thought{
+    top:53px;
+    height:31px;
+    font-size:clamp(15px,4vw,19px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .ec-footer-script-line--brand{
+    animation:none;
+    opacity:1;
+    clip-path:none;
+    transform:none;
+  }
+  .ec-footer-script-line--feel,
+  .ec-footer-script-line--tagline,
+  .ec-footer-script-line--thought{
+    animation:none;
+    opacity:0;
+  }
+}
