@@ -3835,3 +3835,72 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     opacity: 0 !important;
   }
 }
+
+
+/* Affiliate page: premium charcoal-and-champagne header to bridge into the dark hero. */
+.affiliate-page .site-header {
+  border-bottom: 1px solid rgba(211,180,111,.34)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(207,174,103,.13),transparent 55%),
+    linear-gradient(112deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+.affiliate-page .site-header .brand-lockup .brand-emblem {
+  border-color:#d9bd7b!important;
+  background:linear-gradient(145deg,#9b7b3e,#d7bd7e)!important;
+  color:#171811!important;
+}
+.affiliate-page .site-header .brand-lockup > span:last-child > span:first-child {
+  color:#fffaf0!important;
+}
+.affiliate-page .site-header .brand-lockup > span:last-child > span:last-child {
+  color:#d9bd7b!important;
+}
+.affiliate-page .site-header .brand-lockup img {
+  padding:4px 7px;
+  border-radius:9px;
+  background:#f7f2e7;
+}
+.affiliate-page .site-header .site-header-desktop-nav {
+  border-color:rgba(211,180,111,.18)!important;
+  color:#e8dfcb!important;
+}
+.affiliate-page .site-header .site-header-desktop-nav .nav-link {
+  color:#e8dfcb!important;
+}
+.affiliate-page .site-header .site-header-desktop-nav .nav-link:hover {
+  color:#e6c981!important;
+}
+.affiliate-page .affiliate-community-rotator {
+  position:relative;
+  width:100%;
+}
+.affiliate-page .affiliate-community-rotator__message {
+  animation:affiliate-community-message-in .65s cubic-bezier(.2,.7,.25,1) both;
+  text-shadow:0 2px 16px rgba(218,190,126,.16);
+}
+@keyframes affiliate-community-message-in {
+  from { opacity:0; transform:translateY(8px); filter:blur(3px); }
+  to { opacity:1; transform:translateY(0); filter:blur(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .affiliate-page .affiliate-community-rotator__message {
+    animation:none!important;
+  }
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header {
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(207,174,103,.12),transparent 60%),
+      linear-gradient(112deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+  }
+  .affiliate-page .affiliate-community-rotator {
+    min-height:44px;
+    margin-top:20px!important;
+    padding-inline:8px;
+  }
+  .affiliate-page .affiliate-community-rotator__message {
+    font-size:12px;
+    line-height:1.5;
+  }
+}
