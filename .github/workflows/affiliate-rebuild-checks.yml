@@ -84,7 +84,8 @@ jobs:
             supabase/migrations/20261129220316_affiliate_successful_referral_points.sql \
             supabase/migrations/20261129220812_affiliate_monthly_competition_scoring.sql \
             supabase/migrations/20261129230000_affiliate_manager_points_leaderboard_and_evidence_policy.sql \
-            supabase/migrations/20261129235000_affiliate_self_deactivation.sql
+            supabase/migrations/20261129235000_affiliate_self_deactivation.sql \
+            supabase/migrations/20261129235500_affiliate_self_deactivation_rpc_hardening.sql
           do
             echo "Applying $migration"
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
