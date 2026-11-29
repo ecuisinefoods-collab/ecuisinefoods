@@ -137,4 +137,5 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
       </div>
     </section>
 
-  </main>;\n}\n
+  </main>;
+}
