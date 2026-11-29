@@ -38,6 +38,7 @@ export function ProductPurchasePanel({productId,productName,productImage,variant
         ?cart.map(item=>item.variant_id===current.id?{...item,qty:item.qty+safeQty,price:getEffectivePrice(current),original_price:Number(current.price),stock_quantity:current.stock_quantity,image_url:productImage}:item)
         :[...cart,{variant_id:current.id,product_id:productId,name:productName,pack_size:current.pack_size,price:getEffectivePrice(current),original_price:Number(current.price),qty:safeQty,stock_quantity:current.stock_quantity,image_url:productImage}];
       localStorage.setItem(KEY,JSON.stringify(next));
+      window.dispatchEvent(new Event("ecuisine-cart-updated"));
       setCartItems(next);
       setStorageError("");
       setAskCheckout(true);
