@@ -3,6 +3,7 @@ import { ArrowRight, ChevronRight, Facebook, Instagram, MessageCircle, Music2, S
 import { supabase } from "@/lib/supabase";
 import { ProductCatalog } from "@/components/product-catalog";
 import { SiteHeader } from "@/components/site-header";
+import { HomeHeroVideoPlaylist } from "@/components/home-hero-video-playlist";
 
 type Variant = {
   id: string; pack_size: string; price: number; sale_price: number | null;
@@ -17,7 +18,7 @@ type Product = {
 };
 type StoreConfig = {
   announcement: string; hero_eyebrow: string; hero_title: string; hero_highlight: string;
-  hero_description: string; hero_video_url: string; hero_video_fallback_url: string;
+  hero_description: string; hero_video_url: string; hero_video_urls?: string[]; hero_video_fallback_url: string;
   hero_primary_cta: string; hero_secondary_cta: string; promise_title: string;
   promise_description: string; quote: string; quote_attribution: string;
   social_facebook: string; social_instagram: string; social_tiktok: string;
@@ -32,6 +33,7 @@ const defaults: StoreConfig = {
   hero_highlight: "Better Living.",
   hero_description: "Discover thoughtful food choices, shop your favourites and enjoy convenient home delivery and collection options at checkout.",
   hero_video_url: "",
+  hero_video_urls: [],
   hero_video_fallback_url: "",
   hero_primary_cta: "Shop the collection",
   hero_secondary_cta: "Discover our story",
@@ -98,7 +100,9 @@ export default async function HomePage() {
   ).slice(0, 8);
   const newArrivals = latest.filter(product => !featured.some(item => item.id === product.id));
   const liveCategories = Array.from(new Set(products.map(product => product.category).filter(Boolean)));
-  const videoEnabled = Boolean(config.hero_video_url?.trim());
+  const heroVideoUrls = Array.isArray(config.hero_video_urls) ? config.hero_video_urls.filter((url): url is string => typeof url === "string" && /^https?:\\/\\//i.test(url.trim())).map(url => url.trim()) : [];
+  if (!heroVideoUrls.length && config.hero_video_url?.trim()) heroVideoUrls.push(config.hero_video_url.trim());
+  const videoEnabled = heroVideoUrls.length > 0;
 
   return (
     <main className="ec-storefront min-h-screen overflow-hidden bg-white text-[#21382b]">
@@ -108,14 +112,7 @@ export default async function HomePage() {
         {config.hero_video_fallback_url && (
           <div className="ec-hero-fallback absolute inset-0" style={{ backgroundImage: `url("${config.hero_video_fallback_url}")` }} />
         )}
-        {videoEnabled && (
-          <video
-            className="ec-hero-video absolute inset-0 h-full w-full object-cover"
-            src={config.hero_video_url}
-            poster={config.hero_video_fallback_url || undefined}
-            autoPlay muted loop playsInline preload="auto" aria-hidden="true"
-          />
-        )}
+        {videoEnabled && <HomeHeroVideoPlaylist videos={heroVideoUrls} poster={config.hero_video_fallback_url || undefined} />}
         <div className="ec-hero-overlay absolute inset-0" />
         <div className="ec-hero-orb ec-hero-orb-one absolute -left-24 top-12 h-72 w-72 rounded-full" />
         <div className="ec-hero-orb ec-hero-orb-two absolute -right-20 bottom-0 h-80 w-80 rounded-full" />
