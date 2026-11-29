@@ -5262,3 +5262,93 @@ body:has(.affiliate-registration-page),
 .affiliate-registration-page .affiliate-responsibilities p {
   color:#bdbdbd!important;
 }
+
+
+/* Affiliate registration v6: black fields and readable white labels across idle and active states. */
+#affiliate-registration-form,
+#affiliate-registration-form .affiliate-form-card,
+#affiliate-registration-form .affiliate-responsibilities,
+#affiliate-registration-form .affiliate-guideline-status,
+#affiliate-registration-form .affiliate-registration-details-heading,
+#affiliate-registration-form .affiliate-registration-fields,
+#affiliate-registration-form .affiliate-registration-fields label,
+#affiliate-registration-form .affiliate-field-label,
+#affiliate-registration-form .affiliate-registration-accept,
+#affiliate-registration-form .affiliate-registration-notice {
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+  color:#fff!important;
+}
+#affiliate-registration-form .affiliate-registration-details-heading {
+  border-color:#555!important;
+  min-height:46px!important;
+}
+#affiliate-registration-form .affiliate-registration-details-heading h2 {
+  color:#fff!important;
+  background:transparent!important;
+  opacity:1!important;
+  font-size:18px!important;
+  font-weight:800!important;
+}
+#affiliate-registration-form .affiliate-field-label,
+#affiliate-registration-form .affiliate-field-label span {
+  color:#fff!important;
+}
+#affiliate-registration-form input:not([type="checkbox"]),
+#affiliate-registration-form input:not([type="checkbox"]):hover,
+#affiliate-registration-form input:not([type="checkbox"]):active,
+#affiliate-registration-form input:not([type="checkbox"]):focus,
+#affiliate-registration-form input:not([type="checkbox"]):focus-visible,
+#affiliate-registration-form input:not([type="checkbox"]):autofill,
+#affiliate-registration-form input:not([type="checkbox"]):-webkit-autofill,
+#affiliate-registration-form input:not([type="checkbox"]):-webkit-autofill:hover,
+#affiliate-registration-form input:not([type="checkbox"]):-webkit-autofill:focus,
+#affiliate-registration-form input:not([type="checkbox"]):-webkit-autofill:active {
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+  border:1px solid #555!important;
+  caret-color:#fff!important;
+  box-shadow:inset 0 0 0 1000px #000!important;
+  -webkit-box-shadow:inset 0 0 0 1000px #000!important;
+  color-scheme:dark!important;
+  opacity:1!important;
+}
+#affiliate-registration-form input:not([type="checkbox"])::placeholder {
+  color:#bdbdbd!important;
+  -webkit-text-fill-color:#bdbdbd!important;
+  opacity:1!important;
+}
+#affiliate-registration-form .affiliate-guidelines-open {
+  background:#c62828!important;
+  color:#fff!important;
+}
+.affiliate-guidelines-backdrop,
+.affiliate-guidelines-dialog,
+.affiliate-guidelines-dialog header,
+.affiliate-guidelines-dialog footer,
+.affiliate-guidelines-scroll,
+.affiliate-guidelines-dialog .rounded-xl {
+  background-color:#000!important;
+  color:#fff!important;
+}
+.affiliate-guidelines-scroll {
+  max-height:min(68vh,680px);
+  scrollbar-color:#555 #000;
+}
+.affiliate-guidelines-dialog button:focus-visible,
+#affiliate-registration-form button:focus-visible {
+  outline:2px solid #fff!important;
+  outline-offset:3px!important;
+}
+@media(max-width:639px) {
+  .affiliate-guidelines-backdrop { align-items:flex-end!important; padding:8px!important; }
+  .affiliate-guidelines-dialog { max-height:94svh!important; border-radius:18px 18px 12px 12px!important; }
+  .affiliate-guidelines-scroll { max-height:calc(94svh - 176px)!important; padding:15px!important; }
+  #affiliate-registration-form .affiliate-registration-details-heading h2 { font-size:16px!important; }
+}
