@@ -624,3 +624,63 @@
   .admin-dashboard-hero-actions { grid-template-columns: minmax(0,1fr) !important; }
   .admin-dashboard-metrics { grid-template-columns: minmax(0,1fr) !important; }
 }
+
+/* Homepage refinement: a tighter mobile hero and a cleaner first-screen message. */
+@media (max-width: 639px) {
+  .ec-storefront .ec-home-hero .max-w-7xl {
+    padding: 24px 17px 23px !important;
+  }
+  .ec-storefront .ec-hero-copy {
+    max-width: 100%;
+  }
+  .ec-storefront .ec-hero-eyebrow {
+    padding: 7px 10px;
+    font-size: 7px;
+    line-height: 1.25;
+    letter-spacing: .105em;
+  }
+  .ec-storefront .ec-hero-title {
+    width: 100%;
+    max-width: none;
+    margin-top: 13px !important;
+    font-size: clamp(1.65rem, 8vw, 2.1rem) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.055em !important;
+    text-wrap: balance;
+  }
+  .ec-storefront .ec-hero-title .ec-typewriter-line {
+    display: block;
+    white-space: nowrap;
+  }
+  .ec-storefront .ec-hero-description {
+    max-width: 31rem;
+    margin-top: 11px !important;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+  .ec-storefront .ec-home-hero .mt-7.flex {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+    gap: 8px;
+    margin-top: 15px !important;
+  }
+  .ec-storefront .ec-home-hero .mt-7.flex > a {
+    min-width: 0;
+    min-height: 41px;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 7px;
+    border-radius: 11px;
+    font-size: 9px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .ec-storefront .ec-home-hero .mt-7.flex > a svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+  }
+  .ec-storefront .ec-hero-proof {
+    display: none !important;
+  }
+}
