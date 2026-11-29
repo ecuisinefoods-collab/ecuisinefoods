@@ -5128,3 +5128,6 @@ body:has(.affiliate-registration-page) { background:#050505!important; }
     line-height:1.6!important;
   }
 }
+
+/* Preserve the requested mixed-case text in the registration header placeholder. */
+.affiliate-registration-page .affiliate-registration-placeholder { text-transform:none!important; letter-spacing:.04em!important; }
