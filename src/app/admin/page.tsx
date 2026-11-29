@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import {
   Activity, BarChart3, ChevronRight, CircleDollarSign, ClipboardList,
-  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
+  LogOut, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
 } from "lucide-react";
 
 type AdminProfile = {
@@ -195,14 +195,13 @@ export default function AdminPage() {
     { label: "Applications & approvals", description: "Review new applicants and activate approved members.", href: "/admin/affiliates", icon: Users },
     { label: "Team & account controls", description: "Manage affiliate follow-ups, restrictions and account history.", href: "/admin/affiliate-manager#affiliate-account-controls", icon: ShieldCheck },
     { label: "Sales verification", description: "Verify submitted sales, receipts and payment status.", href: "/admin/affiliate-sales", icon: ClipboardList },
-    { label: "Performance & rewards", description: "Manage targets, levels, rewards and affiliate payouts.", href: "/admin/affiliate-performance", icon: BarChart3 },
+    { label: "Performance & rewards", description: "Manage targets, levels and rewards.", href: "/admin/affiliate-performance", icon: BarChart3 },
+    { label: "Payout administration", description: "Review and process approved affiliate payouts.", href: "/admin/affiliate-payouts", icon: Wallet },
+    { label: "Portal & maintenance settings", description: "Manage the affiliate community links and switch member maintenance mode on or off.", href: "/admin/affiliate-community", icon: Settings },
   ];
   const affiliateMoreLinks = [
-    { label: "Payout administration", href: "/admin/affiliate-payouts" },
     { label: "Stock transfers", href: "/admin/affiliate-stock" },
-    { label: "Community & portal settings", href: "/admin/affiliate-community" },
-    { label: "Appeals & history", href: "/admin/affiliate-appeals" },
-    { label: "Team permissions", href: "/admin/team" },
+    { label: "Appeals & account history", href: "/admin/affiliate-appeals" },
   ];
 
   const firstName = profile.display_name?.trim().split(/\s+/)[0] || "there";
