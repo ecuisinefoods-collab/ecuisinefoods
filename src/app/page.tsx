@@ -100,7 +100,7 @@ export default async function HomePage() {
   ).slice(0, 8);
   const newArrivals = latest.filter(product => !featured.some(item => item.id === product.id));
   const liveCategories = Array.from(new Set(products.map(product => product.category).filter(Boolean)));
-  const heroVideoUrls = Array.isArray(config.hero_video_urls) ? config.hero_video_urls.filter((url): url is string => typeof url === "string" && /^https?:\\/\\//i.test(url.trim())).map(url => url.trim()) : [];
+  const heroVideoUrls = Array.isArray(config.hero_video_urls) ? config.hero_video_urls.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url.trim())).map(url => url.trim()) : [];
   if (!heroVideoUrls.length && config.hero_video_url?.trim()) heroVideoUrls.push(config.hero_video_url.trim());
   const videoEnabled = heroVideoUrls.length > 0;
 
