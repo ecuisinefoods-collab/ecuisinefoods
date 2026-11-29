@@ -2992,19 +2992,23 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 }
 
 
-/* Simple, permanent footer wordmark: no script font, colour cycling or animation. */
+/* Refined footer wordmark: understated serif typography, no animation or colour cycling. */
 .ec-store-footer .ec-footer-brand-name{
   display:inline-flex;
   align-items:center;
   min-height:0;
   color:#fff8e9!important;
-  font-family:inherit!important;
-  font-size:clamp(21px,2vw,27px)!important;
+  font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif!important;
+  font-size:clamp(17px,1.55vw,21px)!important;
   font-style:normal!important;
-  font-weight:700!important;
-  letter-spacing:-.035em!important;
-  line-height:1.2!important;
+  font-weight:600!important;
+  letter-spacing:-.018em!important;
+  line-height:1.25!important;
   text-decoration:none!important;
   text-shadow:none!important;
   animation:none!important;
+  transition:opacity .18s ease!important;
+}
+.ec-store-footer .ec-footer-brand-name:hover{
+  opacity:.88;
 }
