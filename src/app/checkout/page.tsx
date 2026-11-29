@@ -22,7 +22,13 @@ export default async function CheckoutRoute() {
   }
 
   return <main className="storefront-glass min-h-screen bg-[#fbfaf7]">
-    <div className="bg-[#173e2d] px-4 py-2 text-center text-xs text-white">Good food, better living</div>
+    <div className="ec-checkout-announcement" aria-label="Helpful checkout information">
+      <span className="ec-checkout-announcement__message">Good Food. Better Living.</span>
+      <span className="ec-checkout-announcement__message">Choose home delivery or an available pickup location.</span>
+      <span className="ec-checkout-announcement__message">Review your order summary before you confirm.</span>
+      <span className="ec-checkout-announcement__message">Need to make a change? You can return to your cart before placing your order.</span>
+      <span className="ec-checkout-announcement__message">Choose online payment or payment on delivery.</span>
+    </div>
     <SiteHeader />
     <CheckoutForm locations={locations} deliveryZones={deliveryZones} />
   </main>;
