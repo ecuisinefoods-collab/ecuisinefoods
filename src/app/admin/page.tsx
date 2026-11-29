@@ -198,7 +198,7 @@ export default function AdminPage() {
     { label: "Targets, levels & rewards", description: "Set monthly targets, manage levels and review leader rewards.", href: "/admin/affiliate-performance", icon: BarChart3 },
     { label: "Payouts & earnings", description: "View private payout details and manage approved affiliate earnings.", href: "/admin/affiliate-payouts", icon: Wallet },
     { label: "Affiliate stock transfers", description: "Record and monitor stock issued to reseller affiliates.", href: "/admin/affiliate-stock", icon: Package },
-    { label: "Community & points", description: "Add WhatsApp/community links and view the fixed monthly scoring rules.", href: "/admin/affiliate-community", icon: Megaphone },
+    { label: "WhatsApp & community links", description: "Add, edit or remove the invite links shown in the affiliate dashboard; review fixed monthly scoring.", href: "/admin/affiliate-community", icon: Megaphone },
     { label: "Appeals & account history", description: "Review affiliate appeals and account actions.", href: "/admin/affiliate-appeals", icon: ShieldCheck },
     { label: "Assign affiliate manager", description: "Invite a manager with a separate login and controlled access permissions.", href: "/admin/team", icon: Users },
   ];
