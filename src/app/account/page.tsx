@@ -300,7 +300,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f7f2] pb-24">
+    <main className="ec-account-page min-h-screen bg-[#f5f7f2] pb-24">
       <section className="relative overflow-hidden bg-gradient-to-br from-[#173e2d] via-[#20553c] to-[#2d6749] px-5 pb-10 pt-8 text-white sm:pb-14 sm:pt-10">
         <div className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full border border-white/10" />
         <div className="relative mx-auto max-w-6xl">
