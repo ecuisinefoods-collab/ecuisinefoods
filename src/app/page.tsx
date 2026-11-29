@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgePercent, CheckCircle2, ChevronRight, Facebook, Headphones, Instagram, MapPin, MessageCircle, Music2, PackageCheck, ShieldCheck, ShoppingBasket, Sparkles, Sprout, Star, Truck, Youtube } from "lucide-react";
+import { ArrowRight, BadgePercent, CheckCircle2, ChevronRight, Facebook, Headphones, Instagram, MessageCircle, Music2, ShieldCheck, ShoppingBasket, Sparkles, Sprout, Star, Truck, Youtube } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ProductCatalog } from "@/components/product-catalog";
 import { PromoCarousel } from "@/components/promo-carousel";
@@ -107,6 +107,7 @@ export default async function HomePage() {
   config.hero_highlight = "live a little better.";
   config.hero_primary_cta = "Shop our products";
   config.hero_secondary_cta = "Our story";
+  config.hero_description = "Thoughtful food choices for everyday living.";
 
   const featured = products.filter(product => product.is_featured).slice(0, 8);
   const discounted = products.filter(hasDiscount).slice(0, 8);
@@ -159,10 +160,7 @@ export default async function HomePage() {
                 {config.hero_secondary_cta} <ChevronRight size={15} />
               </Link>
             </div>
-            <div className="ec-hero-proof mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[10px] font-bold">
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={14} /> Clear product information</span>
-              <span className="inline-flex items-center gap-2"><MapPin size={14} /> Convenient options at checkout</span>
-            </div>
+
           </div>
         </div>
       </section>
@@ -171,28 +169,7 @@ export default async function HomePage() {
         <SalesCounter total={completedProductUnits} historicalBaseline={historicalSalesBaseline} />
       </section>
 
-      <section className="ec-benefit-strip mx-auto grid max-w-7xl grid-cols-2 gap-3 px-5 py-6 sm:grid-cols-3 lg:grid-cols-5 sm:py-8">
-        {[
-          { icon: Truck, title: "Home delivery", detail: "Ask our team about delivery to your area." },
-          { icon: MapPin, title: "Pickup made simple", detail: "Choose an available collection point at checkout" },
-          { icon: ShieldCheck, title: "Shop with confidence", detail: "Clear order status and tracking" },
-          { icon: PackageCheck, title: "Product details", detail: "Pack sizes, prices and stock" },
-          { icon: Headphones, title: "Friendly support", detail: "Speak with our team on WhatsApp" }
-        ].map(item => (
-          <div key={item.title} className="ec-benefit-card flex items-center gap-3 rounded-2xl border bg-white p-3 sm:p-4">
-            <span className="ec-benefit-icon grid h-11 w-11 shrink-0 place-items-center rounded-xl"><item.icon size={20} /></span>
-            <span>
-              <strong className="block text-[11px] font-extrabold sm:text-sm">{item.title}</strong>
-              <small className="mt-1 block text-[10px] leading-4 text-[#849184]">{item.detail}</small>
-              {item.title === "Home delivery" && (
-                <a href="https://wa.me/2348080942328?text=Hello%20eCuisine%2C%20I%20would%20like%20a%20home%20delivery%20quote." target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[10px] font-extrabold text-[#087f5b]">
-                  Ask about delivery <ArrowRight size={11} />
-                </a>
-              )}
-            </span>
-          </div>
-        ))}
-      </section>
+
 
       <section className="mx-auto max-w-7xl px-5 pb-5">
         <div className="ec-section-intro mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -201,17 +178,6 @@ export default async function HomePage() {
         </div>
         <PromoCarousel />
       </section>
-
-      <section className="bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="ec-section-intro flex items-end justify-between gap-4">
-            <div><p className="ec-kicker">Customer favourites</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Best sellers & featured</h2><p className="mt-2 text-sm text-[#748277]">Discover the products currently available in our store.</p></div>
-            <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop all <ArrowRight size={14} /></Link>
-          </div>
-          {featured.length ? <div className="mt-6"><ProductCatalog products={catalog(featured)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><ShoppingBasket size={25} /><strong>Our first collection is taking shape.</strong><span>New products will appear here as they are added to the shop.</span><Link href="/shop">Visit the shop <ArrowRight size={14} /></Link></div>}
-        </div>
-      </section>
-
 
       <section className="ec-category-section py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5">
@@ -243,6 +209,17 @@ export default async function HomePage() {
                 </div>
               ))}
           </div>
+        </div>
+      </section>
+
+
+      <section className="bg-white py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="ec-section-intro flex items-end justify-between gap-4">
+            <div><p className="ec-kicker">Customer favourites</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Best sellers & featured</h2><p className="mt-2 text-sm text-[#748277]">Discover the products currently available in our store.</p></div>
+            <Link href="/shop" className="hidden items-center gap-2 text-xs font-extrabold text-[#087f5b] sm:inline-flex">Shop all <ArrowRight size={14} /></Link>
+          </div>
+          {featured.length ? <div className="mt-6"><ProductCatalog products={catalog(featured)} showToolbar={false} /></div> : <div className="ec-home-empty mt-6"><ShoppingBasket size={25} /><strong>Our first collection is taking shape.</strong><span>New products will appear here as they are added to the shop.</span><Link href="/shop">Visit the shop <ArrowRight size={14} /></Link></div>}
         </div>
       </section>
 
