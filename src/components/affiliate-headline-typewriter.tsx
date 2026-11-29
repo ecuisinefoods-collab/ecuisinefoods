@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 
 const headlineMessages = [
-  "Share eCuisine Foods. Grow through trusted relationships.",
   "Grow through trusted relationships. Build sales together.",
+  "Share eCuisine Foods. Grow through trusted relationships.",
   "One community.",
   "Turn connections into opportunities.",
   "Share our products. Build your own success.",
@@ -18,7 +18,7 @@ export function AffiliateHeadlineTypewriter() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setText("Share eCuisine Foods. Grow through trusted relationships.");
+      setText("Grow through trusted relationships. Build sales together.");
       return;
     }
 
