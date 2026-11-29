@@ -68,7 +68,7 @@ export function AffiliateProgrammeApplicationForm() {
 
   return <form onSubmit={submit} className="affiliate-form-card rounded-3xl border border-[#e1e9df] bg-white p-6 shadow-xl shadow-[#163b28]/[.06] sm:p-8">
     <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9a7832]">Create your affiliate account</p>
-    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the eCuisinefoods Affiliate Programme</h2>
+    <h2 className="mt-2 text-2xl font-black tracking-tight text-[#173c2b]">Join the Affiliate Program</h2>
     <p className="mt-2 text-xs leading-6 text-[#748277]">Choose your preferred affiliate model, create your sign-in details and review the responsibilities before registering. Final commercial terms are confirmed after approval.</p>
     <fieldset className="mt-6 grid gap-3 sm:grid-cols-2">
       <legend className="mb-3 text-xs font-bold text-[#405648]">Preferred affiliate model</legend>
