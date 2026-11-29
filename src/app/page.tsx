@@ -223,7 +223,7 @@ export default async function HomePage() {
             <div className="ec-footer-links">
               <Link href="/shop">Shop all products</Link>
               <Link href="/about">Our story</Link>
-              <Link href="/affiliates">Become an affiliate</Link>
+              <Link href="/affiliates">Affiliate</Link>
               <Link href="/partnerships">Partnership opportunities</Link>
             </div>
           </nav>
