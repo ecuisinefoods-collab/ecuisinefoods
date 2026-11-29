@@ -3299,7 +3299,7 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 }
 
 
-/* Unified affiliate hero: a single centred invitation with one clear account path. */
+/* Unified affiliate hero: one centred invitation and one shared programme path. */
 .affiliate-page .affiliate-hero{
   background:
     radial-gradient(ellipse at 50% 0%,rgba(231,201,110,.15),transparent 40%),
@@ -3309,14 +3309,6 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 .affiliate-page .affiliate-unified-card{
   border-color:rgba(231,201,110,.2);
   box-shadow:0 28px 70px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.09);
-}
-.affiliate-page .affiliate-unified-card>div:nth-child(3)>div{
-  transition:transform .2s ease,border-color .2s ease,background .2s ease;
-}
-.affiliate-page .affiliate-unified-card>div:nth-child(3)>div:hover{
-  transform:translateY(-2px);
-  border-color:rgba(231,201,110,.3);
-  background:rgba(13,48,34,.8);
 }
 @media(max-width:639px){
   .affiliate-page .affiliate-hero{padding:42px 16px 40px!important;}
@@ -3336,10 +3328,11 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     text-align:center!important;
   }
   .affiliate-page .affiliate-unified-card{
-    grid-template-columns:1fr!important;
-    gap:13px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    gap:0!important;
     margin-top:23px!important;
-    padding:18px!important;
+    padding:22px 18px!important;
     border-radius:23px!important;
     text-align:center!important;
   }
@@ -3353,20 +3346,10 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     font-size:18px!important;
     line-height:1.2!important;
   }
-  .affiliate-page .affiliate-unified-card>div:nth-child(2)>p:last-child{
+  .affiliate-page .affiliate-unified-card>p:last-child{
     font-size:11px!important;
-    line-height:1.6!important;
+    line-height:1.65!important;
   }
-  .affiliate-page .affiliate-unified-card>div:nth-child(3){
-    grid-template-columns:1fr!important;
-    gap:9px!important;
-  }
-  .affiliate-page .affiliate-unified-card>div:nth-child(3)>div{
-    padding:13px!important;
-    border-radius:15px!important;
-  }
-  .affiliate-page .affiliate-unified-card>div:nth-child(3)>div p:nth-of-type(1){font-size:12px!important;}
-  .affiliate-page .affiliate-unified-card>div:nth-child(3)>div p:nth-of-type(2){font-size:10px!important;line-height:1.5!important;}
   .affiliate-page .affiliate-hero__actions{
     display:grid!important;
     width:100%;
@@ -3384,7 +3367,4 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     margin-top:14px!important;
     font-size:10px!important;
   }
-}
-@media(prefers-reduced-motion:reduce){
-  .affiliate-page .affiliate-unified-card>div:nth-child(3)>div{transition:none!important;}
 }
