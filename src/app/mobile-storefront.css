@@ -1356,3 +1356,118 @@
     opacity: 1 !important;
   }
 }
+
+
+/* Final mobile category sizing: compact homepage pills and neat Shop category tiles. */
+@media (max-width: 639px) {
+  .ec-storefront .ec-category-section {
+    padding-top: 25px !important;
+    padding-bottom: 28px !important;
+  }
+  .ec-storefront .ec-category-section .ec-section-intro h2 {
+    font-size: 21px !important;
+    line-height: 1.15 !important;
+  }
+  .ec-storefront .ec-category-word-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-top: 13px !important;
+  }
+  .ec-storefront .ec-category-word {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 30px !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 6px 10px !important;
+    border: 1px solid #dfe9dc !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f5f8f0 100%) !important;
+    box-shadow: 0 2px 7px rgba(32, 74, 45, .045) !important;
+    white-space: nowrap !important;
+  }
+  .ec-storefront .ec-category-word__index,
+  .ec-storefront .ec-category-word__description,
+  .ec-storefront .ec-category-word__action {
+    display: none !important;
+  }
+  .ec-storefront .ec-category-word__name {
+    display: inline !important;
+    max-width: none !important;
+    margin: 0 !important;
+    color: #07543f !important;
+    font-family: inherit !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: .005em !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    text-transform: none !important;
+  }
+  .ec-storefront .ec-category-word--coming {
+    opacity: .72 !important;
+    background: #f5f5ef !important;
+  }
+
+  /* Compact the separate Shop page category cards without turning them into tiny text. */
+  .ec-shop-page .ec-shop-category {
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 92px !important;
+    padding: 10px !important;
+    border-radius: 14px !important;
+    gap: 8px !important;
+    box-shadow: 0 4px 12px rgba(32, 74, 45, .045) !important;
+  }
+  .ec-shop-page .ec-shop-category-icon {
+    width: 31px !important;
+    height: 31px !important;
+    min-width: 31px !important;
+    border-radius: 10px !important;
+  }
+  .ec-shop-page .ec-shop-category-icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .ec-shop-page .ec-shop-category > span:last-child > span:first-child {
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+  .ec-shop-page .ec-shop-category > span:last-child > span:nth-child(2) {
+    margin-top: 4px !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+  .ec-shop-page .ec-shop-category-coming {
+    min-height: 92px !important;
+  }
+  .ec-shop-page .ec-shop-category-coming > span:last-child > span:last-child {
+    margin-top: 5px !important;
+    padding: 3px 7px !important;
+    font-size: 7px !important;
+  }
+}
+@media (max-width: 380px) {
+  .ec-storefront .ec-category-word-grid { gap: 5px !important; }
+  .ec-storefront .ec-category-word {
+    min-height: 29px !important;
+    padding: 6px 9px !important;
+  }
+  .ec-storefront .ec-category-word__name { font-size: 9.5px !important; }
+  .ec-shop-page .ec-shop-category {
+    min-height: 86px !important;
+    padding: 8px !important;
+  }
+  .ec-shop-page .ec-shop-category-icon {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+  }
+}
