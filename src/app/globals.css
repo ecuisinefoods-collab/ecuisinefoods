@@ -2824,13 +2824,13 @@ html, body {
   --ec-gold-text:#806018;
   --ec-bronze:#6e551a;
 }
-.ec-storefront .ec-announcement{
+:is(.ec-storefront,.ec-shop-page) .ec-announcement{
   background:var(--ec-cream)!important;
   color:var(--ec-forest)!important;
   border-bottom:1px solid rgba(198,163,74,.32)!important;
   box-shadow:none!important;
 }
-.ec-storefront .ec-announcement svg{color:var(--ec-antique-gold)!important}
+:is(.ec-storefront,.ec-shop-page) .ec-announcement svg{color:var(--ec-antique-gold)!important}
 .ec-storefront .ec-hero-highlight{color:var(--ec-antique-gold)!important}
 .ec-storefront .ec-category-section{
   background:linear-gradient(180deg,var(--ec-cream) 0%,var(--ec-white) 100%)!important;
@@ -2974,7 +2974,7 @@ html, body {
 
 
 /* Elegant rotating announcement bar with warm editorial typography and quiet gold details. */
-.ec-storefront .ec-announcement{
+:is(.ec-storefront,.ec-shop-page) .ec-announcement{
   position:relative;
   display:flex!important;
   min-height:43px!important;
@@ -2989,7 +2989,7 @@ html, body {
   color:#173e2d!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;
 }
-.ec-storefront .ec-announcement::after{
+:is(.ec-storefront,.ec-shop-page) .ec-announcement::after{
   position:absolute;
   right:0;
   bottom:0;
@@ -2999,7 +2999,7 @@ html, body {
   pointer-events:none;
   background:linear-gradient(90deg,transparent 0%,rgba(198,163,74,.2) 20%,rgba(198,163,74,.55) 50%,rgba(198,163,74,.2) 80%,transparent 100%);
 }
-.ec-storefront .ec-announcement-icon{
+:is(.ec-storefront,.ec-shop-page) .ec-announcement-icon{
   display:grid;
   width:27px;
   min-width:27px;
@@ -3011,7 +3011,7 @@ html, body {
   color:#8b6b27;
   box-shadow:0 2px 7px rgba(100,76,26,.08),inset 0 1px 0 rgba(255,255,255,.96);
 }
-.ec-storefront .ec-announcement-message{
+:is(.ec-storefront,.ec-shop-page) .ec-announcement-message{
   display:inline-block;
   max-width:calc(100vw - 90px);
   overflow:hidden;
@@ -3033,28 +3033,28 @@ html, body {
   100%{opacity:1;transform:translateY(0);filter:blur(0)}
 }
 @media(max-width:640px){
-  .ec-storefront .ec-announcement{
+  :is(.ec-storefront,.ec-shop-page) .ec-announcement{
     min-height:37px!important;
     gap:8px!important;
     padding:4px 10px!important;
   }
-  .ec-storefront .ec-announcement-icon{
+  :is(.ec-storefront,.ec-shop-page) .ec-announcement-icon{
     width:23px;
     min-width:23px;
     height:23px;
   }
-  .ec-storefront .ec-announcement-icon svg{width:13px;height:13px}
-  .ec-storefront .ec-announcement-message{
+  :is(.ec-storefront,.ec-shop-page) .ec-announcement-icon svg{width:13px;height:13px}
+  :is(.ec-storefront,.ec-shop-page) .ec-announcement-message{
     max-width:calc(100vw - 65px);
     font-size:12px!important;
     letter-spacing:.005em;
   }
 }
 @media(max-width:360px){
-  .ec-storefront .ec-announcement-message{font-size:11px!important}
+  :is(.ec-storefront,.ec-shop-page) .ec-announcement-message{font-size:11px!important}
 }
 @media(prefers-reduced-motion:reduce){
-  .ec-storefront .ec-announcement-message{animation:none!important}
+  :is(.ec-storefront,.ec-shop-page) .ec-announcement-message{animation:none!important}
 }
 
 
