@@ -23,7 +23,7 @@ const defaults:Story={
  origin_text:"At eCuisinefoods, our story is shaped by a simple belief: good food should come with care, clarity and a sense of trust. We are building a brand that brings useful food choices and a more considered shopping experience closer to the people we serve.",
  purpose_title:"Rooted in community. Growing with purpose.",
  purpose_text:"We are working to make it easier for customers to discover our products and choose convenient fulfilment options when they order. Every step forward is guided by the same promise: keep listening, keep improving and keep putting customers first.",
- ceo_eyebrow:"A personal note",ceo_heading:"A message from our CEO",ceo_name:"",ceo_role:"Chief Executive Officer · eCuisinefoods",ceo_image:"",
+ ceo_eyebrow:"A personal note",ceo_heading:"A message from our CEO",ceo_name:"",ceo_role:"Chief Executive Officer · eCuisinefoods",ceo_image:"https://clbvdtnazsqgyjobcitd.supabase.co/storage/v1/object/public/product-images/about/ceo-62cf426a-03ef-4518-9516-41b0dd807a97.jpeg",
  ceo_message:"To every customer, family and friend of eCuisinefoods,\n\nThank you for giving us a place in your everyday lives. We believe thoughtful food choices should be easier to discover, easier to understand and more convenient to enjoy. That belief guides the way we are building eCuisinefoods.\n\nOur promise is simple: to keep listening, to communicate honestly and to serve with care. We know trust is earned through the details — the information we share, the way we handle each order and the attention we give when someone needs help.\n\nWe are building this brand one thoughtful decision and one customer relationship at a time. Your trust is something we never take for granted.\n\nThank you for being part of our journey. We look forward to growing with you.\n\nWith gratitude,",
  team_eyebrow:"The people behind the promise",team_title:"Good people. One shared purpose.",
  team_text:"Behind eCuisinefoods is a team brought together by a shared commitment to thoughtful food, genuine service and doing the little things well. From the care that goes into each decision to the conversations we have with customers, our people help shape the experience we want every customer to remember.",
@@ -53,9 +53,26 @@ export default function AboutPage(){
   return()=>{active=false;};
  },[]);
  const paragraphs=story.ceo_message.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+ const mobileParagraphs=paragraphs.filter(p=>p.toLowerCase()!=="with gratitude,");
  const ceoPreview=paragraphs.find(paragraph=>paragraph.length>35)||"A note of gratitude to everyone who has made eCuisinefoods part of their everyday lives.";
  return <main className="ec-story-page min-h-screen overflow-hidden bg-[#fbfaf6] text-[#1c3528]">
   <div className="bg-[#174d35] px-4 py-2.5 text-center text-xs font-bold tracking-[.16em] text-white">GOOD FOOD · BETTER LIVING</div><SiteHeader/>
+  <section className="ec-story-mobile-ceo md:hidden">
+   <div className="ec-story-mobile-ceo__portrait">
+    {story.ceo_image?<img src={story.ceo_image} alt={story.ceo_name||"eCuisinefoods CEO"} className="h-full w-full object-cover object-center"/>:<div className="grid h-full place-items-center text-[#d5b85d]"><Users size={54}/></div>}
+   </div>
+   <div className="ec-story-mobile-ceo__copy">
+    <p className="ec-story-mobile-ceo__eyebrow">{story.ceo_eyebrow||"A personal note"}</p>
+    <h1>{story.ceo_heading||"A message from our CEO"}</h1>
+    <p className="ec-story-mobile-ceo__name">{story.ceo_name||"Chief Executive Officer"}</p>
+    <p className="ec-story-mobile-ceo__role">{story.ceo_role}</p>
+    <div className="ec-story-mobile-ceo__message">
+     {mobileParagraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
+    </div>
+    <div className="ec-story-mobile-ceo__signature"><span>With gratitude,</span><strong>{story.ceo_name||"eCuisinefoods"}</strong></div>
+   </div>
+  </section>
+
   <section className="ec-story-hero relative isolate overflow-hidden bg-[#f2f5ec]">
    <div className="pointer-events-none absolute -right-36 -top-32 h-[34rem] w-[34rem] rounded-full bg-[#f1d77b]/30 blur-3xl"/><div className="pointer-events-none absolute -bottom-48 -left-28 h-[34rem] w-[34rem] rounded-full bg-[#c8dfc2]/55 blur-3xl"/>
    <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:py-24 lg:grid-cols-[1fr_.95fr] lg:gap-16 lg:py-28">
@@ -64,7 +81,7 @@ export default function AboutPage(){
      <h1 className="mt-6 text-6xl font-black leading-[.98] tracking-[-.065em] text-[#173d2b] sm:text-7xl lg:text-[5.7rem]">{story.title}<br/><span className="ec-story-title-highlight">{story.highlight}</span></h1>
      <p className="mt-8 max-w-xl text-lg leading-9 text-[#617166] sm:text-xl sm:leading-9">{story.intro}</p>
      <div className="mt-9 flex flex-wrap gap-3"><Link href="/shop" className="inline-flex items-center gap-3 rounded-full bg-[#176044] px-7 py-4 text-base font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#10482f]">Explore our shop <ArrowRight size={18}/></Link><Link href="/contact" className="rounded-full border border-[#cbd8c8] bg-white/80 px-7 py-4 text-base font-bold text-[#315a40]">Talk to us</Link></div>
-     <div className="ec-story-ceo-intro mt-10 flex items-center gap-4 border-t border-[#dce5d7] pt-6"><div className="ec-story-ceo-intro__portrait">{story.ceo_image?<img src={story.ceo_image} alt={story.ceo_name||"eCuisinefoods CEO"} className="h-full w-full object-cover"/>:<span><Users size={22}/></span>}</div><div className="min-w-0 flex-1"><p className="text-[9px] font-black uppercase tracking-[.2em] text-[#a77c1d]">A personal note from our CEO</p><p className="mt-1 truncate text-sm font-extrabold text-[#294b35]">{story.ceo_name||"Chief Executive Officer"}</p><p className="mt-1 text-[11px] text-[#7c8b7e]">{story.ceo_role}</p><p className="mt-2 line-clamp-2 max-w-sm text-xs leading-5 text-[#65776a]">{ceoPreview}</p><a href="#ceo-message" className="mt-2 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.12em] text-[#176044] hover:text-[#a77c1d]">Read the message <ArrowRight size={12}/></a></div></div>
+     <div className="ec-story-ceo-intro mt-10 hidden items-center gap-4 border-t border-[#dce5d7] pt-6 md:flex"><div className="ec-story-ceo-intro__portrait">{story.ceo_image?<img src={story.ceo_image} alt={story.ceo_name||"eCuisinefoods CEO"} className="h-full w-full object-cover"/>:<span><Users size={22}/></span>}</div><div className="min-w-0 flex-1"><p className="text-[9px] font-black uppercase tracking-[.2em] text-[#a77c1d]">A personal note from our CEO</p><p className="mt-1 truncate text-sm font-extrabold text-[#294b35]">{story.ceo_name||"Chief Executive Officer"}</p><p className="mt-1 text-[11px] text-[#7c8b7e]">{story.ceo_role}</p><p className="mt-2 line-clamp-2 max-w-sm text-xs leading-5 text-[#65776a]">{ceoPreview}</p><a href="#ceo-message" className="mt-2 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.12em] text-[#176044] hover:text-[#a77c1d]">Read the message <ArrowRight size={12}/></a></div></div>
     </div>
     <div className="ec-story-hero-art relative mx-auto w-full max-w-[560px]"><div className="absolute -inset-4 rotate-[-3deg] rounded-[2.8rem] bg-[#e6c65f]/70"/><div className="relative aspect-[4/4.3] overflow-hidden rounded-[2.4rem] border-[7px] border-white bg-[radial-gradient(circle_at_25%_20%,#f9e8a8,transparent_35%),linear-gradient(145deg,#dcebd7,#9fbea0_55%,#315f43)] shadow-[0_30px_80px_-35px_rgba(30,66,43,.45)]">
       {story.hero_image?<img src={story.hero_image} alt="eCuisinefoods story" className="absolute inset-0 h-full w-full object-cover"/>:<div className="absolute inset-0 p-7 sm:p-10"><div className="absolute -right-12 top-10 h-64 w-64 rounded-full border-[30px] border-white/25"/><div className="absolute -bottom-16 -left-12 h-72 w-72 rounded-full bg-[#f2d46f]/90"/><div className="absolute left-[17%] top-[17%] h-44 w-44 rounded-full bg-[#f8f2df]/90 shadow-2xl"/><div className="absolute left-[26%] top-[26%] grid h-28 w-28 place-items-center rounded-full bg-[#1d6847] text-[#ffe8a0] shadow-xl"><Sprout size={56}/></div><div className="absolute bottom-8 right-8 max-w-[220px] rounded-3xl border border-white/50 bg-white/85 p-5 shadow-xl backdrop-blur-sm"><p className="text-xs font-black uppercase tracking-[.16em] text-[#a57a1b]">Our philosophy</p><p className="mt-2 text-2xl font-black leading-tight text-[#1d452f]">A better kind of everyday.</p></div></div>}
@@ -85,7 +102,7 @@ export default function AboutPage(){
    <div className="flex flex-col justify-center"><p className="max-w-3xl text-lg leading-9 text-[#5d6f62] sm:text-xl sm:leading-10">{story.origin_text}</p><div className="mt-12 grid gap-8 border-t border-[#e4e8df] pt-8 sm:grid-cols-2"><div><p className="text-xs font-black uppercase tracking-[.2em] text-[#a77c1d]">Our roots</p><h3 className="mt-3 text-2xl font-black leading-snug text-[#214b34]">{story.purpose_title}</h3></div><p className="text-base leading-8 text-[#718074]">{story.purpose_text}</p></div></div>
   </section>
 
-  <section id="ceo-message" className="ec-story-ceo relative overflow-hidden bg-[#173f2c] py-20 text-white sm:py-28">
+  <section id="ceo-message" className="ec-story-ceo relative hidden overflow-hidden bg-[#173f2c] py-20 text-white sm:py-28 md:block">
    <div className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full border-[55px] border-white/[.04]"/><div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[#d8bd59]/10 blur-2xl"/>
    <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-[.78fr_1.22fr] lg:gap-20">
     <div className="ec-story-ceo__portrait-wrap relative mx-auto w-full max-w-[430px]">

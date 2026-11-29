@@ -6,7 +6,6 @@ import "./mobile-storefront.css";
 import { DiscountMascot } from "@/components/discount-mascot";
 import { MobileStoreNav } from "@/components/mobile-store-nav";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
-import { AssistantWidget } from "@/components/assistant-widget";
 import { BrandLoadingFallback, BrandLoadingScreen } from "@/components/brand-loading-screen";
 import { supabase } from "@/lib/supabase";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -51,7 +50,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {children}
         <MobileStoreNav />
         <FloatingWhatsApp />
-        <AssistantWidget />
         {showDiscountMascot ? <DiscountMascot /> : null}
         </ThemeProvider>
       </body>
