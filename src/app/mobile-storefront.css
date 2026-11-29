@@ -1051,47 +1051,55 @@
 }
 
 
-/* Cleaner, one-column mobile product cards. Every product is a single tap target;
-   pack-size and price selection live on the dedicated product page. */
+/* Restore the familiar visual product-card grid on phones.
+   Product tiles remain simple tap targets; pack-size selection stays on product details. */
 @media (max-width: 639px) {
   .ec-product-grid {
     display: grid !important;
-    grid-template-columns: minmax(0,1fr) !important;
-    gap: 12px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 11px !important;
     width: 100%;
-    max-width: 560px;
+    max-width: none;
     margin-right: auto !important;
     margin-left: auto !important;
   }
-  .ec-product-grid > article,
-  .ec-product-grid > article:only-child {
+  .ec-product-grid > article {
     width: 100% !important;
-    max-width: 560px !important;
+    max-width: none !important;
     min-width: 0 !important;
     justify-self: stretch !important;
   }
+  .ec-product-grid > article:only-child {
+    grid-column: 1 / -1;
+    width: min(100%, 380px) !important;
+    max-width: 380px !important;
+    justify-self: center !important;
+  }
   .ec-product-card {
+    min-width: 0;
     overflow: hidden;
-    border-radius: 17px !important;
-    box-shadow: 0 5px 16px rgba(26,64,41,.055) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 7px 18px rgba(26,64,41,.065) !important;
   }
   .ec-product-card-link {
-    display: grid !important;
-    grid-template-columns: minmax(108px,34%) minmax(0,1fr);
-    min-height: 154px;
-    align-items: stretch;
+    display: flex !important;
+    height: 100%;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
   }
   .ec-product-card-image {
     width: 100%;
     min-width: 0;
-    min-height: 154px;
-    height: 100%;
-    aspect-ratio: 1 / 1 !important;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 1 / .94 !important;
     padding: 10px !important;
-    background: linear-gradient(145deg,#fbfaf5 0%,#f3f6ee 100%);
+    background: radial-gradient(circle at 50% 38%, #fffef8 0%, #f5f2e4 54%, #eaf3e7 100%);
   }
   .ec-product-card-image > img {
-    max-height: 132px;
+    width: 100%;
+    height: 100%;
     object-fit: contain !important;
   }
   .ec-product-card-image .ec-stock-pill {
@@ -1099,6 +1107,7 @@
     bottom: 6px !important;
     padding: 4px 6px !important;
     font-size: 7px !important;
+    letter-spacing: 0 !important;
   }
   .ec-product-card-image .absolute.left-3.top-3 {
     top: 6px !important;
@@ -1111,34 +1120,35 @@
   }
   .ec-product-card-content {
     display: flex;
+    flex: 1;
     min-width: 0;
     flex-direction: column;
-    justify-content: center;
-    padding: 12px 13px !important;
+    padding: 11px !important;
   }
   .ec-product-card-content > p:first-child {
     margin: 0 !important;
-    font-size: 8px !important;
+    font-size: 7px !important;
     line-height: 1.35 !important;
-    letter-spacing: .1em !important;
+    letter-spacing: .11em !important;
   }
   .ec-product-card-content h3 {
-    margin-top: 5px !important;
-    font-size: 14px !important;
-    line-height: 1.25 !important;
+    margin-top: 6px !important;
+    font-size: 12px !important;
+    line-height: 1.28 !important;
     overflow-wrap: anywhere;
   }
   .ec-product-card-description {
     display: -webkit-box;
     min-height: 0 !important;
-    margin-top: 5px !important;
+    margin-top: 6px !important;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    font-size: 10px !important;
+    font-size: 9px !important;
     line-height: 1.45 !important;
   }
   .ec-product-card-meta {
+    align-items: flex-start;
     margin-top: 9px !important;
     padding-top: 8px !important;
     gap: 5px !important;
@@ -1147,23 +1157,107 @@
     font-size: 8px !important;
   }
   .ec-product-card-cta {
-    min-height: 34px !important;
-    margin-top: 9px !important;
-    padding: 8px 9px !important;
+    min-height: 37px !important;
+    margin-top: auto !important;
+    padding: 8px 6px !important;
     border-radius: 9px !important;
-    font-size: 9px !important;
-    letter-spacing: .01em;
+    font-size: 8px !important;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .ec-product-card-cta svg { width: 12px; height: 12px; flex: 0 0 auto; }
+
+  /* Keep the homepage category discovery as proper cards, not tiny filter pills. */
+  .ec-storefront .ec-category-section { padding-top: 29px !important; padding-bottom: 34px !important; }
+  .ec-storefront .ec-category-section .ec-section-intro h2 { font-size: 22px !important; }
+  .ec-storefront .ec-category-word-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-top: 16px !important;
+  }
+  .ec-storefront .ec-category-word {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 136px !important;
+    flex: initial !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 13px 12px 12px !important;
+    border: 1px solid rgba(36,91,66,.13) !important;
+    border-radius: 15px !important;
+    box-shadow: 0 6px 18px rgba(34,75,45,.045), inset 0 1px 0 rgba(255,255,255,.9) !important;
+    white-space: normal !important;
+  }
+  .ec-storefront .ec-category-word__index {
+    display: block !important;
+    font-size: 6.5px !important;
+    letter-spacing: .14em !important;
+  }
+  .ec-storefront .ec-category-word__name {
+    display: block !important;
+    max-width: 100%;
+    font-size: 14px !important;
+    font-weight: 750 !important;
+    line-height: 1.17 !important;
+    white-space: normal !important;
+    text-wrap: balance;
+  }
+  .ec-storefront .ec-category-word__description {
+    display: block !important;
+    font-size: 8px !important;
+    line-height: 1.45 !important;
+  }
+  .ec-storefront .ec-category-word__action {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px !important;
+    font-size: 7px !important;
+    line-height: 1.2;
+  }
+  .ec-storefront .ec-category-word--coming { opacity: .86; }
+  
+  /* Match the Shop page category cards to the same tidy mobile proportions. */
+  .ec-shop-page .ec-shop-category {
+    min-width: 0;
+    min-height: 138px !important;
+    padding: 12px !important;
+    border-radius: 15px !important;
+  }
+  .ec-shop-page .ec-shop-category-icon {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 13px !important;
+  }
+  .ec-shop-page .ec-shop-category > span:last-child > span:first-child {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+  .ec-shop-page .ec-shop-category > span:last-child > span:nth-child(2) {
+    font-size: 8px !important;
   }
 }
 @media (max-width: 380px) {
-  .ec-product-card-link {
-    grid-template-columns: minmax(96px,32%) minmax(0,1fr);
-    min-height: 145px;
+  .ec-product-grid { gap: 9px !important; }
+  .ec-product-card-content { padding: 9px !important; }
+  .ec-product-card-content h3 { font-size: 11px !important; }
+  .ec-product-card-description { font-size: 8px !important; }
+  .ec-product-card-cta { font-size: 7.5px !important; }
+  .ec-product-grid > article:only-child .ec-product-card-image {
+    aspect-ratio: 1 / .78 !important;
+    padding: 14px !important;
   }
-  .ec-product-card-image { min-height: 145px; }
-  .ec-product-card-content { padding: 10px 11px !important; }
-  .ec-product-card-content h3 { font-size: 13px !important; }
-  .ec-product-card-description { font-size: 9px !important; }
-  .ec-product-card-cta { font-size: 8px !important; }
+  .ec-product-grid > article:only-child .ec-product-card-content { padding: 15px !important; }
+  .ec-product-grid > article:only-child h3 { font-size: 15px !important; }
+  .ec-storefront .ec-category-word-grid { gap: 8px !important; }
+  .ec-storefront .ec-category-word {
+    min-height: 126px !important;
+    padding: 11px 10px !important;
+  }
+  .ec-storefront .ec-category-word__name { font-size: 13px !important; }
+  .ec-storefront .ec-category-word__description { font-size: 7.5px !important; }
+  .ec-shop-page .ec-shop-category { min-height: 130px !important; padding: 10px !important; }
 }
 
