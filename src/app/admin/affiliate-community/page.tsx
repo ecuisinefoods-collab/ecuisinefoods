@@ -10,7 +10,7 @@ const activities:{key:keyof Points;title:string;detail:string}[]=[
 {key:"social_media_engagement",title:"Social media engagement",detail:"Each verified participation entry."},
 {key:"whatsapp_status",title:"WhatsApp status sharing",detail:"Each approved status-sharing activity recorded."},
 {key:"affiliate_group_participation",title:"Affiliate community participation",detail:"Each verified contribution in the affiliate group."},
-{key:"referral",title:"Successful customer referral",detail:"Each uniquely attributed customer; clicks alone do not earn points."},
+{key:"referral",title:"Successful customer referral",detail:"Each uniquely attributed customer with a completed, paid order; clicks and unpaid orders do not earn points."},
 {key:"sale",title:"Completed product sale",detail:"Each approved, fully paid affiliate sale record; pending or rejected sales do not count."}
 ];
 const validUrl=(value:string)=>{try{const parsed=new URL(value);return parsed.protocol==="https:"||parsed.protocol==="http:";}catch{return false;}};
