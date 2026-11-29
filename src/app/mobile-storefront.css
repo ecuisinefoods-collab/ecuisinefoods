@@ -4058,3 +4058,77 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     opacity: 1;
   }
 }
+
+
+/* Affiliate header badge: visible, centred and visually tied to the charcoal-and-champagne hero. */
+.affiliate-page .site-header .site-header-brand-content {
+  display:flex!important;
+  width:100%!important;
+  min-height:48px;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:visible!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow {
+  display:inline-flex!important;
+  min-height:38px;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  padding:9px 18px!important;
+  border:1px solid rgba(185,151,83,.72)!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#173b2b 0%,#10271d 100%)!important;
+  color:#f1dfad!important;
+  box-shadow:0 5px 18px rgba(26,45,31,.16),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  font-size:10px!important;
+  letter-spacing:.2em!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow > svg {
+  width:15px;
+  height:15px;
+  flex:none;
+  color:#e5c77f!important;
+}
+.affiliate-page .site-header .affiliate-hero__eyebrow-label {
+  display:inline-block!important;
+  color:#f1dfad!important;
+}
+.affiliate-page .affiliate-hero__title {
+  min-height:2.5em;
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header-main-row {
+    display:flex!important;
+    min-height:64px!important;
+    justify-content:center!important;
+    padding:10px 12px!important;
+  }
+  .affiliate-page .site-header .site-header-brand-content {
+    display:flex!important;
+    width:100%!important;
+    min-height:44px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    overflow:visible!important;
+  }
+  .affiliate-page .site-header .affiliate-hero__eyebrow {
+    display:inline-flex!important;
+    min-height:38px!important;
+    max-width:calc(100vw - 36px)!important;
+    padding:9px 16px!important;
+    font-size:10px!important;
+    letter-spacing:.18em!important;
+    opacity:1!important;
+    visibility:visible!important;
+  }
+  .affiliate-page .affiliate-hero__title {
+    min-height:3.5em!important;
+    font-size:clamp(2rem,8.2vw,2.65rem)!important;
+    line-height:1.12!important;
+    text-wrap:balance;
+  }
+}
