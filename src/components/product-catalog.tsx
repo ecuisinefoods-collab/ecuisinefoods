@@ -105,9 +105,9 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
           const available = variants.some(variant => variant.stock_quantity > 0);
           const discount = Math.max(0, ...variants.map(getDiscountPercent));
           const sizeLabel = variants.length === 1
-            ? "1 pack size available"
+            ? "1 size option"
             : variants.length > 1
-              ? variants.length + " pack sizes available"
+              ? variants.length + " size options"
               : "Pack sizes to be confirmed";
 
           return (
@@ -139,7 +139,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                     <span className="text-[10px] font-bold text-[#52705a]">{sizeLabel}</span>
                     <span className={"text-[9px] font-extrabold uppercase tracking-wide " + (available ? "text-[#47764a]" : "text-[#9a5143]")}>{available ? "In stock" : "Out of stock"}</span>
                   </div>
-                  <span className="ec-product-card-cta mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black text-white transition">
+                  <span className="ec-product-card-cta mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#07543f] px-4 py-3 text-xs font-black text-white transition hover:bg-[#087f5b]">
                     {available ? "View product & choose size" : "View product details"}
                     <ArrowRight size={14} />
                   </span>
