@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, X } from "lucide-react";
 import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { supabase } from "@/lib/supabase";
 import { getEffectivePrice, getDiscountPercent } from "@/lib/product-pricing";
