@@ -237,6 +237,14 @@ begin
     raise exception 'Your affiliate application profile could not be updated.';
   end if;
 
+  -- Keep the name source connected to the member row when older records lacked an application link.
+  update public.affiliate_program_members
+  set application_id = v_application_id,
+      updated_at = now()
+  where id = v_member_id
+    and user_id = (select auth.uid())
+    and application_id is null;
+
   insert into public.affiliate_program_audit_log(actor_user_id, entity_type, entity_id, action, reason, before_data, after_data)
   values (
     (select auth.uid()),
@@ -283,6 +291,7 @@ set search_path = pg_catalog, public
 as $$
 declare
   v_before text;
+  v_was_self_deactivated_at timestamptz;
 begin
   if auth.uid() is null or not exists (
     select 1 from public.admin_profiles a
@@ -299,7 +308,7 @@ begin
     raise exception 'A reason is required for this status change.';
   end if;
 
-  select status into v_before
+  select status,self_deactivated_at into v_before,v_was_self_deactivated_at
   from public.affiliate_program_members
   where id=p_member_id
   for update;
@@ -308,7 +317,9 @@ begin
     raise exception 'Affiliate membership was not found.';
   end if;
 
-  if v_before=p_status then
+  -- If an affiliate voluntarily deactivated first, an owner choosing the same inactive
+  -- status must still convert it to a management-imposed restriction.
+  if v_before=p_status and v_was_self_deactivated_at is null then
     return;
   end if;
 
@@ -333,7 +344,7 @@ begin
     p_member_id,
     'status_changed',
     trim(p_reason),
-    jsonb_build_object('status',v_before),
+    jsonb_build_object('status',v_before,'self_deactivated',v_was_self_deactivated_at is not null),
     jsonb_build_object('status',p_status,'self_deactivated',false)
   );
 end;
