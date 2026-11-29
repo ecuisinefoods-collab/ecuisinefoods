@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 type Review = {
@@ -21,7 +21,7 @@ export function CustomerReviews({ productId }: { productId: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     if (!supabase) return;
     const { data, error } = await supabase
       .from("customer_reviews")
@@ -30,9 +30,9 @@ export function CustomerReviews({ productId }: { productId: string }) {
       .eq("is_published", true)
       .order("created_at", { ascending: false });
     if (!error) setReviews((data || []) as Review[]);
-  }
+  }, [productId]);
 
-  useEffect(() => { void load(); }, [productId]);
+  useEffect(() => { void load(); }, [load]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +61,6 @@ export function CustomerReviews({ productId }: { productId: string }) {
       setName("");
       setBody("");
       setRating(5);
-      event.currentTarget.reset();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "We couldn't submit your review. Please try again.");
     } finally {
