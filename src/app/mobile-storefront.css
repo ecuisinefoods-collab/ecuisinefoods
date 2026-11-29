@@ -1935,7 +1935,7 @@
   font-style: italic;
   font-weight: 600;
 }
-.ec-store-footer .ec-footer-tagline {
+.ec-store-footer .ec-footer-brand p.ec-footer-tagline {
   margin: 8px 0 0 !important;
   color: #f1dfaa !important;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -2069,7 +2069,7 @@
     padding: 0 0 2px !important;
   }
   .ec-footer-wordmark { font-size: 27px !important; }
-  .ec-store-footer .ec-footer-tagline { margin-top: 6px !important; font-size: 11px !important; }
+  .ec-store-footer .ec-footer-brand p.ec-footer-tagline { margin-top: 6px !important; font-size: 11px !important; }
   .ec-store-footer .ec-footer-brand__description { margin-top: 5px; font-size: 9px; }
   .ec-store-footer .ec-footer-group { padding-top: 0; }
   .ec-store-footer .ec-footer-group h3 { font-size: 8px !important; letter-spacing: .13em !important; }
