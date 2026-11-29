@@ -359,6 +359,13 @@ export default function AffiliatePortalPage() {
   }, [load]);
 
   useEffect(() => {
+    if (member?.status !== "restricted" || !member.restricted_until) return;
+    const remaining = new Date(member.restricted_until).getTime() - Date.now();
+    const timer = window.setTimeout(() => { void load(); }, Math.max(remaining + 1000, 1000));
+    return () => window.clearTimeout(timer);
+  }, [member?.status, member?.restricted_until, load]);
+
+  useEffect(() => {
     const updateCountdown = () => {
       const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Lagos", year: "numeric", month: "numeric" }).formatToParts(new Date());
       const year = Number(parts.find(part => part.type === "year")?.value);
