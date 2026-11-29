@@ -51,16 +51,18 @@ end
 $$;
 
 -- The owner applies a timed restriction and a permanent ban.
+select set_config('test.restriction_member_id',(select id::text from public.affiliate_program_members where affiliate_code='TEST-RESTRICT-094'),true);
+select set_config('test.ban_member_id',(select id::text from public.affiliate_program_members where affiliate_code='TEST-BAN-095'),true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000096',true);
 select public.affiliate_program_owner_set_member_status(
-  (select id from public.affiliate_program_members where affiliate_code='TEST-RESTRICT-094'),
+  current_setting('test.restriction_member_id')::uuid,
   'restricted',
   'A documented programme standards review is in progress.',
   now() + interval '7 days'
 );
 select public.affiliate_program_owner_set_member_status(
-  (select id from public.affiliate_program_members where affiliate_code='TEST-BAN-095'),
+  current_setting('test.ban_member_id')::uuid,
   'banned',
   'Permanent removal following a verified serious programme breach.',
   null
