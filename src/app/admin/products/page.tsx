@@ -276,9 +276,9 @@ export default function ProductsAdminPage() {
       }
     }
     const payload = { name: draft.name.trim(), slug: slugify(draft.slug || draft.name), category: draft.category.trim(), short_description: draft.short_description.trim() || null, description: draft.description.trim() || null, ingredients: draft.ingredients.trim() || null, highlights: draft.highlights.split("\n").map(item => item.trim()).filter(Boolean), usage_instructions: draft.usage_instructions.trim() || null, storage_instructions: draft.storage_instructions.trim() || null, allergy_info: draft.allergy_info.trim() || null, nutrition_info: nutritionInfo, image_url: draft.image_url.trim() || null, is_featured: draft.is_featured, is_active: draft.is_active, updated_at: new Date().toISOString() };
+    const initialStock = newProductAvailability === "available" ? 1 : 0;
     if (!editing) {
       const initialPrice = Number(newProductPrice);
-      const initialStock = newProductAvailability === "available" ? 1 : 0;
       if (!newProductPackSize.trim() || !Number.isFinite(initialPrice) || initialPrice <= 0) {
         setError("Enter this product's pack size, a valid price and its availability.");
         setSaving(false);
@@ -303,7 +303,7 @@ export default function ProductsAdminPage() {
         setError("The product was created, but its pack size and price could not be saved. Open its product card below and add the pack details: " + variantError.message);
         await load();
       } else {
-        setMessage("Separate product created with its own pack size, price and stock. Create another product for a different size.");
+        setMessage("Separate product created with its own pack size, price and availability. Create another product for a different size.");
         setDraft(blankProduct);
         setNewProductPackSize("500 g");
         setNewProductPrice("");
@@ -323,7 +323,8 @@ export default function ProductsAdminPage() {
     if (!supabase || !authorized) return;
     const values = variantDrafts[productId] ?? blankVariant;
     const price = Number(values.price);
-    const stock = values.availability === "available" ? 1 : 0;
+    const currentVariant = editingVariants[productId] ? products.find(item => item.id === productId)?.product_variants.find(item => item.id === editingVariants[productId]) : null;
+    const stock = values.availability === "available" ? Math.max(1, currentVariant?.stock_quantity ?? 0) : 0;
     const discount = values.discount_percent.trim() ? Number(values.discount_percent) : 0;
     if (!values.pack_size.trim()) { setError("Enter the product pack size, for example 1 kg or 500 g."); return; }
     if (!Number.isFinite(price) || price <= 0) { setError("Enter a valid product price."); return; }
