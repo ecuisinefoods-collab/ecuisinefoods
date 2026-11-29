@@ -131,21 +131,6 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                   </div>
                   <span className={"ec-stock-pill absolute bottom-3 right-3 " + (available ? "is-in-stock" : "is-unavailable")}>{available ? "Available now" : "Currently unavailable"}</span>
                 </div>
-                <div className="ec-product-card-content p-5">
-                  <p className="text-[10px] font-black uppercase tracking-[.17em] text-[#8a9689]">{product.category}</p>
-                  <h3 className="mt-2 text-base font-extrabold leading-snug text-[#203329]">{product.name}</h3>
-                  <p className="ec-product-card-description mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#778176]">
-                    {product.short_description || product.description || "Open this product to view its details and available pack sizes."}
-                  </p>
-                  <div className="ec-product-card-meta mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eef1e9] pt-3">
-                    <span className="text-[10px] font-bold text-[#52705a]">{sizeLabel}</span>
-                    <span className={"text-[9px] font-extrabold uppercase tracking-wide " + (available ? "text-[#47764a]" : "text-[#9a5143]")}>{available ? "In stock" : "Out of stock"}</span>
-                  </div>
-                  <span className="ec-product-card-cta mt-4 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#07543f] px-4 py-3 text-xs font-black text-white transition hover:bg-[#087f5b]">
-                    {available ? "View product & choose size" : "View product details"}
-                    <ArrowRight size={14} />
-                  </span>
-                </div>
               </Link>
               <div className="ec-product-card-content p-5">
                 <p className="text-[10px] font-black uppercase tracking-[.17em] text-[#8a9689]">{product.category}</p>
