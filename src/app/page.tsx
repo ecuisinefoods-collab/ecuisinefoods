@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Sparkles, Sprout, Star, Youtube } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Facebook, Instagram, MessageCircle, Music2, ShoppingBasket, Sparkles, Sprout, Star, Youtube } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ProductCatalog } from "@/components/product-catalog";
 import { SiteHeader } from "@/components/site-header";
@@ -236,69 +236,66 @@ export default async function HomePage() {
       </section>
 
       <footer className="ec-store-footer">
-        <div className="ec-store-footer__main mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr] lg:gap-9 lg:py-14">
+        <div className="ec-store-footer__main mx-auto">
           <div className="ec-footer-brand">
-            <Link href="/" className="ec-footer-brand__lockup inline-flex min-h-20 items-center bg-transparent p-0 shadow-none ring-0" aria-label="eCuisine home">
+            <Link href="/" className="ec-footer-brand__lockup inline-flex items-center bg-transparent p-0 shadow-none ring-0" aria-label="eCuisinefoods home">
               {storeLogoUrl
-                ? <img src={storeLogoUrl} alt="eCuisinefoods — Good food, better living" className="ec-footer-brand__logo h-16 w-auto max-w-[280px] object-contain" />
-                : <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-[#e2bb50] bg-[#087f5b] text-2xl font-black italic text-[#fff0a8] shadow-md" aria-hidden="true">e</span>}
+                ? <img src={storeLogoUrl} alt="eCuisinefoods — Good food, better living" className="ec-footer-brand__logo h-14 w-auto max-w-[250px] object-contain" />
+                : <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-[#e2bb50] bg-[#087f5b] text-2xl font-black italic text-[#fff0a8] shadow-md" aria-hidden="true">e</span>}
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-[#65786a]">Good food, better living. Thoughtful choices for everyday life.</p>
-            <a href="mailto:ecuisinefoods@gmail.com" className="ec-footer-contact mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold"><span aria-hidden="true">✉</span> ecuisinefoods@gmail.com</a>
-            <a href="https://wa.me/2348080942328" target="_blank" rel="noreferrer" className="ec-footer-contact mt-2 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold">
-              <MessageCircle size={15} /> +234 808 094 2328
-            </a>
+            <p>Good food, better living.</p>
           </div>
 
-          <nav className="ec-footer-group" aria-label="Customer care">
-            <h3>Customer care</h3>
-            <div className="ec-footer-links">
-              <Link href="/track">Track an order</Link>
-              <Link href="/faq">FAQs</Link>
-              <Link href="/reviews">Customer reviews</Link>
-              <Link href="/contact">Contact us</Link>
-            </div>
-          </nav>
+          <div className="ec-footer-accordion-grid">
+            <details className="ec-footer-accordion">
+              <summary><span>Shop</span><ChevronDown size={15} aria-hidden="true" /></summary>
+              <nav className="ec-footer-accordion__content" aria-label="Shop links">
+                <Link href="/shop">Shop all products</Link>
+                <Link href="/cart">Shopping cart</Link>
+                <Link href="/about">Our story</Link>
+              </nav>
+            </details>
 
-          <nav className="ec-footer-group" aria-label="Shop and explore">
-            <h3>Shop &amp; explore</h3>
-            <div className="ec-footer-links">
-              <Link href="/shop">Shop all products</Link>
-              <Link href="/cart">Shopping cart</Link>
-              <Link href="/checkout">Checkout</Link>
-              <Link href="/about">Our story &amp; vision</Link>
+            <details className="ec-footer-accordion">
+              <summary><span>Help &amp; support</span><ChevronDown size={15} aria-hidden="true" /></summary>
+              <nav className="ec-footer-accordion__content" aria-label="Help and support links">
+                <Link href="/track">Track an order</Link>
+                <Link href="/faq">FAQs</Link>
+                <Link href="/contact">Contact us</Link>
+                <Link href="/reviews">Customer reviews</Link>
+              </nav>
+            </details>
 
-            </div>
-          </nav>
+            <details className="ec-footer-accordion">
+              <summary><span>Connect</span><ChevronDown size={15} aria-hidden="true" /></summary>
+              <div className="ec-footer-accordion__content ec-footer-connect">
+                <a href="mailto:ecuisinefoods@gmail.com">ecuisinefoods@gmail.com</a>
+                <a href="https://wa.me/2348080942328" target="_blank" rel="noreferrer">WhatsApp: +234 808 094 2328</a>
+                <div className="ec-footer-socials">
+                  {[
+                    { url: config.social_facebook, label: "Facebook", Icon: Facebook, style: "facebook" },
+                    { url: config.social_instagram, label: "Instagram", Icon: Instagram, style: "instagram" },
+                    { url: config.social_tiktok, label: "TikTok", Icon: Music2, style: "tiktok" },
+                    { url: config.social_x, label: "X", Icon: null, style: "x" },
+                    { url: config.social_youtube, label: "YouTube", Icon: Youtube, style: "youtube" },
+                    { url: config.social_whatsapp?.trim() || "https://wa.me/2348080942328", label: "WhatsApp", Icon: MessageCircle, style: "whatsapp" }
+                  ].filter(item => item.url?.trim()).map(item => (
+                    <a key={item.label} href={item.url} target="_blank" rel="noreferrer" aria-label={item.label} title={item.label} className={`ec-footer-social ec-footer-social--${item.style}`}>
+                      {item.Icon ? <item.Icon size={16} strokeWidth={2.1} /> : <span className="ec-footer-social__x">𝕏</span>}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </details>
 
-          <nav className="ec-footer-group" aria-label="Affiliate">
-            <h3>Affiliate only</h3>
-            <div className="ec-footer-links">
-              <Link href="/affiliates">Become an affiliate</Link>
-              <Link href="/affiliate">Affiliate Hub login</Link>
-            </div>
-            <Link href="/partnerships" className="ec-footer-partnership-cta mt-5 inline-flex items-center gap-2 rounded-full px-4 py-3 text-[11px] font-extrabold transition hover:-translate-y-0.5">
-              Partnership opportunities <ArrowRight size={13} />
-            </Link>
-          </nav>
-
-          <div className="ec-footer-group">
-            <h3>Follow our journey</h3>
-            <p className="mt-3 max-w-[230px] text-xs leading-5 text-[#718174]">Follow eCuisinefoods for brand updates, product news and everyday inspiration.</p>
-            <div className="ec-footer-socials mt-5">
-              {[
-                { url: config.social_facebook, label: "Facebook", Icon: Facebook, style: "facebook" },
-                { url: config.social_instagram, label: "Instagram", Icon: Instagram, style: "instagram" },
-                { url: config.social_tiktok, label: "TikTok", Icon: Music2, style: "tiktok" },
-                { url: config.social_x, label: "X", Icon: null, style: "x" },
-                { url: config.social_youtube, label: "YouTube", Icon: Youtube, style: "youtube" },
-                { url: config.social_whatsapp?.trim() || "https://wa.me/2348080942328", label: "WhatsApp", Icon: MessageCircle, style: "whatsapp" }
-              ].filter(item => item.url?.trim()).map(item => (
-                <a key={item.label} href={item.url} target="_blank" rel="noreferrer" aria-label={item.label} title={item.label} className={`ec-footer-social ec-footer-social--${item.style}`}>
-                  {item.Icon ? <item.Icon size={17} strokeWidth={2.1} /> : <span className="ec-footer-social__x">𝕏</span>}
-                </a>
-              ))}
-            </div>
+            <details className="ec-footer-accordion">
+              <summary><span>More</span><ChevronDown size={15} aria-hidden="true" /></summary>
+              <nav className="ec-footer-accordion__content" aria-label="More eCuisinefoods links">
+                <Link href="/affiliates">Become an affiliate</Link>
+                <Link href="/affiliate">Affiliate Hub</Link>
+                <Link href="/partnerships">Partnership opportunities</Link>
+              </nav>
+            </details>
           </div>
         </div>
         <div className="ec-store-footer__bottom">
