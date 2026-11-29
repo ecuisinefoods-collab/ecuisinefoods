@@ -113,7 +113,7 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
             }))
             .filter(item => Number.isFinite(item.currentPrice) && item.currentPrice > 0)
             .sort((a, b) => a.currentPrice - b.currentPrice);
-          const lowestPrice = pricedVariants[0] ?? null;
+          const singlePackPrice = variants.length === 1 ? pricedVariants[0] ?? null : null;
           const sizeLabel = variants.length === 1
             ? "1 size option"
             : variants.length > 1
@@ -149,16 +149,18 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
                   {product.short_description || product.description || "Open this product to view its details and available pack sizes."}
                 </p>
                 <div className="ec-product-card-price mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1" aria-label="Product price">
-                  {lowestPrice ? (
+                  {singlePackPrice ? (
                     <>
                       <span className="ec-product-card-price__current text-lg font-black leading-none tabular-nums text-[#07543f]">
-                        {pricedVariants.length > 1 ? "From " : ""}{money(lowestPrice.currentPrice)}
+                        {money(singlePackPrice.currentPrice)}
                       </span>
-                      {lowestPrice.regularPrice > lowestPrice.currentPrice && (
-                        <span className="text-xs font-semibold text-[#9a9f94] line-through tabular-nums">{money(lowestPrice.regularPrice)}</span>
+                      {singlePackPrice.regularPrice > singlePackPrice.currentPrice && (
+                        <span className="text-xs font-semibold text-[#9a9f94] line-through tabular-nums">{money(singlePackPrice.regularPrice)}</span>
                       )}
                       <span className="text-[9px] font-semibold text-[#829083]">per pack</span>
                     </>
+                  ) : variants.length > 1 ? (
+                    <span className="text-[10px] font-semibold text-[#71816f]">Choose a pack size to see its price</span>
                   ) : (
                     <span className="text-xs font-semibold text-[#9a5143]">Price currently unavailable</span>
                   )}
@@ -189,10 +191,19 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
         >
           <section role="dialog" aria-modal="true" aria-labelledby="ec-buy-options-title" className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-[1.5rem] bg-[#fffefa] p-4 shadow-2xl sm:p-6">
             <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#9a792e]">Choose your pack</p>
-                <h2 id="ec-buy-options-title" className="mt-1 text-xl font-black text-[#173e2d]">{buyProduct.name}</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71816f]">Select the size and quantity that work for you.</p>
+              <div className="flex min-w-0 items-center gap-3">
+                {buyProduct.image_url ? (
+                  <img src={buyProduct.image_url} alt="" className="h-16 w-16 shrink-0 rounded-xl border border-[#e8eee3] bg-white object-contain p-1.5" />
+                ) : (
+                  <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border border-[#e8eee3] bg-[#f4f7ef] text-[#6c8a70]">
+                    <ShoppingBag size={23} />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#9a792e]">Choose your pack</p>
+                  <h2 id="ec-buy-options-title" className="mt-1 text-xl font-black text-[#173e2d]">{buyProduct.name}</h2>
+                  <p className="mt-1 text-xs leading-5 text-[#71816f]">Select the size and quantity that work for you.</p>
+                </div>
               </div>
               <button type="button" onClick={() => setBuyProduct(null)} aria-label="Close pack size options" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e3e9df] bg-white text-[#526657] transition hover:bg-[#f1f6ed]">
                 <X size={17} />
