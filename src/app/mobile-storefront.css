@@ -3012,3 +3012,60 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 .ec-store-footer .ec-footer-brand-name:hover{
   opacity:.88;
 }
+
+
+/* Final footer refinement: centre the brand above the link columns and keep it
+   proportionate on narrow screens. */
+.ec-store-footer__main{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:start!important;
+}
+.ec-store-footer .ec-footer-brand{
+  grid-column:1 / -1!important;
+  justify-self:center!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  margin:0 0 5px!important;
+  padding:0!important;
+  text-align:center!important;
+}
+.ec-store-footer .ec-footer-brand-name{
+  justify-content:center!important;
+  font-size:18px!important;
+  line-height:1.2!important;
+  letter-spacing:-.015em!important;
+}
+@media(max-width:1023px){
+  .ec-store-footer__main{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+  .ec-store-footer .ec-footer-brand{
+    grid-column:1 / -1!important;
+  }
+}
+@media(max-width:639px){
+  .ec-store-footer__main{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    column-gap:16px!important;
+    row-gap:17px!important;
+  }
+  .ec-store-footer .ec-footer-brand{
+    grid-column:1 / -1!important;
+    justify-self:center!important;
+    align-items:center!important;
+    margin:0 0 2px!important;
+    padding:0 0 3px!important;
+  }
+  .ec-store-footer .ec-footer-brand-name{
+    font-size:clamp(14px,4vw,16px)!important;
+    line-height:1.2!important;
+    letter-spacing:-.01em!important;
+  }
+  .ec-store-footer .ec-footer-group{
+    min-width:0!important;
+  }
+  .ec-store-footer .ec-footer-connect{
+    grid-column:1 / -1!important;
+  }
+}
