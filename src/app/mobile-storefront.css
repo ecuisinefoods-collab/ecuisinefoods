@@ -4652,3 +4652,238 @@ body:has(.affiliate-page) {
 .affiliate-registration-page .affiliate-form-card button[type="submit"] {
   background:linear-gradient(135deg,#176044 0%,#0b4b35 100%)!important;
 }
+
+
+/* Affiliate landing page: definitive black-and-white editorial design. */
+html:has(.affiliate-page),
+body:has(.affiliate-page) {
+  background:#050505!important;
+}
+.affiliate-page {
+  min-height:100vh!important;
+  min-height:100svh!important;
+  padding-bottom:0!important;
+  background:#050505!important;
+  color:#fff!important;
+}
+.affiliate-page .site-header {
+  background:#050505!important;
+  background-image:none!important;
+  border-bottom:1px solid #252525!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(18px);
+}
+.affiliate-page .site-header .site-header-main-row {
+  min-height:66px;
+  background:transparent!important;
+  justify-content:space-between!important;
+}
+.affiliate-page .site-header .brand-lockup > span:last-child > span:first-child {
+  color:#fff!important;
+}
+.affiliate-page .site-header .brand-lockup > span:last-child > span:last-child {
+  color:#a6a6a6!important;
+}
+.affiliate-page .site-header .brand-lockup .brand-emblem {
+  border-color:#777!important;
+  background:#171717!important;
+  color:#fff!important;
+}
+.affiliate-page .site-header .brand-lockup img {
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.affiliate-page .site-header-brand-aside {
+  margin-left:auto;
+  padding-left:18px;
+  border-left:1px solid #363636;
+}
+.affiliate-page .affiliate-header-program-label {
+  display:block;
+  color:#fff;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.2em;
+  line-height:1.5;
+  white-space:nowrap;
+}
+.affiliate-page .affiliate-hero {
+  min-height:calc(100svh - 66px)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.045),transparent 52%),
+    #050505!important;
+}
+.affiliate-page .affiliate-hero__inner {
+  gap:0!important;
+}
+.affiliate-page .affiliate-hero__title {
+  color:#fff!important;
+  text-wrap:balance;
+  text-shadow:0 3px 30px rgba(255,255,255,.035);
+}
+.affiliate-page .affiliate-headline-typewriter {
+  color:#fff!important;
+}
+.affiliate-page .affiliate-headline-typewriter__caret {
+  background:#fff!important;
+  box-shadow:0 0 12px rgba(255,255,255,.3)!important;
+}
+.affiliate-page .affiliate-hero__inner > p {
+  color:#bdbdbd!important;
+}
+.affiliate-page .affiliate-unified-card {
+  border:1px solid #303030!important;
+  background:linear-gradient(145deg,#141414 0%,#0e0e0e 100%)!important;
+  box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.affiliate-page .affiliate-unified-card h2 {
+  color:#fff!important;
+}
+.affiliate-page .affiliate-unified-card p {
+  color:#b8b8b8!important;
+}
+.affiliate-page .affiliate-hero__actions {
+  align-items:center;
+  justify-content:center;
+}
+.affiliate-page .affiliate-create-account-btn {
+  min-height:54px;
+  padding:0 28px!important;
+  border:1px solid #fff!important;
+  border-radius:999px!important;
+  background:#fff!important;
+  color:#050505!important;
+  box-shadow:0 12px 32px rgba(255,255,255,.08)!important;
+  letter-spacing:0!important;
+}
+.affiliate-page .affiliate-create-account-btn svg {
+  width:25px!important;
+  height:25px!important;
+  padding:5px!important;
+  border-radius:50%;
+  background:#050505!important;
+  color:#fff!important;
+  transition:transform .2s ease,background .2s ease;
+}
+.affiliate-page .affiliate-create-account-btn:hover {
+  transform:translateY(-2px);
+  background:#e8e8e8!important;
+  color:#050505!important;
+  box-shadow:0 16px 36px rgba(255,255,255,.12)!important;
+}
+.affiliate-page .affiliate-create-account-btn:hover svg {
+  transform:translateX(2px);
+  background:#252525!important;
+}
+.affiliate-page .affiliate-sign-in-btn {
+  min-height:50px;
+  border:1px solid #555!important;
+  background:transparent!important;
+  color:#fff!important;
+}
+.affiliate-page .affiliate-sign-in-btn:hover {
+  border-color:#888!important;
+  background:rgba(255,255,255,.07)!important;
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header .site-header-main-row {
+    min-height:58px;
+    display:flex!important;
+    grid-template-columns:none!important;
+    gap:10px!important;
+    padding:9px 14px!important;
+  }
+  .affiliate-page .site-header .brand-lockup {
+    max-width:62%;
+    gap:7px!important;
+  }
+  .affiliate-page .site-header .brand-lockup img {
+    max-width:132px!important;
+    max-height:34px!important;
+  }
+  .affiliate-page .site-header .brand-lockup > span:last-child > span:first-child {
+    font-size:14px!important;
+  }
+  .affiliate-page .site-header .brand-lockup > span:last-child > span:last-child {
+    font-size:6px!important;
+    letter-spacing:.1em!important;
+  }
+  .affiliate-page .site-header-brand-aside {
+    padding-left:10px;
+  }
+  .affiliate-page .affiliate-header-program-label {
+    font-size:7px;
+    letter-spacing:.13em;
+  }
+  .affiliate-page .affiliate-hero {
+    min-height:calc(100svh - 58px)!important;
+    padding:46px 18px 50px!important;
+  }
+  .affiliate-page .affiliate-hero__inner {
+    width:100%;
+    max-width:520px;
+  }
+  .affiliate-page .affiliate-hero__title {
+    max-width:100%!important;
+    min-height:0!important;
+    margin-top:0!important;
+    font-size:clamp(32px,8.8vw,42px)!important;
+    line-height:1.08!important;
+    letter-spacing:-.055em!important;
+    text-align:center!important;
+    text-wrap:balance;
+  }
+  .affiliate-page .affiliate-hero__inner > p {
+    max-width:440px;
+    margin-top:17px!important;
+    font-size:12px!important;
+    line-height:1.75!important;
+    text-align:center!important;
+  }
+  .affiliate-page .affiliate-unified-card {
+    width:100%;
+    max-width:440px;
+    margin-top:25px!important;
+    padding:23px 19px!important;
+    border-radius:22px!important;
+    text-align:center!important;
+  }
+  .affiliate-page .affiliate-unified-card h2 {
+    margin-top:0!important;
+    font-size:18px!important;
+    line-height:1.25!important;
+  }
+  .affiliate-page .affiliate-unified-card p {
+    margin-top:11px!important;
+    font-size:11px!important;
+    line-height:1.75!important;
+  }
+  .affiliate-page .affiliate-hero__actions {
+    display:grid!important;
+    width:100%;
+    max-width:440px;
+    grid-template-columns:1fr!important;
+    gap:11px!important;
+    margin:24px auto 0!important;
+  }
+  .affiliate-page .affiliate-hero__actions a {
+    width:100%;
+    min-height:51px!important;
+    justify-content:center!important;
+    border-radius:999px!important;
+    padding:12px 17px!important;
+    font-size:11px!important;
+  }
+  .affiliate-page .affiliate-create-account-btn {
+    min-height:53px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .affiliate-page .affiliate-create-account-btn,
+  .affiliate-page .affiliate-create-account-btn svg {
+    transition:none!important;
+  }
+}
