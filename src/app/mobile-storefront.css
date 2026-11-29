@@ -4432,3 +4432,9 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     radial-gradient(ellipse at 50% 0%,rgba(207,174,103,.12),transparent 55%),
     linear-gradient(112deg,#171a17 0%,#101310 52%,#191914 100%)!important;
 }
+
+
+/* Registration hero: use the exact charcoal canvas of the affiliate sign-in screen. */
+.affiliate-registration-page .affiliate-registration-hero {
+  background: #111b16!important;
+}
