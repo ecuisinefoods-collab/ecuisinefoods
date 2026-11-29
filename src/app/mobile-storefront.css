@@ -2990,3 +2990,21 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     opacity:0;
   }
 }
+
+
+/* Simple, permanent footer wordmark: no script font, colour cycling or animation. */
+.ec-store-footer .ec-footer-brand-name{
+  display:inline-flex;
+  align-items:center;
+  min-height:0;
+  color:#fff8e9!important;
+  font-family:inherit!important;
+  font-size:clamp(21px,2vw,27px)!important;
+  font-style:normal!important;
+  font-weight:700!important;
+  letter-spacing:-.035em!important;
+  line-height:1.2!important;
+  text-decoration:none!important;
+  text-shadow:none!important;
+  animation:none!important;
+}
