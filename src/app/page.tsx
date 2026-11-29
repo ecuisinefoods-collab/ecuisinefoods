@@ -94,7 +94,6 @@ export default async function HomePage() {
   config.hero_primary_cta = "Shop our products";
   config.hero_secondary_cta = "Our story";
   config.hero_description = "Thoughtful food choices for everyday living.";
-  config.hero_eyebrow = "Enjoy the eCuisine feel";
 
   const featured = products.filter(product => product.is_featured).slice(0, 8);
   const latest = [...products].sort((a, b) =>
@@ -128,7 +127,6 @@ export default async function HomePage() {
         <div className="ec-hero-orb ec-hero-orb-two absolute -right-20 bottom-0 h-80 w-80 rounded-full" />
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:py-20 md:py-28">
           <div className="ec-hero-copy max-w-3xl">
-            <p className="ec-hero-eyebrow">{config.hero_eyebrow}</p>
             <h1 aria-label="Nourish your day, live a little better." className="ec-hero-title ec-typewriter-title mt-6 text-[3.2rem] font-black leading-[.98] tracking-[-.065em] sm:text-6xl lg:text-[5rem]">
               <span className="ec-typewriter-line block" aria-hidden="true">{Array.from(config.hero_title).map((letter, index) => <span key={index} className="ec-typewriter-letter" style={{ animationDelay: `${0.35 + index * 0.065}s` }}>{letter === " " ? "\u00a0" : letter}</span>)}</span>
               <span className="ec-hero-highlight ec-typewriter-line block" aria-hidden="true">{Array.from(config.hero_highlight).map((letter, index) => <span key={index} className="ec-typewriter-letter" style={{ animationDelay: `${1.65 + index * 0.065}s` }}>{letter === " " ? "\u00a0" : letter}</span>)}</span>
