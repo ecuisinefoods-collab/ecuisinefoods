@@ -28,7 +28,7 @@ export default function ProductsAdminPage() {
   const [draft, setDraft] = useState<ProductDraft>(blankProduct);
   const [newProductPackSize, setNewProductPackSize] = useState("500 g");
   const [newProductPrice, setNewProductPrice] = useState("");
-  const [newProductStock, setNewProductStock] = useState("0");
+  const [newProductAvailability, setNewProductAvailability] = useState<"available" | "out_of_stock">("available");
   const [variantDrafts, setVariantDrafts] = useState<Record<string, VariantDraft>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [editingVariants, setEditingVariants] = useState<Record<string, string>>({});
@@ -278,9 +278,9 @@ export default function ProductsAdminPage() {
     const payload = { name: draft.name.trim(), slug: slugify(draft.slug || draft.name), category: draft.category.trim(), short_description: draft.short_description.trim() || null, description: draft.description.trim() || null, ingredients: draft.ingredients.trim() || null, highlights: draft.highlights.split("\n").map(item => item.trim()).filter(Boolean), usage_instructions: draft.usage_instructions.trim() || null, storage_instructions: draft.storage_instructions.trim() || null, allergy_info: draft.allergy_info.trim() || null, nutrition_info: nutritionInfo, image_url: draft.image_url.trim() || null, is_featured: draft.is_featured, is_active: draft.is_active, updated_at: new Date().toISOString() };
     if (!editing) {
       const initialPrice = Number(newProductPrice);
-      const initialStock = Number(newProductStock);
-      if (!newProductPackSize.trim() || !Number.isFinite(initialPrice) || initialPrice <= 0 || !Number.isInteger(initialStock) || initialStock < 0) {
-        setError("Enter this product's pack size, a valid price and a whole-number stock quantity.");
+      const initialStock = newProductAvailability === "available" ? 1 : 0;
+      if (!newProductPackSize.trim() || !Number.isFinite(initialPrice) || initialPrice <= 0) {
+        setError("Enter this product's pack size, a valid price and its availability.");
         setSaving(false);
         return;
       }
@@ -297,7 +297,7 @@ export default function ProductsAdminPage() {
         sale_price: null,
         sale_starts_at: null,
         sale_ends_at: null,
-        stock_quantity: Number(newProductStock),
+        stock_quantity: initialStock,
       });
       if (variantError) {
         setError("The product was created, but its pack size and price could not be saved. Open its product card below and add the pack details: " + variantError.message);
@@ -307,7 +307,7 @@ export default function ProductsAdminPage() {
         setDraft(blankProduct);
         setNewProductPackSize("500 g");
         setNewProductPrice("");
-        setNewProductStock("0");
+        setNewProductAvailability("available");
         await load();
       }
     } else {
@@ -323,10 +323,10 @@ export default function ProductsAdminPage() {
     if (!supabase || !authorized) return;
     const values = variantDrafts[productId] ?? blankVariant;
     const price = Number(values.price);
-    const stock = Number(values.stock_quantity);
+    const stock = values.availability === "available" ? 1 : 0;
     const discount = values.discount_percent.trim() ? Number(values.discount_percent) : 0;
     if (!values.pack_size.trim()) { setError("Enter the product pack size, for example 1 kg or 500 g."); return; }
-    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) { setError("Enter a valid price and a whole-number stock quantity (zero or more)."); return; }
+    if (!Number.isFinite(price) || price <= 0) { setError("Enter a valid product price."); return; }
     if (!Number.isFinite(discount) || discount < 0 || discount >= 100) { setError("Enter a discount between 0 and 99 percent."); return; }
     const salePrice = discount > 0 ? Number((price * (1 - discount / 100)).toFixed(2)) : null;
     const startsAt = discount > 0 ? toIsoDateTime(values.sale_starts_at) : null;
@@ -349,7 +349,7 @@ export default function ProductsAdminPage() {
   const editVariant = (variant: Variant) => {
     const discount = variant.sale_price != null && Number(variant.price) > 0 ? String(Math.round((1 - Number(variant.sale_price) / Number(variant.price)) * 100)) : "";
     setEditingVariants(current => ({ ...current, [variant.product_id]: variant.id }));
-    setVariantDrafts(current => ({ ...current, [variant.product_id]: { pack_size: variant.pack_size, price: String(variant.price), stock_quantity: String(variant.stock_quantity), discount_percent: discount, sale_starts_at: toLocalDateTime(variant.sale_starts_at), sale_ends_at: toLocalDateTime(variant.sale_ends_at) } }));
+    setVariantDrafts(current => ({ ...current, [variant.product_id]: { pack_size: variant.pack_size, price: String(variant.price), availability: variant.stock_quantity > 0 ? "available" : "out_of_stock", discount_percent: discount, sale_starts_at: toLocalDateTime(variant.sale_starts_at), sale_ends_at: toLocalDateTime(variant.sale_ends_at) } }));
     setError(""); setMessage("");
   };
   const updateVariantDraft = (productId: string, patch: Partial<VariantDraft>) => setVariantDrafts(current => ({ ...current, [productId]: { ...(current[productId] ?? blankVariant), ...patch } }));
@@ -382,7 +382,7 @@ export default function ProductsAdminPage() {
 
   return <main className="admin-glass-shell admin-products-page min-h-screen px-4 py-7 text-[#26392c] sm:px-8"><div className="mx-auto max-w-7xl">
     <Link href="/admin" className="inline-flex items-center gap-2 text-xs font-bold text-[#65806a]"><ArrowLeft size={14}/> Admin overview</Link>
-    <div className="mt-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a8351]">eCuisine · Store management</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173e2d] sm:text-4xl">Product studio</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#738071]">Create each sellable size as its own product. For example, list 500 g and 1 kg separately under the same category, with independent prices, stock, images and product pages.</p></div><div className="flex flex-wrap items-center gap-2"><Link href="/" target="_blank" className="inline-flex items-center gap-2 rounded-xl border border-[#dce6d8] bg-white/80 px-4 py-2.5 text-xs font-bold text-[#315b43]"><ExternalLink size={14}/> View storefront</Link><span className="rounded-xl bg-[#e7f1e4] px-4 py-2.5 text-xs font-bold text-[#315b43]">{products.length} products</span></div></div>
+    <div className="mt-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9a8351]">eCuisine · Store management</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173e2d] sm:text-4xl">Product studio</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#738071]">Create each sellable size as its own product. For example, list 500 g and 1 kg separately under the same category, with independent prices, availability, images and product pages.</p></div><div className="flex flex-wrap items-center gap-2"><Link href="/" target="_blank" className="inline-flex items-center gap-2 rounded-xl border border-[#dce6d8] bg-white/80 px-4 py-2.5 text-xs font-bold text-[#315b43]"><ExternalLink size={14}/> View storefront</Link><span className="rounded-xl bg-[#e7f1e4] px-4 py-2.5 text-xs font-bold text-[#315b43]">{products.length} products</span></div></div>
     <div className="mt-6"><BrandLogoUploader /></div>
     <section className="mt-7 rounded-2xl border border-[#e5ebe2] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#9a8351]">Catalogue organisation</p><h2 className="mt-1 text-lg font-bold text-[#173e2d]">Category manager</h2><p className="mt-1 text-xs leading-5 text-[#738071]">Add and rename categories here. Deletion is restricted to the owner and only allowed when no products use that category.</p></div><span className="rounded-full bg-[#eef4eb] px-3 py-1.5 text-[10px] font-bold text-[#42664a]">{categories.length} categories</span></div>
@@ -397,7 +397,7 @@ export default function ProductsAdminPage() {
       <section className="h-fit rounded-2xl border border-[#e5ebe2] bg-white p-5 shadow-sm sm:p-6"><div className="flex items-center justify-between"><h2 className="text-sm font-bold text-[#304735]">{editing ? "Edit one product" : "Create a separate product"}</h2><Package size={18} className="text-[#66806a]"/></div>
         <form onSubmit={saveProduct} className="mt-5 space-y-4">
           {editing && <p className="rounded-xl bg-[#eef5eb] px-3 py-2 text-[11px] font-bold text-[#386344]">Editing only: {products.find(item => item.id === editing)?.name}. Other products remain unchanged.</p>}
-          {!editing && <div className="rounded-xl border border-[#dce8d7] bg-[#f5f9f2] px-3 py-3 text-[11px] leading-5 text-[#49634b]"><strong>One size = one product.</strong> Create the 500 g listing, then create the 1 kg listing separately. Assign both to the same category (for example, Tom Brown / Cereal). Each listing will have its own price, stock, image and product page.</div>}
+          {!editing && <div className="rounded-xl border border-[#dce8d7] bg-[#f5f9f2] px-3 py-3 text-[11px] leading-5 text-[#49634b]"><strong>One size = one product.</strong> Create the 500 g listing, then create the 1 kg listing separately. Assign both to the same category (for example, Tom Brown / Cereal). Each listing will have its own price, availability, image and product page.</div>}
           <label className="block text-xs font-bold text-[#526352]">Product name<input required maxLength={100} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value,slug:editing?draft.slug:slugify(e.target.value)})} placeholder="e.g. Multigrain Tom Brown" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">URL slug<input required value={draft.slug} onChange={e=>setDraft({...draft,slug:slugify(e.target.value)})} placeholder="multigrain-tom-brown" className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"/></label>
           <label className="block text-xs font-bold text-[#526352]">Category<select required value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} className="mt-2 w-full rounded-xl border border-[#dfe7dc] bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-[#719477]"><option value="" disabled>Select a category</option>{categories.map(category=><option key={category.id} value={category.name}>{category.name}</option>)}{draft.category && !categories.some(category=>category.name===draft.category) && <option value={draft.category}>{draft.category} (legacy)</option>}</select><span className="mt-1 block text-[10px] font-normal text-[#899487]">Manage category names in the Category Manager below.</span></label>
