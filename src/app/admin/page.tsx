@@ -192,15 +192,17 @@ export default function AdminPage() {
   ].filter(item => item.roles.includes(profile.role));
 
   const affiliateLinks = [
-    { label: "Affiliate applications", description: "Review applicants, check responsibility acceptance and activate members.", href: "/admin/affiliates", icon: Users },
-    { label: "Affiliate manager & account controls", description: "Monitor performance and discipline. The owner can inactivate or reactivate members; affiliates can reactivate only their own voluntary deactivation.", href: "/admin/affiliate-manager#affiliate-account-controls", icon: ClipboardList },
-    { label: "Sales verification", description: "Review submitted sales and confirm payment and stock eligibility.", href: "/admin/affiliate-sales", icon: ShieldCheck },
-    { label: "Targets, levels & rewards", description: "Set monthly targets, manage levels and review leader rewards.", href: "/admin/affiliate-performance", icon: BarChart3 },
-    { label: "Payouts & earnings", description: "View private payout details and manage approved affiliate earnings.", href: "/admin/affiliate-payouts", icon: Wallet },
-    { label: "Affiliate stock transfers", description: "Record and monitor stock issued to reseller affiliates.", href: "/admin/affiliate-stock", icon: Package },
-    { label: "WhatsApp & community links", description: "Add, edit or remove the invite links shown in the affiliate dashboard; review fixed monthly scoring.", href: "/admin/affiliate-community", icon: Megaphone },
-    { label: "Appeals & account history", description: "Review affiliate appeals and account actions.", href: "/admin/affiliate-appeals", icon: ShieldCheck },
-    { label: "Assign affiliate manager", description: "Invite a manager with a separate login and controlled access permissions.", href: "/admin/team", icon: Users },
+    { label: "Applications & approvals", description: "Review new applicants and activate approved members.", href: "/admin/affiliates", icon: Users },
+    { label: "Team & account controls", description: "Manage affiliate follow-ups, restrictions and account history.", href: "/admin/affiliate-manager#affiliate-account-controls", icon: ShieldCheck },
+    { label: "Sales verification", description: "Verify submitted sales, receipts and payment status.", href: "/admin/affiliate-sales", icon: ClipboardList },
+    { label: "Performance & rewards", description: "Manage targets, levels, rewards and affiliate payouts.", href: "/admin/affiliate-performance", icon: BarChart3 },
+  ];
+  const affiliateMoreLinks = [
+    { label: "Payout administration", href: "/admin/affiliate-payouts" },
+    { label: "Stock transfers", href: "/admin/affiliate-stock" },
+    { label: "Community & portal settings", href: "/admin/affiliate-community" },
+    { label: "Appeals & history", href: "/admin/affiliate-appeals" },
+    { label: "Team permissions", href: "/admin/team" },
   ];
 
   const firstName = profile.display_name?.trim().split(/\s+/)[0] || "there";
@@ -275,16 +277,24 @@ export default function AdminPage() {
                 <div><p className="admin-dashboard-section-eyebrow">AFFILIATE PROGRAMME</p><h2 id="affiliate-control-title">Affiliate programme control centre</h2><p>Manage the full affiliate journey, from applications and onboarding to verified performance, payouts, member profiles and account discipline.</p></div>
                 <span className="admin-connection-pill inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-semibold"><ShieldCheck size={13}/> Owner controls</span>
               </div>
-              <div className="mb-4 rounded-2xl border border-[#dce8d9] bg-[#f7faf5] px-4 py-3 text-xs leading-5 text-[#536b55]">
-                Member self-service now includes editing a display name, managing payout details, joining the configured community and voluntarily deactivating or reactivating an account. Management-imposed restrictions and formal reactivation decisions remain owner-controlled.
+              <div className="mb-4 rounded-2xl border border-[#e2dfd5] bg-[#f8f7f3] px-4 py-3 text-xs leading-5 text-[#606153]">
+                A focused set of controls for the day-to-day affiliate workflow. Secondary tools remain available below without crowding the main dashboard.
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {affiliateLinks.map(item => <Link key={item.href} href={item.href} className="admin-dashboard-tool rounded-2xl border border-[#e6ebe1] bg-white p-4 shadow-sm hover:border-[#cbdcc7] hover:bg-[#fbfcf8]">
                   <span className="admin-dashboard-tool-icon"><item.icon size={18}/></span>
                   <span className="min-w-0 flex-1"><strong>{item.label}</strong><small>{item.description}</small></span>
                   <span className="admin-dashboard-tool-go"><ChevronRight size={15}/></span>
                 </Link>)}
               </div>
+              <details className="admin-affiliate-secondary-tools mt-4 rounded-2xl border border-[#e7e9e2] bg-white">
+                <summary className="cursor-pointer list-none px-4 py-3 text-xs font-extrabold text-[#4d594e]">
+                  Additional programme tools <span className="ml-1 text-[10px] font-semibold text-[#8b9188]">({affiliateMoreLinks.length})</span>
+                </summary>
+                <div className="flex flex-wrap gap-2 border-t border-[#edf0e9] px-4 py-3">
+                  {affiliateMoreLinks.map(item => <Link key={item.href} href={item.href} className="inline-flex min-h-9 items-center rounded-full border border-[#e3e7df] bg-[#fafbf8] px-3 py-2 text-[10px] font-bold text-[#506051] hover:border-[#cbb777] hover:text-[#344a38]">{item.label}</Link>)}
+                </div>
+              </details>
             </section>
           )}
 
