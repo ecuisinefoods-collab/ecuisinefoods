@@ -43,6 +43,21 @@ if(Object.values(points).some(value=>!Number.isInteger(value)||value<0||value>10
 setSaving(true);setError("");setNotice("");const {data:{session}}=await supabase.auth.getSession();if(!session){setError("Your session has expired. Please sign in again.");setSaving(false);return;}
 const {error:saveError}=await supabase.from("affiliate_program_portal_settings").upsert({id:"default",community_links:links,points_config:points,maintenance_mode:maintenanceMode,maintenance_message:maintenanceMessage.trim()||"The affiliate portal is temporarily under maintenance. Please check back soon.",updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
 if(saveError)setError("We could not save these settings. "+saveError.message);else setNotice("Affiliate community links, maintenance settings and points have been saved. The member portal will reflect the update immediately.");setSaving(false);}
+async function saveMaintenance(){
+if(!supabase)return;
+setSaving(true);setError("");setNotice("");
+const {data:{session}}=await supabase.auth.getSession();
+if(!session){setError("Your session has expired. Please sign in again.");setSaving(false);return;}
+const {error:saveError}=await supabase.from("affiliate_program_portal_settings").update({
+maintenance_mode:maintenanceMode,
+maintenance_message:maintenanceMessage.trim()||"The affiliate portal is temporarily under maintenance. Please check back soon.",
+updated_by:session.user.id,
+updated_at:new Date().toISOString()
+}).eq("id","default");
+if(saveError)setError("Maintenance settings could not be saved. "+saveError.message);
+else setNotice(maintenanceMode?"Maintenance mode is ON. Active affiliate members will see the notice when they open their dashboard.":"Maintenance mode is OFF. The affiliate member dashboard is available again.");
+setSaving(false);
+}
 if(loading)return <main className="grid min-h-screen place-items-center bg-black text-sm font-semibold text-white"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate settings…</main>;
 return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div className="mx-auto max-w-5xl">
 <Link href="/admin/affiliate-manager" className="inline-flex items-center gap-2 text-sm font-semibold text-[#c7c7c7]"><ArrowLeft size={16}/>Affiliate manager</Link>
@@ -68,6 +83,7 @@ return <main className="min-h-screen bg-black px-4 py-8 text-white sm:px-8"><div
 <label className="mt-4 block text-[10px] font-bold text-[#ccc]">Message shown to affiliate members
 <textarea rows={3} maxLength={500} value={maintenanceMessage} onChange={event=>setMaintenanceMessage(event.target.value)} className="mt-1.5 w-full rounded-lg border border-[#444] bg-black px-3 py-3 text-sm text-white placeholder:text-[#777]" placeholder="The affiliate portal is temporarily under maintenance. Please check back soon."/></label>
 <p className="mt-2 text-[10px] leading-5 text-[#999]">Switching this on affects the affiliate member portal only. It does not disable the storefront or the admin dashboard. Remember to switch it off when your updates are complete.</p>
+<div className="mt-4 flex justify-end"><button type="button" onClick={()=>void saveMaintenance()} disabled={saving} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white bg-white px-5 py-2.5 text-xs font-black text-black disabled:opacity-50">{saving?<LoaderCircle size={14} className="animate-spin"/>:<Save size={14}/>}Save maintenance setting</button></div>
 </section>
 
 <section className="mt-5 rounded-2xl border border-[#303030] bg-[#050505] p-5 sm:p-7">
