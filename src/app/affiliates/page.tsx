@@ -16,7 +16,8 @@ export default function AffiliatesPage() {
             <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-.05em] sm:text-6xl">Grow through trusted relationships. Build sales together.</h1>
             <p className="mt-5 max-w-xl text-sm leading-7 text-[#d4e0d5] sm:text-base">Join a structured sales community built around real customer relationships, reliable product distribution, verified sales and shared growth.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#affiliate-registration" className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-5 py-3.5 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Sign up to join <ArrowRight size={15}/></a>
+              <a href="#affiliate-registration" className="inline-flex items-center gap-2 rounded-xl bg-[#e7c96e] px-5 py-3.5 text-xs font-black text-[#173b2b] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f4da89]">Become an affiliate <ArrowRight size={15}/></a>
+              <Link href="/affiliate" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3.5 text-xs font-bold text-white transition hover:bg-white/10">Sign in</Link>
               <Link href="/about" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-xs font-bold text-white transition hover:bg-white/10">Discover eCuisinefoods</Link>
             </div>
             <p className="mt-5 text-[11px] leading-5 text-[#a9bcae]">Create your account, confirm your email and await management approval before participating as an active affiliate.</p>
