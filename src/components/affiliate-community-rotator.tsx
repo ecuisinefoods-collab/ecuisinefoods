@@ -15,19 +15,22 @@ export function AffiliateCommunityRotator() {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) return;
     const timer = window.setInterval(() => {
       setActive((current) => (current + 1) % messages.length);
-    }, 4200);
+    }, 3800);
     return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <div className="affiliate-community-rotator mt-7 flex min-h-10 items-center justify-center px-3 text-center" aria-live="polite" aria-atomic="true">
-      <p key={active} className="affiliate-community-rotator__message text-sm font-semibold tracking-[.015em] text-[#ead7a7] sm:text-base">
+    <div className="affiliate-community-rotator flex flex-col items-center justify-center text-center" aria-live="polite" aria-atomic="true">
+      <p key={active} className="affiliate-community-rotator__message">
         {messages[active]}
       </p>
+      <div className="affiliate-community-rotator__indicators mt-2 flex items-center justify-center gap-1.5" aria-hidden="true">
+        {messages.map((message, index) => (
+          <span key={message} className={index === active ? "affiliate-community-rotator__indicator is-active" : "affiliate-community-rotator__indicator"} />
+        ))}
+      </div>
     </div>
   );
 }

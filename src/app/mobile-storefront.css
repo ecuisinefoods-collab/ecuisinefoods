@@ -3904,3 +3904,104 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
     line-height:1.5;
   }
 }
+
+
+/* Final affiliate polish: warm editorial masthead, clean logo, and prominent message loop. */
+.affiliate-page .site-header {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(220,205,165,.22),transparent 58%),
+    linear-gradient(105deg,#f4f0e5 0%,#fbf9f3 48%,#f1eee4 100%)!important;
+  border-bottom:1px solid rgba(111,119,86,.24)!important;
+  box-shadow:0 5px 20px rgba(30,42,31,.07)!important;
+}
+.affiliate-page .site-header .brand-lockup img {
+  display:block;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  object-fit:contain;
+}
+.affiliate-page .site-header .brand-lockup .brand-emblem {
+  border-color:#b69a5d!important;
+  background:#176044!important;
+  color:#f5e7b7!important;
+}
+.affiliate-page .site-header .brand-lockup > span:last-child > span:first-child {
+  color:#174b35!important;
+}
+.affiliate-page .site-header .brand-lockup > span:last-child > span:last-child {
+  color:#94763d!important;
+}
+.affiliate-page .site-header nav[aria-label="Main navigation"] {
+  border-top-color:rgba(111,119,86,.17)!important;
+  color:#31533f!important;
+}
+.affiliate-page .site-header nav[aria-label="Main navigation"] a {
+  color:#31533f!important;
+}
+.affiliate-page .site-header nav[aria-label="Main navigation"] a:hover {
+  color:#94763d!important;
+}
+.affiliate-page .affiliate-community-rotator {
+  width:100%;
+  min-height:48px;
+  margin-top:19px!important;
+  padding:0 12px;
+}
+.affiliate-page .affiliate-community-rotator__message {
+  color:#e7cf97!important;
+  font-size:clamp(14px,2vw,17px)!important;
+  font-weight:700!important;
+  letter-spacing:.015em;
+  line-height:1.5;
+  text-shadow:0 2px 18px rgba(218,190,126,.19);
+}
+.affiliate-page .affiliate-hero__inner>p {
+  margin-top:10px!important;
+}
+@media(max-width:639px) {
+  .affiliate-page .site-header {
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(220,205,165,.19),transparent 62%),
+      linear-gradient(105deg,#f4f0e5 0%,#fbf9f3 48%,#f1eee4 100%)!important;
+  }
+  .affiliate-page .site-header .brand-lockup img {
+    padding:0!important;
+    background:transparent!important;
+    border-radius:0!important;
+  }
+  .affiliate-page .affiliate-community-rotator {
+    min-height:50px;
+    margin-top:16px!important;
+    padding-inline:5px;
+  }
+  .affiliate-page .affiliate-community-rotator__message {
+    font-size:13px!important;
+    line-height:1.45;
+  }
+}
+
+
+.affiliate-page .affiliate-community-rotator__indicators {
+  min-height:6px;
+}
+.affiliate-page .affiliate-community-rotator__indicator {
+  display:block;
+  width:5px;
+  height:5px;
+  border-radius:999px;
+  background:rgba(231,207,151,.32);
+  transition:width .25s ease,background .25s ease,opacity .25s ease;
+}
+.affiliate-page .affiliate-community-rotator__indicator.is-active {
+  width:18px;
+  background:#e7cf97;
+}
+@media(prefers-reduced-motion:reduce) {
+  .affiliate-page .affiliate-community-rotator__indicator {
+    transition:none!important;
+  }
+}
