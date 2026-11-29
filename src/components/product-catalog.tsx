@@ -115,10 +115,6 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
 
     {notice&&<p role="status" className="mt-4 flex items-center gap-2 rounded-2xl border border-[#dcebd8] bg-[#f1f8ed] px-4 py-3 text-sm font-semibold text-[#245b42]"><Check size={16}/>{notice}</p>}
 
-    <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9a792e]">Your collection</p><p className="mt-1 text-sm font-semibold text-[#344b3a]">{shown.length} {shown.length===1?"product":"products"} {search?"found":"in this view"}</p></div>
-      <p className="text-[11px] font-semibold text-[#849184]">Availability is updated from our live catalogue.</p>
-    </div>
 
     {shown.length ? (
       <div className="ec-product-grid mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
