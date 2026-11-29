@@ -13,7 +13,7 @@ type Application = {
   email: string;
   phone: string;
   location: string | null;
-  requested_model: "reseller" | "commission";
+  requested_model: "reseller" | "commission" | "both";
   experience_note: string | null;
   status: ApplicationStatus;
   created_at: string;
@@ -148,7 +148,7 @@ export default function AffiliateRegistrationsPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#edf3e9] px-3 py-1 text-[9px] font-black uppercase tracking-[.14em] text-[#315b43]">{item.requested_model==="reseller"?"Reseller":"Commission-based"}</span>
+                <span className="rounded-full bg-[#edf3e9] px-3 py-1 text-[9px] font-black uppercase tracking-[.14em] text-[#315b43]">{item.requested_model==="both"?"Both opportunities":item.requested_model==="reseller"?"Reseller":"Commission-based"}</span>
                 <span className="rounded-full bg-[#f4f6f1] px-3 py-1 text-[9px] font-black uppercase tracking-[.12em] text-[#657765]">{label(item.status)}</span>
               </div>
               <h2 className="mt-3 text-lg font-black text-[#203b2b]">{item.full_name}</h2>
