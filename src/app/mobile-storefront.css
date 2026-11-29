@@ -4528,3 +4528,47 @@ body:has(.affiliate-page) {
 .affiliate-page .site-header .site-header-main-row {
   background:#111b16!important;
 }
+
+
+/* Restore the polished near-black finish on the public Affiliate Program page. */
+html:has(.affiliate-page),
+body:has(.affiliate-page) {
+  background:#101310!important;
+}
+.affiliate-page {
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(201,171,105,.13),transparent 38%),
+    radial-gradient(ellipse at 88% 88%,rgba(37,105,71,.15),transparent 42%),
+    linear-gradient(135deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+  background-color:#101310!important;
+}
+.affiliate-page .site-header {
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(201,171,105,.10),transparent 42%),
+    linear-gradient(110deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+  border-bottom:1px solid rgba(217,189,123,.18)!important;
+}
+.affiliate-page .site-header .site-header-main-row {
+  background:transparent!important;
+}
+.affiliate-page .affiliate-hero {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(207,174,103,.10),transparent 55%),
+    linear-gradient(112deg,#171a17 0%,#101310 52%,#191914 100%)!important;
+}
+
+/* Keep the registration page's existing layout and form surfaces; brighten its copy only. */
+.affiliate-registration-page .affiliate-registration-hero h1,
+.affiliate-registration-page .affiliate-registration-hero p {
+  color:#fffaf0!important;
+}
+.affiliate-registration-page .affiliate-registration-body h2 {
+  color:#fffaf0!important;
+}
+.affiliate-registration-page .affiliate-registration-body > div > p:last-child,
+.affiliate-registration-page .affiliate-registration-body > p {
+  color:#e2e5dc!important;
+}
+.affiliate-registration-page .affiliate-registration-body > p a {
+  color:#f0d98c!important;
+}
