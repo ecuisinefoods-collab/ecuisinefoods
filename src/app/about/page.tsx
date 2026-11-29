@@ -57,21 +57,7 @@ export default function AboutPage(){
  const ceoPreview=paragraphs.find(paragraph=>paragraph.length>35)||"A note of gratitude to everyone who has made eCuisinefoods part of their everyday lives.";
  return <main className="ec-story-page min-h-screen overflow-hidden bg-[#fbfaf6] text-[#1c3528]">
   <div className="bg-[#174d35] px-4 py-2.5 text-center text-xs font-bold tracking-[.16em] text-white">GOOD FOOD · BETTER LIVING</div><SiteHeader/>
-  <section className="ec-story-mobile-ceo md:hidden">
-   <div className="ec-story-mobile-ceo__portrait">
-    {story.ceo_image?<img src={story.ceo_image} alt={story.ceo_name||"eCuisinefoods CEO"} className="h-full w-full object-cover object-center"/>:<div className="grid h-full place-items-center text-[#d5b85d]"><Users size={54}/></div>}
-   </div>
-   <div className="ec-story-mobile-ceo__copy">
-    <p className="ec-story-mobile-ceo__eyebrow">{story.ceo_eyebrow||"A personal note"}</p>
-    <h1>{story.ceo_heading||"A message from our CEO"}</h1>
-    <p className="ec-story-mobile-ceo__name">{story.ceo_name||"Chief Executive Officer"}</p>
-    <p className="ec-story-mobile-ceo__role">{story.ceo_role}</p>
-    <div className="ec-story-mobile-ceo__message">
-     {mobileParagraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
-    </div>
-    <div className="ec-story-mobile-ceo__signature"><span>With gratitude,</span><strong>{story.ceo_name||"eCuisinefoods"}</strong></div>
-   </div>
-  </section>
+
 
   <section className="ec-story-hero relative isolate overflow-hidden bg-[#f2f5ec]">
    <div className="pointer-events-none absolute -right-36 -top-32 h-[34rem] w-[34rem] rounded-full bg-[#f1d77b]/30 blur-3xl"/><div className="pointer-events-none absolute -bottom-48 -left-28 h-[34rem] w-[34rem] rounded-full bg-[#c8dfc2]/55 blur-3xl"/>
@@ -102,7 +88,28 @@ export default function AboutPage(){
    <div className="flex flex-col justify-center"><p className="max-w-3xl text-lg leading-9 text-[#5d6f62] sm:text-xl sm:leading-10">{story.origin_text}</p><div className="mt-12 grid gap-8 border-t border-[#e4e8df] pt-8 sm:grid-cols-2"><div><p className="text-xs font-black uppercase tracking-[.2em] text-[#a77c1d]">Our roots</p><h3 className="mt-3 text-2xl font-black leading-snug text-[#214b34]">{story.purpose_title}</h3></div><p className="text-base leading-8 text-[#718074]">{story.purpose_text}</p></div></div>
   </section>
 
-  <section id="ceo-message" className="ec-story-ceo relative hidden overflow-hidden bg-[#173f2c] py-20 text-white sm:py-28 md:block">
+  <section className="ec-story-mobile-ceo md:hidden" aria-label="A message from our CEO">
+   <div className="ec-story-mobile-ceo__letter">
+    <div className="ec-story-mobile-ceo__topline"><span>eCuisinefoods · A personal note</span><span className="ec-story-mobile-ceo__rule"/></div>
+    <div className="ec-story-mobile-ceo__identity">
+     <div className="ec-story-mobile-ceo__portrait">
+      {story.ceo_image?<img src={story.ceo_image} alt={story.ceo_name||"eCuisinefoods CEO"} className="h-full w-full object-cover object-center"/>:<div className="grid h-full place-items-center text-[#b49343]"><Users size={30}/></div>}
+     </div>
+     <div className="ec-story-mobile-ceo__copy">
+      <p className="ec-story-mobile-ceo__eyebrow">{story.ceo_eyebrow||"A personal note"}</p>
+      <h2>{story.ceo_heading||"A message from our CEO"}</h2>
+      <p className="ec-story-mobile-ceo__name">{story.ceo_name||"Chief Executive Officer"}</p>
+      <p className="ec-story-mobile-ceo__role">{story.ceo_role}</p>
+     </div>
+    </div>
+    <div className="ec-story-mobile-ceo__message">
+     {mobileParagraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}
+    </div>
+    <div className="ec-story-mobile-ceo__signature"><span>With gratitude,</span><strong>{story.ceo_name||"Chief Executive Officer"}</strong><small>{story.ceo_role}</small></div>
+   </div>
+  </section>
+
+  <section id="ceo-message" className="ec-story-ceo relative overflow-hidden bg-[#173f2c] py-20 text-white sm:py-28">
    <div className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full border-[55px] border-white/[.04]"/><div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[#d8bd59]/10 blur-2xl"/>
    <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-[.78fr_1.22fr] lg:gap-20">
     <div className="ec-story-ceo__portrait-wrap relative mx-auto w-full max-w-[430px]">
@@ -113,7 +120,7 @@ export default function AboutPage(){
      </div>
      {story.members.filter(member=>member.name.trim()).length>0&&<div className="relative mt-7 flex flex-wrap gap-3">{story.members.filter(member=>member.name.trim()).map((member,index)=><div key={member.name+index} className="flex min-w-[145px] items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-sm">{member.image_url?<img src={member.image_url} alt={member.name} className="h-14 w-14 shrink-0 rounded-full border-2 border-[#e8cf77] object-cover"/>:<span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-[#e8cf77] bg-white/10 text-[#f4d778]"><Users size={23}/></span>}<div className="min-w-0"><p className="truncate text-xs font-extrabold text-white">{member.name}</p>{member.role&&<p className="mt-1 line-clamp-2 text-[10px] font-semibold text-white/65">{member.role}</p>}</div></div>)}</div>}
     </div>
-    <div className="max-w-3xl">
+    <div className="ec-story-ceo__letter max-w-3xl">
      <p className="text-xs font-black uppercase tracking-[.22em] text-[#e8cf77]">{story.ceo_eyebrow}</p>
      <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-.045em] sm:text-5xl lg:text-6xl">{story.ceo_heading}</h2>
      <div className="mt-8 flex items-start gap-4"><Quote size={40} className="mt-1 shrink-0 text-[#e8cf77]"/><div className="space-y-5">{paragraphs.map((paragraph,index)=><p key={index} className="text-lg leading-9 text-white/85 sm:text-xl sm:leading-9">{paragraph}</p>)}</div></div>
