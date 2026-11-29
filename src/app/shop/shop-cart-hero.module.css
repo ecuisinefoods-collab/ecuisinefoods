@@ -109,3 +109,30 @@
   .cartArtwork { width: min(78%, 290px); }
   .cartNote { right: 0; bottom: 4%; padding: 7px 10px; font-size: 7px; }
 }
+
+
+/* Compact the Shop hero on phones while keeping the cart artwork clear and prominent. */
+@media (max-width: 767px) {
+  .heroGrid { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+  .heroCopy { max-width: 560px; }
+  .cartScene { min-height: 164px; margin-top: -2px; }
+  .cartArtwork { width: min(58%, 220px); }
+  .cartGround { bottom: 10%; left: 28%; width: 44%; }
+  .cartNote { right: 4%; bottom: 1%; padding: 6px 9px; font-size: 7px; }
+  .sparkle { font-size: 17px; }
+  .sparkleTwo { font-size: 13px; }
+  .sparkleThree { font-size: 11px; }
+}
+@media (max-width: 639px) {
+  .heroCopy > a:first-child { margin-bottom: 1px; }
+  .heroCopy > h1 { margin-top: 14px; font-size: clamp(2rem, 8.5vw, 2.65rem); line-height: 1.06; }
+  .heroCopy > p:last-of-type { margin-top: 12px; font-size: 11px; line-height: 1.55; }
+  .heroCopy > div { margin-top: 17px; gap: 7px; }
+  .heroCopy > div a { min-height: 39px; padding: 9px 12px; font-size: 9px; }
+  .cartScene { min-height: 138px; margin-top: 0; }
+  .cartArtwork { width: min(52%, 190px); }
+  .cartNote { right: 2%; bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartArtwork, .cartGround, .sparkle, .cartNote { animation: none !important; }
+}

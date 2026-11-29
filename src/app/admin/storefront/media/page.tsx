@@ -20,9 +20,11 @@ export default function StorefrontMediaPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingCartImage, setUploadingCartImage] = useState(false);
   const [config, setConfig] = useState<StorefrontConfig>({});
   const [videoUrl, setVideoUrl] = useState("");
   const [fallbackUrl, setFallbackUrl] = useState("");
+  const [cartImageUrl, setCartImageUrl] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -60,6 +62,7 @@ export default function StorefrontMediaPage() {
       setConfig(saved);
       setVideoUrl(typeof saved.hero_video_url === "string" ? saved.hero_video_url : "");
       setFallbackUrl(typeof saved.hero_video_fallback_url === "string" ? saved.hero_video_fallback_url : "");
+      setCartImageUrl(typeof saved.shop_cart_image_url === "string" ? saved.shop_cart_image_url : "");
       setAuthorized(true);
       setLoading(false);
     }
@@ -152,6 +155,28 @@ export default function StorefrontMediaPage() {
     isVideo ? setUploadingVideo(false) : setUploadingImage(false);
   }
 
+  async function uploadCartArtwork(file: File | undefined) {
+    if (!supabase || !file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Choose a JPG, PNG or WebP cart image no larger than 5 MB.");
+      return;
+    }
+    setError("");
+    setMessage("");
+    setUploadingCartImage(true);
+    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `shop/cart-hero-${Date.now()}.${extension}`;
+    const { data, error: uploadError } = await supabase.storage.from("promotion-media")
+      .upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+    if (uploadError) setError(uploadError.message);
+    else {
+      const { data: publicData } = supabase.storage.from("promotion-media").getPublicUrl(data.path);
+      setCartImageUrl(publicData.publicUrl);
+      setMessage("Shop cart artwork uploaded. Select Save storefront media to publish it.");
+    }
+    setUploadingCartImage(false);
+  }
+
   async function save() {
     if (!supabase || !authorized) return;
     setSaving(true);
@@ -160,7 +185,8 @@ export default function StorefrontMediaPage() {
     const next: StorefrontConfig = {
       ...config,
       hero_video_url: videoUrl.trim(),
-      hero_video_fallback_url: fallbackUrl.trim()
+      hero_video_fallback_url: fallbackUrl.trim(),
+      shop_cart_image_url: cartImageUrl.trim()
     };
     const { error: saveError } = await supabase.from("site_settings").upsert({
       setting_key: "storefront_config",
@@ -170,7 +196,7 @@ export default function StorefrontMediaPage() {
     if (saveError) setError(saveError.message);
     else {
       setConfig(next);
-      setMessage("Homepage media settings saved. Refresh the storefront to view the brand film.");
+      setMessage("Storefront media settings saved. Refresh the website to view your published media.");
     }
     setSaving(false);
   }
@@ -211,6 +237,21 @@ export default function StorefrontMediaPage() {
         </section>
 
         <section className="mt-5 rounded-2xl border border-[#e4e9e1] bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#edf5e7] text-[#087f5b]"><ImagePlus size={21} /></span><div><h2 className="font-bold">Shop page cart artwork</h2><p className="mt-1 text-xs text-[#7d897a]">Replace the animated shopping-cart illustration shown in the Shop page hero.</p></div></div>
+          <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#cbdcc8] bg-[#f8fbf6] px-5 py-7 text-center transition hover:bg-[#f0f7ec]">
+            {uploadingCartImage ? <LoaderCircle className="animate-spin text-[#087f5b]" size={25} /> : <UploadCloud className="text-[#087f5b]" size={27} />}
+            <span className="mt-3 text-sm font-bold text-[#315b43]">{uploadingCartImage ? "Uploading cart artwork…" : "Choose a new Shop cart image"}</span>
+            <span className="mt-1 text-[11px] text-[#8a9689]">JPG, PNG or WebP · up to 5 MB · transparent PNG recommended</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingCartImage} onChange={(event: ChangeEvent<HTMLInputElement>) => void uploadCartArtwork(event.target.files?.[0])} className="sr-only" />
+          </label>
+          <label className="mt-5 block text-xs font-bold text-[#405443]">Shop cart image URL
+            <input type="url" value={cartImageUrl} onChange={event => setCartImageUrl(event.target.value)} placeholder="Upload a new image or paste its public URL" className="mt-2 w-full rounded-xl border border-[#dfe6dc] bg-white px-4 py-3 text-sm font-normal outline-none focus:border-[#4c805b]" />
+          </label>
+          {cartImageUrl && <div className="mt-4 rounded-xl border border-[#e4e9e1] bg-[#f8faf6] p-3"><img src={cartImageUrl} alt="Shop cart artwork preview" className="mx-auto max-h-64 w-full object-contain"/><button type="button" onClick={()=>{setCartImageUrl("");setMessage("Cart artwork removal is pending. Save storefront media to restore the default image.");}} className="mt-3 inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-[10px] font-bold text-red-700 hover:bg-red-50"><Trash2 size={12}/> Restore default artwork</button></div>}
+          <p className="mt-3 text-[10px] leading-5 text-[#879184]">The built-in cart artwork remains the fallback until a replacement image is saved. Your upload is stored in the public promotion-media bucket.</p>
+        </section>
+
+        <section className="mt-5 rounded-2xl border border-[#e4e9e1] bg-white p-5 shadow-sm sm:p-7">
           <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#fff4d3] text-[#9a7014]"><ImagePlus size={21} /></span><div><h2 className="font-bold">Mobile fallback image</h2><p className="mt-1 text-xs text-[#7d897a]">JPG, PNG or WebP · up to 5 MB</p></div></div>
           <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#e8dba9] bg-[#fffdf5] px-5 py-7 text-center transition hover:bg-[#fff8df]">
             {uploadingImage ? <LoaderCircle className="animate-spin text-[#987019]" size={25} /> : <ImagePlus className="text-[#987019]" size={27} />}
@@ -225,8 +266,8 @@ export default function StorefrontMediaPage() {
         </section>
 
         <div className="sticky bottom-3 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4e9e1] bg-white/95 p-3 shadow-xl backdrop-blur">
-          <p className="max-w-md text-[10px] leading-5 text-[#879184]">Uploading stores the file. Save publishes its URL to the homepage configuration.</p>
-          <button type="button" disabled={saving || uploadingVideo || uploadingImage} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-xl bg-[#087f5b] px-6 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save homepage media"}</button>
+          <p className="max-w-md text-[10px] leading-5 text-[#879184]">Uploading stores the file. Save publishes the media changes to your storefront.</p>
+          <button type="button" disabled={saving || uploadingVideo || uploadingImage || uploadingCartImage} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-xl bg-[#087f5b] px-6 py-3 text-xs font-bold text-white disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save storefront media"}</button>
         </div>
       </div>
     </main>

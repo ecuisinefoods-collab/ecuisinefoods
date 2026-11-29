@@ -111,9 +111,9 @@ export function ProductCatalog({ products, initialCategory = "All products", ini
               <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search products, ingredients or categories" aria-label="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9aa397]" />
               {search && <button type="button" onClick={() => setSearch("")} className="text-[10px] font-bold">Clear</button>}
             </label>
-            <label className="flex items-center gap-2 rounded-2xl border bg-white px-4 py-3.5 text-xs font-bold text-[#617366]">
+            <label className="ec-catalogue-sort flex items-center gap-2 rounded-2xl border bg-white px-4 py-3.5 text-xs font-bold text-[#617366]">
               <SlidersHorizontal size={15} />
-              <select value={sort} onChange={event => setSort(event.target.value)} aria-label="Sort products" className="min-w-0 bg-transparent outline-none">
+              <select value={sort} onChange={event => setSort(event.target.value)} aria-label="Sort products" className="ec-catalogue-sort-select min-w-0 bg-transparent outline-none">
                 <option value="featured">Recommended</option>
                 <option value="newest">Newest first</option>
                 <option value="name">Name: A–Z</option>
