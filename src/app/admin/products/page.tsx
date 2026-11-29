@@ -11,9 +11,9 @@ type Variant = { id: string; product_id: string; pack_size: string; price: numbe
 type GalleryImage = { id: string; url: string; storage_path: string; alt_text: string };
 type Product = { id: string; name: string; slug: string; category: string; short_description: string | null; description: string | null; ingredients: string | null; highlights: string[] | null; usage_instructions: string | null; storage_instructions: string | null; allergy_info: string | null; nutrition_info: unknown; image_url: string | null; gallery_images: GalleryImage[] | null; is_featured: boolean; is_active: boolean; product_variants: Variant[] };
 type ProductDraft = { name: string; slug: string; category: string; short_description: string; description: string; ingredients: string; highlights: string; usage_instructions: string; storage_instructions: string; allergy_info: string; nutrition_info: string; image_url: string; is_featured: boolean; is_active: boolean };
-type VariantDraft = { pack_size: string; price: string; stock_quantity: string; discount_percent: string; sale_starts_at: string; sale_ends_at: string };
+type VariantDraft = { pack_size: string; price: string; availability: "available" | "out_of_stock"; discount_percent: string; sale_starts_at: string; sale_ends_at: string };
 const blankProduct: ProductDraft = { name: "", slug: "", category: "Tom Brown / Cereal", short_description: "", description: "", ingredients: "", highlights: "", usage_instructions: "", storage_instructions: "", allergy_info: "", nutrition_info: "", image_url: "", is_featured: false, is_active: true };
-const blankVariant: VariantDraft = { pack_size: "", price: "", stock_quantity: "0", discount_percent: "", sale_starts_at: "", sale_ends_at: "" };
+const blankVariant: VariantDraft = { pack_size: "", price: "", availability: "available", discount_percent: "", sale_starts_at: "", sale_ends_at: "" };
 const toLocalDateTime = (value: string | null) => { if (!value) return ""; const date = new Date(value); date.setMinutes(date.getMinutes() - date.getTimezoneOffset()); return date.toISOString().slice(0,16); };
 const toIsoDateTime = (value: string) => value ? new Date(value).toISOString() : null;
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
