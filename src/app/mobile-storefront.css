@@ -2775,3 +2775,63 @@ textarea.ec-checkout-input{min-height:82px;resize:vertical;}
 @media(prefers-reduced-motion:reduce){
   .ec-checkout-input{transition:none;}
 }
+
+
+/* Checkout reassurance ticker: calm, readable and responsive. */
+.ec-checkout-announcement{
+  position:relative;
+  display:flex;
+  min-height:38px;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:7px 16px;
+  background:#173e2d;
+  color:#fff9e9;
+  text-align:center;
+  isolation:isolate;
+}
+.ec-checkout-announcement::before{
+  width:5px;
+  height:5px;
+  flex:0 0 5px;
+  margin-right:10px;
+  border-radius:50%;
+  background:#e7c76c;
+  box-shadow:0 0 0 3px rgba(231,199,108,.12);
+  content:"";
+}
+.ec-checkout-announcement__message{
+  position:absolute;
+  inset:0 18px 0 30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:inherit;
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:.035em;
+  line-height:1.35;
+  opacity:0;
+  text-wrap:balance;
+  transform:translateY(9px);
+  animation:ec-checkout-announcement-rotate 25s ease-in-out infinite both;
+}
+.ec-checkout-announcement__message:nth-child(2){animation-delay:5s;}
+.ec-checkout-announcement__message:nth-child(3){animation-delay:10s;}
+.ec-checkout-announcement__message:nth-child(4){animation-delay:15s;}
+.ec-checkout-announcement__message:nth-child(5){animation-delay:20s;}
+@keyframes ec-checkout-announcement-rotate{
+  0%,3%{opacity:0;transform:translateY(9px);}
+  6%,16%{opacity:1;transform:translateY(0);}
+  20%,100%{opacity:0;transform:translateY(-8px);}
+}
+@media(max-width:639px){
+  .ec-checkout-announcement{min-height:35px;padding:6px 11px;}
+  .ec-checkout-announcement::before{width:4px;height:4px;flex-basis:4px;margin-right:8px;}
+  .ec-checkout-announcement__message{inset-inline:23px 10px;font-size:9px;letter-spacing:.015em;line-height:1.3;}
+}
+@media(prefers-reduced-motion:reduce){
+  .ec-checkout-announcement__message{display:none;animation:none;transform:none;opacity:0;}
+  .ec-checkout-announcement__message:first-child{position:static;display:flex;opacity:1;}
+}
