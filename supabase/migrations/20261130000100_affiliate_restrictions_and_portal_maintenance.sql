@@ -300,7 +300,7 @@ returns integer
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $body$
 declare
   v_member record;
   v_count integer := 0;
@@ -333,12 +333,12 @@ begin
   end loop;
   return v_count;
 end;
-$;
+$body$;
 
 -- Only the database scheduler (or database owner) may run this internal sweep.
 revoke all on function private.affiliate_program_expire_restrictions_system() from public, anon, authenticated;
 
-do $
+do $body$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     execute $schedule$
