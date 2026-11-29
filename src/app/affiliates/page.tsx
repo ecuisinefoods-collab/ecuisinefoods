@@ -7,7 +7,7 @@ import { AffiliateCommunityRotator } from "@/components/affiliate-community-rota
 export default function AffiliatesPage() {
   return (
     <main className="affiliate-page min-h-screen bg-[#f6f8f3] pb-24 text-[#203b2b]">
-      <SiteHeader hideSearch hideActions />
+      <SiteHeader hideSearch hideActions brandLabel="our affiliate program" />
       <section className="affiliate-hero relative isolate overflow-hidden bg-[#102b20] px-5 py-20 text-white sm:py-28">
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-36 left-[12%] h-80 w-80 rounded-full border border-[#e3c66f]/20" />
