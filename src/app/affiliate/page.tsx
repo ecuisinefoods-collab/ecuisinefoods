@@ -978,46 +978,20 @@ export default function AffiliatePortalPage() {
         </header>
 
         {activeSection === "overview" && (
-          <section className="mt-3 overflow-hidden rounded-2xl border border-[#343434] bg-[#080808] p-3.5 shadow-[0_14px_45px_rgba(0,0,0,.28)] sm:p-4" aria-label="Affiliate workspace navigation">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#c6a969]">Your workspace</p>
-                <p className="mt-1 text-[10px] text-[#888]">Choose a section to continue.</p>
-              </div>
-              <span className="rounded-full border border-[#3c3425] bg-[#17130c] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wide text-[#c7ad70]">Quick access</span>
+          <section className="mt-3 flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[#343434] bg-[#080808] px-2 py-2 shadow-[0_8px_24px_rgba(0,0,0,.2)] sm:px-3" aria-label="Affiliate workspace navigation">
+            <div className="hidden shrink-0 items-center gap-1.5 border-r border-[#303030] pr-3 text-[9px] font-black uppercase tracking-[.14em] text-[#c6a969] lg:flex">
+              <LayoutDashboard size={13}/> Workspace
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#292929] bg-[#0d0d0d] p-2.5">
-                <p className="mb-2 px-1 text-[8px] font-black uppercase tracking-[.16em] text-[#8f8f8f]">Dashboard</p>
-                <button type="button" onClick={() => openWorkspaceSection("overview")} aria-current="page" className="flex min-h-[62px] w-full items-center gap-3 rounded-lg border border-[#5b4b2d] bg-[linear-gradient(120deg,rgba(185,151,79,.18),rgba(24,21,15,.9))] px-3 py-2.5 text-left transition hover:border-[#b69b61]">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#55482f] bg-[#17130b] text-[#e0c783]"><LayoutDashboard size={16}/></span>
-                  <span className="min-w-0 flex-1"><span className="block text-[11px] font-black text-white">Overview & standings</span><span className="mt-0.5 block text-[9px] text-[#aaa]">Monthly, quarterly and all-time</span></span>
-                  <ExternalLink size={13} className="text-[#c8ae74]"/>
-                </button>
-              </div>
-              <div className="rounded-xl border border-[#292929] bg-[#0d0d0d] p-2.5">
-                <p className="mb-2 px-1 text-[8px] font-black uppercase tracking-[.16em] text-[#8f8f8f]">Sales & referrals</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => openWorkspaceSection("sales")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><ClipboardList size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Record a sale</span></button>
-                  <button type="button" onClick={() => openWorkspaceSection("referrals")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Link2 size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Customer sales link</span></button>
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#292929] bg-[#0d0d0d] p-2.5">
-                <p className="mb-2 px-1 text-[8px] font-black uppercase tracking-[.16em] text-[#8f8f8f]">Growth & community</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => openWorkspaceSection("recruit")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Users size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Refer affiliates</span></button>
-                  <button type="button" onClick={() => openWorkspaceSection("community")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><MessageCircle size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">WhatsApp & community</span></button>
-                  <button type="button" onClick={() => openWorkspaceSection("guidelines")} className="col-span-2 flex min-h-12 items-center gap-2 rounded-lg border border-[#303030] bg-[#090909] px-3 py-2 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><BookOpen size={15} className="text-[#d0b477]"/><span className="text-[10px] font-black text-white">Programme guide</span></button>
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#292929] bg-[#0d0d0d] p-2.5">
-                <p className="mb-2 px-1 text-[8px] font-black uppercase tracking-[.16em] text-[#8f8f8f]">Account</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => openWorkspaceSection("payout")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Wallet size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Payout details</span></button>
-                  <button type="button" onClick={() => openWorkspaceSection("account")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Settings size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Account settings</span></button>
-                </div>
-              </div>
-            </div>
+            <nav className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible" aria-label="Workspace sections">
+              <button type="button" onClick={() => openWorkspaceSection("overview")} aria-current="page" title="Overview & standings" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#8f7748] bg-[#211a0d] text-[#f0d99c]"}><LayoutDashboard size={13}/> Overview</button>
+              <button type="button" onClick={() => openWorkspaceSection("sales")} title="Record a sale" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><ClipboardList size={13}/> Record sale</button>
+              <button type="button" onClick={() => openWorkspaceSection("referrals")} title="Customer sales link" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><Link2 size={13}/> Sales link</button>
+              <button type="button" onClick={() => openWorkspaceSection("recruit")} title="Refer affiliates" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><Users size={13}/> Refer affiliates</button>
+              <button type="button" onClick={() => openWorkspaceSection("community")} title="WhatsApp & community" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><MessageCircle size={13}/> Community</button>
+              <button type="button" onClick={() => openWorkspaceSection("guidelines")} title="Programme guide" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><BookOpen size={13}/> Guide</button>
+              <button type="button" onClick={() => openWorkspaceSection("payout")} title="Payout details" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><Wallet size={13}/> Payout</button>
+              <button type="button" onClick={() => openWorkspaceSection("account")} title="Account settings" className={"inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[9px] font-bold transition sm:px-3 sm:text-[10px] " + "border-[#333] bg-[#111] text-[#d5d5d5] hover:border-[#8f7748] hover:bg-[#17130c]"}><Settings size={13}/> Account</button>
+            </nav>
           </section>
         )}
         {activeSection !== "overview" && (
