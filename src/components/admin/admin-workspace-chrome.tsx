@@ -281,7 +281,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                   <button type="button" className={expanded ? "admin-global-group-toggle is-expanded" : "admin-global-group-toggle"}
                     aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
                     <span className="admin-global-group-icon"><group.icon size={16}/></span>
-                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>Open section</small></span>
+                    <span className="admin-global-group-copy"><strong>{group.label}</strong></span>
                     <ChevronDown size={16} className="admin-global-group-chevron"/>
                   </button>
                   {expanded && renderGroupLinks(group)}
