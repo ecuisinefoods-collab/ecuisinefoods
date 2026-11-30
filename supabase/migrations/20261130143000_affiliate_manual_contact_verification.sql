@@ -27,8 +27,6 @@ grant select, update on public.affiliate_program_applications to authenticated;
 grant update (contact_verified_at, contact_verified_by, contact_verification_method, contact_verification_note)
   on public.affiliate_program_applications to service_role;
 
-commit;
-
 -- Preserve referral attribution for public applications, but accept only a real affiliate code.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -56,5 +54,8 @@ drop trigger if exists affiliate_program_validate_application_referral on public
 create trigger affiliate_program_validate_application_referral
 before insert or update of referred_by_code on public.affiliate_program_applications
 for each row execute function private.affiliate_program_validate_application_referral();
+revoke all on function private.affiliate_program_validate_application_referral() from public, anon, authenticated;
 
 grant insert (referred_by_code) on public.affiliate_program_applications to anon, authenticated;
+
+commit;
