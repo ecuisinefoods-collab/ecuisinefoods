@@ -1049,6 +1049,11 @@ export default function AffiliatePortalPage() {
                   <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Verified points</p>
                 </div>
               </div>
+              <p className="mt-2 text-[9px] leading-5 text-[#aaa]">
+                {ownMonthlyRow
+                  ? `Your current position: #${ownMonthlyRow.rank_position} · ${ownMonthlyRow.points_total} points`
+                  : "Your monthly position will appear here as soon as you earn a qualifying point."}
+              </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#e7d4a2] px-3 py-2 text-[10px] font-black text-[#17130a] transition hover:bg-[#f0dfb2]">View monthly standings</button>
                 <button type="button" onClick={() => setPointsGuideOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#50452f] px-3 py-2 text-[10px] font-bold text-[#e4d4ae] transition hover:bg-white/[.04]"><Info size={12}/> How monthly points work</button>
