@@ -3535,7 +3535,7 @@ html, body {
 .ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) strong {
   color: #2d4433 !important;
 }
-.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) .text-\\[\\#16834a\\] {
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) > div:nth-child(2) > span:last-child {
   color: #39794e !important;
 }
 .ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) > div:last-child {
