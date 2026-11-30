@@ -47,7 +47,6 @@ export function AffiliateProgrammeApplicationForm() {
     const referral = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
     const referredByCode = referral && /^[A-Z0-9-]{4,24}$/.test(referral) ? referral : null;
     const { error: submitError } = await supabase.from("affiliate_program_applications").insert({
-      user_id: null,
       referred_by_code: referredByCode,
       full_name: fullName.trim(),
       email: normalizedEmail,
