@@ -39,7 +39,7 @@ export default function AffiliateGuidelinesPage() {
         <header className="mt-5 border-b border-[#333] pb-4 sm:mt-7 sm:pb-5">
           <p className="text-[9px] font-bold uppercase tracking-[.17em] text-[#b7a27a] sm:text-[10px]">eCuisine Foods Affiliate Program</p>
           <h1 className="mt-1.5 text-2xl font-black tracking-[-.035em] sm:text-3xl">Affiliate Guidelines</h1>
-          <p className="mt-2 max-w-2xl text-[10px] leading-[1.65] text-[#bdbdbd] sm:text-xs sm:leading-6">Please read these responsibilities before creating your affiliate account. They explain how affiliates are expected to represent the brand, support customers and participate in the programme.</p>
+          <p className="mt-2 max-w-2xl text-[10px] leading-[1.65] text-[#bdbdbd] sm:text-xs sm:leading-6">Please read these responsibilities before submitting your affiliate application. They explain how affiliates are expected to represent the brand, support customers and participate in the programme.</p>
         </header>
 
         <div className="mt-4 space-y-4 sm:mt-6 sm:space-y-5">
@@ -59,7 +59,7 @@ export default function AffiliateGuidelinesPage() {
             <span className="text-[10px] font-medium leading-[1.65] text-[#e0e0e0] sm:text-xs sm:leading-6">I have read and understood the eCuisine Foods Affiliate Guidelines. I agree to fulfil these responsibilities and follow the programme’s instructions and updates.</span>
           </label>
           <button type="button" disabled={!checked} onClick={continueToRegistration} className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-[#555] bg-[#f2f0e9] px-5 py-2.5 text-[11px] font-extrabold text-[#111] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:text-xs">
-            Continue to registration <ArrowRight size={14}/>
+            Continue to application <ArrowRight size={14}/>
           </button>
           <p className="mt-2 text-[9px] leading-4 text-[#888]">Your acknowledgement will be recorded with your application when you register.</p>
         </section>
