@@ -7,7 +7,7 @@ export default function AffiliatesPage() {
     <main className="min-h-screen bg-[#050505] text-white">
       <header className="border-b border-[#292929] px-4 py-4 text-center">
         <p className="text-[10px] font-black uppercase tracking-[.22em] text-white sm:text-xs">Our Affiliate Program</p>
-        <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#888]">eCuisine Foods</p>
+        <p className="mt-1 text-[10px] font-bold tracking-[.08em] text-[#aaa]">eCuisine Foods</p>
       </header>
 
       <section className="relative isolate flex min-h-[calc(100svh-66px)] items-center justify-center overflow-hidden bg-[#050505] px-4 py-10 text-white sm:py-16">
@@ -28,7 +28,7 @@ export default function AffiliatesPage() {
             </p>
           </div>
           <div className="mt-6 flex w-full max-w-xl flex-col gap-2.5 sm:flex-row sm:justify-center">
-            <Link href="/affiliates/register" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#414141] bg-[#111111] px-6 py-3 text-xs font-black text-white transition hover:border-[#666] hover:bg-[#1d1d1d]">
+            <Link href="/affiliates/register" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#555] px-6 py-3 text-xs font-bold text-white transition hover:bg-white/[.06]">
               Create your affiliate account <ArrowRight size={14}/>
             </Link>
             <Link href="/affiliate" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#555] px-6 py-3 text-xs font-bold text-white transition hover:bg-white/[.06]">
