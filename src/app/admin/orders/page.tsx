@@ -88,6 +88,7 @@ export default function AdminOrdersPage(){
   {error&&<p role="alert" className="mt-5 flex items-center gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-700"><ShieldAlert size={17}/>{error}</p>}
   {notice&&<p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">{notice}</p>}
   {loading?<p className="mt-8 text-sm text-[#68806b]">Loading orders…</p>:!allowed?null:orders.length===0?<div className="mt-8 rounded-2xl border border-white/70 bg-white/65 p-10 text-center shadow-xl backdrop-blur-xl"><h2 className="font-bold">No customer orders yet</h2><p className="mt-2 text-sm text-[#879286]">Saved customer requests will appear here as soon as customers submit checkout.</p></div>:filtered.length===0?<div className="mt-8 rounded-2xl border border-white/70 bg-white/65 p-8 text-center text-sm text-[#879286] shadow-xl backdrop-blur-xl">No orders match these filters.</div>:
+   <>
    <div className="admin-orders-table-wrap mt-6 overflow-x-auto rounded-2xl border border-[#dce1e5] bg-white shadow-sm">
     <table className="w-full min-w-[760px] border-collapse text-left">
      <thead className="bg-[#f3f5f6] text-[10px] uppercase tracking-wider text-[#68727b]"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Date</th><th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
@@ -102,5 +103,6 @@ export default function AdminOrdersPage(){
     </table>
    </div>
    <p className="mt-2 text-[10px] text-[#899198]">Showing {filtered.length} orders. Select a status to update progress; use Edit to update customer contact details.</p>
+   </>}
  </div></main>;
 }
