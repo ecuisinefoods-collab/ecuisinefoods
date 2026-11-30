@@ -390,9 +390,9 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 {canManageProducts && <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
                   <Package size={19}/><span>Products</span>
                 </Link>}
-                {canViewInventory && <Link href="/admin/inventory" className={isActive("/admin/inventory") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/inventory") ? "page" : undefined}>
-                  <Boxes size={19}/><span>Stock</span>
-                </Link>}
+            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
+              <Boxes size={19}/><span>More</span>
+            </button>
                 {canViewFinance && identity?.role !== "owner" && <Link href="/admin/finance" className={isActive("/admin/finance") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/finance") ? "page" : undefined}>
                   <Wallet size={19}/><span>Finance</span>
                 </Link>}
@@ -404,9 +404,9 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 </Link>}
               </>
             )}
-            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
+            {identity?.role === "affiliate_manager" && (<button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
               <Boxes size={19}/><span>More</span>
-            </button>
+            </button>)}
           </nav>
         </>
       )}
