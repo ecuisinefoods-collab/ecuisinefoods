@@ -118,15 +118,16 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   }, [loadIdentity]);
 
   useEffect(() => {
+    const client = supabase;
     const orderRoles = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"];
-    if (!supabase || !identity?.is_active || !orderRoles.includes(identity.role)) {
+    if (!client || !identity?.is_active || !orderRoles.includes(identity.role)) {
       setNewOrderCount(0);
       return;
     }
 
     let active = true;
     const refreshNewOrderCount = async () => {
-      const { count, error } = await supabase
+      const { count, error } = await client
         .from("orders")
         .select("id", { count: "exact", head: true })
         .eq("status", "New");
@@ -134,7 +135,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     };
 
     void refreshNewOrderCount();
-    const channel = supabase
+    const channel = client
       .channel(`admin-order-alerts-${identity.user_id}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
         const order = payload.new as { id?: string; order_number?: number; status?: string };
@@ -156,12 +157,12 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
         if (status === "SUBSCRIBED") void refreshNewOrderCount();
       });
 
-    // A light fallback refresh keeps the badge accurate if a socket temporarily reconnects.
+    // Reconcile once per 30 seconds if a mobile browser temporarily suspends its socket.
     const fallbackRefresh = window.setInterval(() => void refreshNewOrderCount(), 30000);
     return () => {
       active = false;
       window.clearInterval(fallbackRefresh);
-      void supabase.removeChannel(channel);
+      void client.removeChannel(channel);
     };
   }, [identity?.is_active, identity?.role, identity?.user_id]);
 
