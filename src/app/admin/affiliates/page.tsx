@@ -146,7 +146,7 @@ export default function AffiliateRegistrationsPage() {
         const member=membershipFor(item);
         const active=member?.status==="active";
         const needsSetup=item.status==="approved"&&!member;
-        const canApprove=item.status!=="approved"&&!member;
+        const canApprove=!["approved","rejected","withdrawn"].includes(item.status)&&!member;
         return <article key={item.id} className="rounded-[1.6rem] border border-white/80 bg-white/90 p-5 shadow-xl shadow-[#173d29]/[.055] sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
