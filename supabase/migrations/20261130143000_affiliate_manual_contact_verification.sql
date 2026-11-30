@@ -29,8 +29,6 @@ grant update (contact_verified_at, contact_verified_by, contact_verification_met
 
 -- Preserve referral attribution for public applications, but accept only a real affiliate code.
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-
 create or replace function private.affiliate_program_validate_application_referral()
 returns trigger
 language plpgsql
