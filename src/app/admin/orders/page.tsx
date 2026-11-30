@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { ArrowLeft, RefreshCw, ShieldAlert, Download, Pencil, Search, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, ShieldAlert, Download, Search, CheckCircle2 } from "lucide-react";
 
 type Order = {
   id:string; order_number:number; customer_name:string; phone:string; email:string|null;
@@ -65,15 +65,7 @@ export default function AdminOrdersPage(){
   const body=[cols.join(","),...filtered.map(o=>cols.map(k=>safe((o as unknown as Record<string,unknown>)[k])).join(","))].join("\r\n");
   const url=URL.createObjectURL(new Blob(["\uFEFF"+body],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="ecuisinefoods-orders-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
  }
- async function editOrder(order:Order){
-  if(!supabase||!["owner","store_manager","order_officer"].includes(role))return;
-  const customer_name=window.prompt("Customer name",order.customer_name);if(customer_name===null)return;
-  const phone=window.prompt("Phone number",order.phone);if(phone===null)return;
-  const email=window.prompt("Email (leave blank if none)",order.email||"");if(email===null)return;
-  const order_notes=window.prompt("Order notes",order.order_notes||"");if(order_notes===null)return;
-  setSaving(order.id);const {error:e}=await supabase.from("orders").update({customer_name:customer_name.trim(),phone:phone.trim(),email:email.trim()||null,order_notes:order_notes.trim()||null,updated_at:new Date().toISOString()}).eq("id",order.id);
-  if(e)setError(e.message);else await load();setSaving("");
- }
+
  const filtered=useMemo(()=>orders.filter(o=>{
   const term=search.trim().toLowerCase();
   const matches=!term||String(o.order_number).includes(term)||o.customer_name.toLowerCase().includes(term)||o.phone.toLowerCase().includes(term)||(o.email||"").toLowerCase().includes(term);
@@ -91,29 +83,29 @@ export default function AdminOrdersPage(){
    <>
    <div className="admin-orders-table-wrap mt-4 overflow-x-auto rounded-xl border border-[#dce1e5] bg-white shadow-sm sm:hidden">
     <table className="w-full table-fixed border-collapse text-left">
-     <thead className="bg-[#f3f5f6] text-[9px] uppercase tracking-wide text-[#68727b]"><tr><th className="w-[27%] px-2 py-2.5">Order</th><th className="w-[29%] px-2 py-2.5">Date / total</th><th className="w-[29%] px-2 py-2.5">Status</th><th className="w-[15%] px-1 py-2.5 text-center">Edit</th></tr></thead>
+     <thead className="bg-[#f3f5f6] text-[9px] uppercase tracking-wide text-[#68727b]"><tr><th className="w-[34%] px-2 py-2.5">Order</th><th className="w-[28%] px-2 py-2.5">Date / total</th><th className="w-[38%] px-2 py-2.5">Status</th></tr></thead>
      <tbody className="divide-y divide-[#edf0f2]">{filtered.map(order=><tr key={order.id} className="align-top text-[10px]">
       <td className="break-words px-2 py-3"><span className="block font-bold text-[#252a2f]">#{order.order_number}</span><span className="mt-1 block font-semibold leading-snug text-[#30373d]">{order.customer_name}</span><span className="mt-1 block break-all text-[9px] text-[#879098]">{order.phone}</span></td>
       <td className="px-2 py-3"><span className="block whitespace-nowrap text-[9px] text-[#68727b]">{new Date(order.created_at).toLocaleDateString("en-NG",{day:"2-digit",month:"short"})}</span><span className="mt-1 block break-words font-bold leading-snug text-[#202428]">{money(order.total)}</span></td>
-      <td className="px-2 py-3">{["owner","store_manager","order_officer"].includes(role)?<select aria-label={"Update status for order "+order.order_number} disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="w-full min-w-0 rounded-lg border border-[#dce1e5] bg-[#f8faf8] px-1.5 py-2 text-[9px] font-semibold text-[#34443a]">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="inline-flex max-w-full break-words rounded-full bg-[#f0f2f4] px-2 py-1.5 text-[9px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
-      <td className="px-1 py-3 text-center">{["owner","store_manager","order_officer"].includes(role)?<button aria-label={"Edit order "+order.order_number} disabled={saving===order.id} onClick={()=>void editOrder(order)} className="inline-flex items-center justify-center rounded-lg border border-[#dce1e5] bg-white p-2 text-[#343b42]"><Pencil size={12}/></button>:<span className="text-[10px] text-[#8b949b]">—</span>}</td>
+      <td className="px-2 py-3">{["owner","store_manager","order_officer"].includes(role)?<select aria-label={"Update status for order "+order.order_number} disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="w-full min-w-0 rounded-lg border border-[#dce1e5] bg-[#f8faf8] px-1.5 py-2.5 text-[10px] font-semibold text-[#34443a]">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="inline-flex max-w-full break-words rounded-full bg-[#f0f2f4] px-2 py-1.5 text-[9px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
+      
      </tr>)}</tbody>
     </table>
    </div>
    <div className="admin-orders-table-wrap mt-6 hidden sm:block overflow-x-auto rounded-2xl border border-[#dce1e5] bg-white shadow-sm">
     <table className="w-full min-w-[760px] border-collapse text-left">
-     <thead className="bg-[#f3f5f6] text-[10px] uppercase tracking-wider text-[#68727b]"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Date</th><th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
+     <thead className="bg-[#f3f5f6] text-[10px] uppercase tracking-wider text-[#68727b]"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Date</th><th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3">Status</th></tr></thead>
      <tbody className="divide-y divide-[#edf0f2]">{filtered.map(order=><tr key={order.id} className="text-xs hover:bg-[#fafbfc]">
       <td className="whitespace-nowrap px-4 py-3 font-bold text-[#252a2f]">#{order.order_number}</td>
       <td className="px-4 py-3"><span className="block max-w-[180px] truncate font-semibold text-[#30373d]">{order.customer_name}</span><span className="mt-1 block text-[10px] text-[#879098]">{order.phone}</span></td>
       <td className="whitespace-nowrap px-4 py-3 text-[#68727b]">{new Date(order.created_at).toLocaleDateString("en-NG",{day:"2-digit",month:"short",year:"numeric"})}</td>
       <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#202428]">{money(order.total)}</td>
       <td className="px-4 py-3">{["owner","store_manager","order_officer"].includes(role)?<select disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="max-w-[160px] rounded-lg border border-[#dce1e5] bg-white px-2 py-2 text-[10px] font-semibold">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="whitespace-nowrap rounded-full bg-[#f0f2f4] px-2.5 py-1.5 text-[10px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
-      <td className="px-4 py-3 text-right">{["owner","store_manager","order_officer"].includes(role)?<button disabled={saving===order.id} onClick={()=>void editOrder(order)} className="inline-flex items-center gap-1 rounded-lg border border-[#dce1e5] px-2.5 py-2 text-[10px] font-bold text-[#343b42]"><Pencil size={11}/> Edit</button>:<span className="text-[10px] text-[#8b949b]">—</span>}</td>
+      
      </tr>)}</tbody>
     </table>
    </div>
-   <p className="mt-2 text-[10px] text-[#899198]">Showing {filtered.length} orders. Select a status to update progress; use Edit to update customer contact details.</p>
+   <p className="mt-2 text-[10px] text-[#899198]">Showing {filtered.length} orders. Select a status to update order progress.</p>
    </>}
  </div></main>;
 }
