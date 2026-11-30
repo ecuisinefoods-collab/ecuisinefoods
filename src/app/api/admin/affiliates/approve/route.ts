@@ -21,13 +21,11 @@ export async function POST(request: NextRequest) {
     if (authError || !authData.user) return NextResponse.json({ error: "Your administrator session has expired. Please sign in again." }, { status: 401 });
 
     const { data: profile } = await adminClient.from("admin_profiles").select("role,is_active").eq("user_id", authData.user.id).maybeSingle();
-    if (!profile?.is_active || profile.role !== "owner") return NextResponse.json({ error: "Only the active account owner can verify affiliate applicants." }, { status: 403 });
+    if (!profile?.is_active || profile.role !== "owner") return NextResponse.json({ error: "Only the active account owner can approve affiliate applicants." }, { status: 403 });
 
     const body = await request.json();
     const applicationId = String(body.applicationId || "");
-    const method = body.method === "phone" ? "phone" : body.method === "whatsapp" ? "whatsapp" : "";
-    const note = String(body.note || "").trim().slice(0, 1000);
-    if (!/^[0-9a-f-]{36}$/i.test(applicationId) || !method) return NextResponse.json({ error: "Select a valid application and verification method." }, { status: 400 });
+    if (!/^[0-9a-f-]{36}$/i.test(applicationId)) return NextResponse.json({ error: "Select a valid application." }, { status: 400 });
 
     const { data: application, error: applicationError } = await adminClient
       .from("affiliate_program_applications")
@@ -37,23 +35,11 @@ export async function POST(request: NextRequest) {
     if (!application.responsibilities_accepted || !application.responsibilities_version || !application.responsibilities_accepted_at) {
       return NextResponse.json({ error: "The applicant must first accept the Affiliate Responsibilities & Commitment." }, { status: 409 });
     }
-    if (["rejected", "withdrawn"].includes(application.status)) return NextResponse.json({ error: "This application is closed and cannot be activated." }, { status: 409 });
+    if (["rejected", "withdrawn"].includes(application.status)) return NextResponse.json({ error: "This application is closed and cannot be approved." }, { status: 409 });
 
     const rawToken = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
     const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-
-    const { error: updateError } = await adminClient.from("affiliate_program_applications").update({
-      status: "approved",
-      reviewed_by: authData.user.id,
-      reviewed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      contact_verified_at: new Date().toISOString(),
-      contact_verified_by: authData.user.id,
-      contact_verification_method: method,
-      contact_verification_note: note || null
-    }).eq("id", applicationId);
-    if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
 
     await adminClient.from("affiliate_program_activation_tokens").update({ used_at: new Date().toISOString() }).eq("application_id", applicationId).is("used_at", null);
     const { error: tokenError } = await adminClient.from("affiliate_program_activation_tokens").insert({
@@ -62,14 +48,25 @@ export async function POST(request: NextRequest) {
       issued_by: authData.user.id,
       expires_at: expiresAt
     });
-    if (tokenError) return NextResponse.json({ error: "Contact verification was recorded, but the activation link could not be generated. Please try again." }, { status: 500 });
+    if (tokenError) return NextResponse.json({ error: "The application could not be approved because its activation link could not be generated. Please try again." }, { status: 500 });
+
+    const { error: updateError } = await adminClient.from("affiliate_program_applications").update({
+      status: "approved",
+      reviewed_by: authData.user.id,
+      reviewed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }).eq("id", applicationId);
+    if (updateError) {
+      await adminClient.from("affiliate_program_activation_tokens").delete().eq("token_hash", tokenHash);
+      return NextResponse.json({ error: updateError.message }, { status: 500 });
+    }
 
     await adminClient.from("affiliate_program_audit_log").insert({
       actor_user_id: authData.user.id,
       entity_type: "affiliate_application",
       entity_id: applicationId,
-      action: "contact_verified_and_activation_link_issued",
-      after_data: { verification_method: method, verified_at: new Date().toISOString(), activation_expires_at: expiresAt }
+      action: "application_approved_activation_link_issued",
+      after_data: { approved_at: new Date().toISOString(), activation_expires_at: expiresAt }
     });
 
     const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
@@ -79,6 +76,6 @@ export async function POST(request: NextRequest) {
       applicantName: application.full_name
     });
   } catch {
-    return NextResponse.json({ error: "We could not process this verification. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "We could not process this approval. Please try again." }, { status: 500 });
   }
 }
