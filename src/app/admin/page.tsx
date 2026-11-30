@@ -294,9 +294,9 @@ export default function AdminPage() {
           </section>
 
           <section aria-labelledby="dashboard-metrics-title">
-            <div className="admin-dashboard-section-heading">
-              <div><p className="admin-dashboard-section-eyebrow">AT A GLANCE</p><h2 id="dashboard-metrics-title">Business snapshot</h2><p>Verified business records for {periodLabel.toLowerCase()}.</p></div>
-              <label className="inline-flex items-center gap-2 rounded-xl border border-[#d4d9de] bg-white px-3 py-2 text-xs font-semibold text-[#363b40]">
+            <div className="admin-dashboard-section-heading admin-dashboard-glance-heading">
+              <div className="admin-dashboard-glance-title"><p className="admin-dashboard-section-eyebrow">AT A GLANCE</p><h2 id="dashboard-metrics-title">Business snapshot</h2><p>Verified business records for {periodLabel.toLowerCase()}.</p></div>
+              <label className="admin-dashboard-period-control">
                 <span className="sr-only">Reporting period</span>
                 <Activity size={13}/>
                 <select value={period} onChange={event => setPeriod(event.target.value as "today" | "7d" | "30d" | "all")} className="min-h-[36px] bg-transparent text-xs font-semibold outline-none">
