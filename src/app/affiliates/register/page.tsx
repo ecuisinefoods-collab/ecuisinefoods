@@ -8,8 +8,8 @@ export default function AffiliateRegistrationPage() {
     <main className="affiliate-page affiliate-registration-page min-h-screen bg-[#050505] text-white">
       <SiteHeader hideSearch hideActions hideNavigation brandContent={
         <span className="flex flex-col items-center justify-center leading-none" aria-label="eCuisine Foods Affiliate Programme">
-          <span className="text-[19px] font-black tracking-[-.035em] text-[#17452e] sm:text-[22px]">eCuisine Foods</span>
-          <span className="mt-1 text-[8px] font-bold uppercase tracking-[.19em] text-[#947638] sm:text-[9px]">Affiliate Programme</span>
+          <span className="text-[15px] font-black tracking-[-.035em] text-[#f2f0e9] sm:text-[18px]">eCuisine Foods</span>
+          <span className="mt-1 text-[7px] font-bold uppercase tracking-[.16em] text-[#b7a27a] sm:text-[8px]">Affiliate Programme</span>
         </span>
       }/>
       <section className="affiliate-registration-hero relative overflow-hidden px-4 pb-5 pt-4 text-white sm:px-5 sm:pb-8 sm:pt-6">
