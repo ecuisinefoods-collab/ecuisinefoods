@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   BookOpen, CheckCircle2, ClipboardList, Copy, LayoutDashboard, Link2, LoaderCircle, LogOut,
   MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet,
+  Clock3, Info, Trophy, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -75,6 +76,7 @@ type LeaderboardRow = {
 };
 type BenchmarkPeriod = { start_date: string; end_date: string; created_at: string };
 type LeaderboardView = "monthly" | "quarterly" | "all_time";
+type CompetitionClock = { days: number; hours: number; minutes: number; closed: boolean };
 type CommunityLink = { id: string; platform: string; label: string; url: string };
 type ComplianceAction = {
   id: string;
@@ -106,6 +108,22 @@ const today = () =>
 const monthStart = () => today().slice(0, 7) + "-01";
 const monthLabel = () =>
   new Date(monthStart() + "T12:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+const getCompetitionClock = (): CompetitionClock => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Lagos", year: "numeric", month: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(parts.find(part => part.type === "year")?.value);
+  const month = Number(parts.find(part => part.type === "month")?.value);
+  // The month closes at 23:59:59.999 in Africa/Lagos (UTC+1).
+  const closesAt = Date.UTC(year, month, 1) - 60 * 60 * 1000 - 1;
+  const remaining = Math.max(0, closesAt - Date.now());
+  return {
+    days: Math.floor(remaining / 86_400_000),
+    hours: Math.floor((remaining % 86_400_000) / 3_600_000),
+    minutes: Math.floor((remaining % 3_600_000) / 60_000),
+    closed: remaining === 0,
+  };
+};
 const periodDateLabel = (value: string) =>
   new Date(value + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 const saleItemsText = (sale: Sale) =>
@@ -127,8 +145,11 @@ export default function AffiliatePortalPage() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
+  const [monthlyLeaderboard, setMonthlyLeaderboard] = useState<LeaderboardRow[]>([]);
   const [leaderboardView, setLeaderboardView] = useState<LeaderboardView>("monthly");
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [pointsGuideOpen, setPointsGuideOpen] = useState(false);
+  const [competitionClock, setCompetitionClock] = useState<CompetitionClock>(getCompetitionClock);
   const [benchmarkPeriod, setBenchmarkPeriod] = useState<BenchmarkPeriod | null>(null);
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
   const [affiliateMaintenance, setAffiliateMaintenance] = useState<{ enabled: boolean; message: string }>({ enabled: false, message: "The affiliate portal is temporarily under maintenance. Please check back soon." });
@@ -193,6 +214,11 @@ export default function AffiliatePortalPage() {
     else if (stockSource && !stockSources.some(source => source.key === stockSource)) setStockSource("");
   }, [stockSources, stockSource]);
   const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
+  const ownMonthlyRow = monthlyLeaderboard.find(row => row.affiliate_code === member?.affiliate_code);
+  const monthlyLeader = monthlyLeaderboard.find(row => Number(row.points_total) > 0) || null;
+  const competitionCountdownLabel = competitionClock.closed
+    ? "Closed for this month"
+    : `${competitionClock.days}d ${competitionClock.hours}h ${competitionClock.minutes}m`;
   const benchmarkEffectiveEnd = benchmarkPeriod && today() < benchmarkPeriod.end_date ? today() : benchmarkPeriod?.end_date || today();
   const leaderboardSubtitle = leaderboardView === "monthly"
     ? monthLabel()
@@ -228,6 +254,7 @@ export default function AffiliatePortalPage() {
       setError("The selected leaderboard could not be loaded. Please refresh and try again.");
     } else {
       setLeaderboard(result.data || []);
+      if (view === "monthly") setMonthlyLeaderboard(result.data || []);
       setLeaderboardView(view);
     }
     setLeaderboardLoading(false);
@@ -365,6 +392,7 @@ export default function AffiliatePortalPage() {
     setSales((saleResult.data || []) as unknown as Sale[]);
     setTransfers((transferResult.data || []) as Transfer[]);
     setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
+    setMonthlyLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
     const benchmarkRow = Array.isArray(benchmarkResult.data) ? benchmarkResult.data[0] : benchmarkResult.data;
     setBenchmarkPeriod(benchmarkRow ? benchmarkRow as BenchmarkPeriod : null);
     const recruitmentRow = Array.isArray(recruitmentResult.data) ? recruitmentResult.data[0] : recruitmentResult.data;
@@ -415,6 +443,13 @@ export default function AffiliatePortalPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const refreshCompetitionClock = () => setCompetitionClock(getCompetitionClock());
+    refreshCompetitionClock();
+    const interval = window.setInterval(refreshCompetitionClock, 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   async function refreshDashboard() {
     setLoading(true);
@@ -992,6 +1027,39 @@ export default function AffiliatePortalPage() {
               </div>
             </div>
 
+            <section className="mt-4 overflow-hidden rounded-2xl border border-[#5b4b2d] bg-[radial-gradient(circle_at_top_right,_rgba(190,158,91,.18),_transparent_55%),#0d0d0d] p-4 sm:p-5" aria-label="Monthly competition tracker">
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.18em] text-[#d4b975]"><Trophy size={12}/> {monthLabel()} monthly competition</p>
+                  <h2 className="mt-2 max-w-xl text-base font-black leading-6 text-white sm:text-lg">The highest verified points lead the monthly standings at month-end.</h2>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#aaa]">Tracking runs through the final day of the month. The monthly table closes at 11:59 p.m. Nigeria time.</p>
+                </div>
+                <div className="rounded-xl border border-[#51452e] bg-[#080808]/80 px-3 py-2.5 sm:min-w-[132px] sm:text-right">
+                  <p className="flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-wide text-[#a99b7b] sm:justify-end"><Clock3 size={11}/> Time to close</p>
+                  <p className="mt-1 text-lg font-black tabular-nums text-[#e3c477]">{competitionCountdownLabel}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#080808]/75 px-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-[8px] font-bold uppercase tracking-[.12em] text-[#999]">Current monthly leader</p>
+                  <p className="mt-1 truncate text-sm font-black text-white">{monthlyLeader?.display_name || "No points recorded yet"}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-xl font-black tabular-nums text-[#e3c477]">{monthlyLeader?.points_total ?? 0}</p>
+                  <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Verified points</p>
+                </div>
+              </div>
+              <p className="mt-2 text-[9px] leading-5 text-[#aaa]">
+                {ownMonthlyRow
+                  ? `Your current position: #${ownMonthlyRow.rank_position} · ${ownMonthlyRow.points_total} points`
+                  : "Your monthly position will appear here as soon as you earn a qualifying point."}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#e7d4a2] px-3 py-2 text-[10px] font-black text-[#17130a] transition hover:bg-[#f0dfb2]">View monthly standings</button>
+                <button type="button" onClick={() => setPointsGuideOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#50452f] px-3 py-2 text-[10px] font-bold text-[#e4d4ae] transition hover:bg-white/[.04]"><Info size={12}/> How monthly points work</button>
+              </div>
+            </section>
+
             <div className="mt-3 grid grid-cols-3 gap-2">
               <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
                 <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Your rank</p>
@@ -1065,6 +1133,49 @@ export default function AffiliatePortalPage() {
           </section>
         )}
 
+        {pointsGuideOpen && (
+          <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-3 backdrop-blur-sm sm:items-center sm:p-5">
+            <section role="dialog" aria-modal="true" aria-labelledby="monthly-points-title" className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#5b4b2d] bg-[#101010] p-4 text-white shadow-2xl sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#d4b975]">Monthly scoring guide</p>
+                  <h2 id="monthly-points-title" className="mt-1 text-lg font-black">How your monthly points work</h2>
+                  <p className="mt-1 text-[10px] leading-5 text-[#aaa]">The monthly leaderboard totals eligible records dated within the calendar month, using Nigeria time.</p>
+                </div>
+                <button type="button" onClick={() => setPointsGuideOpen(false)} aria-label="Close points guide" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#444] text-[#ddd] hover:bg-white/[.06]"><X size={15}/></button>
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-xs font-black">Verified sales</h3><span className="text-xs font-black text-[#e3c477]">3 points / kg</span></div>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#bbb]">1kg earns 3 points. 500g earns 1.5 points. 250g earns 0.75 points. Points increase with the total weight of eligible packs sold.</p>
+                  <p className="mt-2 text-[10px] leading-5 text-[#bbb]"><b className="text-white">Customer sales link:</b> an attributed customer order is credited automatically when the order is marked Completed in the order management dashboard. No reseller sales-form approval is required for this route.</p>
+                  <p className="mt-2 text-[10px] leading-5 text-[#bbb]"><b className="text-white">Reseller sales form:</b> your submission remains pending and earns no points until the owner approves it. Approved reseller submissions must be paid and pass the stock check.</p>
+                </article>
+                <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-xs font-black">Social media engagement</h3><span className="text-xs font-black text-[#e3c477]">1 point</span></div>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#bbb]">Earn 1 point for each completed, verified social media engagement record.</p>
+                </article>
+                <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-xs font-black">WhatsApp status participation</h3><span className="text-xs font-black text-[#e3c477]">1 point</span></div>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#bbb]">Earn 1 point for each completed, verified participation record for approved WhatsApp status activities.</p>
+                </article>
+                <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-xs font-black">Affiliate group participation</h3><span className="text-xs font-black text-[#e3c477]">1 point</span></div>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#bbb]">Earn 1 point for each completed, verified participation record in the affiliate group.</p>
+                </article>
+                <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
+                  <div className="flex items-center justify-between gap-3"><h3 className="text-xs font-black">Successful affiliate recruitment</h3><span className="text-xs font-black text-[#e3c477]">1 point</span></div>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#bbb]">A referred applicant earns this point for you only after their application is approved and their affiliate membership is fully activated. Customer purchases are sales referrals, not recruitment referrals.</p>
+                </article>
+              </div>
+
+              <p className="mt-3 rounded-xl border border-[#5a4a2d] bg-[#19150d] px-3 py-2.5 text-[10px] leading-5 text-[#e3d4ae]">Pending reseller submissions and unverified activities do not add points. The live standings update as eligible records are confirmed.</p>
+              <button type="button" onClick={() => setPointsGuideOpen(false)} className="mt-4 min-h-11 w-full rounded-lg bg-white px-4 py-3 text-xs font-black text-black">Done</button>
+            </section>
+          </div>
+        )}
+
         {activeSection === "sales" && (
           <section className="mt-4 mx-auto max-w-2xl">
             <div className="mb-3">
@@ -1133,7 +1244,7 @@ export default function AffiliatePortalPage() {
           <section className="mt-4 mx-auto max-w-2xl">
             <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Customer sales</p>
             <h1 className="mt-1 text-lg font-black text-white">Your customer sales link</h1>
-            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. Completed, paid purchases made through it are recorded as your sales. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
+            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. An attributed order is automatically recorded as your sale when our team marks its status Completed in the order management dashboard. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[{label:"Clicks",value:referralSummary?.referral_clicks ?? 0},{label:"Customers",value:referralSummary?.attributed_customers ?? 0},{label:"Orders",value:referralSummary?.attributed_orders ?? 0}].map(item=><article key={item.label} className="min-w-0 rounded-lg border border-[#303030] bg-[#0c0c0c] p-2.5 text-center"><p className="text-[8px] font-bold uppercase text-[#888]">{item.label}</p><p className="mt-1 text-lg font-black text-white">{item.value}</p></article>)}
             </div>
