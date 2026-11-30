@@ -238,14 +238,6 @@ export default function AdminPage() {
     ]),
   ].slice(0, 4);
 
-  const workspaceCards = [
-    { label: "Sales & fulfilment", description: "Orders, offline sales, delivery, pickup and checkout.", href: "/admin/orders", icon: ShoppingBag, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
-    { label: "Products & supply", description: "Product catalogue, pack sizes, inventory and production.", href: profile.role === "analyst" ? "/admin/inventory" : "/admin/products", icon: Package, roles: ["owner", "store_manager", "analyst"] },
-    { label: "Growth & brand", description: "Campaigns, storefront presentation and the affiliate programme.", href: profile.role === "store_manager" ? "/admin/storefront" : "/admin/promotions", icon: Megaphone, roles: ["owner", "store_manager", "marketing_manager"] },
-    { label: "Finance & insights", description: "Financial records, performance reporting and business controls.", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },
-    { label: "People & system", description: "Staff activity, permissions and business support tools.", href: "/admin/activities", icon: Users, roles: ["owner", "store_manager", "finance_officer", "marketing_manager", "order_officer", "analyst", "affiliate_manager"] },
-  ];
-  const availableWorkspaces = workspaceCards.filter(item => item.roles.includes(profile.role));
   const attentionItems = [
     ...(canViewOrders && stats.newOrders > 0 ? [{ label: "New customer orders", note: "Orders waiting for their first status update.", count: stats.newOrders, href: "/admin/orders", icon: ShoppingBag }] : []),
     ...(canViewInventory && stats.lowStock > 0 ? [{ label: "Low-stock pack sizes", note: "Review stock and record replenishment where needed.", count: stats.lowStock, href: "/admin/inventory", icon: Package }] : []),
@@ -352,22 +344,6 @@ export default function AdminPage() {
               </div>)}</div> : <div className="px-5 py-12 text-center"><ShoppingBag className="mx-auto text-[#b5c1b1]" size={28}/><p className="mt-3 text-xs font-semibold text-[#687968]">No orders yet</p><p className="mt-1 text-[10px] text-[#9aa497]">New customer orders will appear here.</p></div>}
             </section>
           </section>}
-
-          <section className="mt-8" aria-labelledby="dashboard-workspaces-title">
-            <div className="admin-dashboard-section-heading">
-              <div><p className="admin-dashboard-section-eyebrow">WORKSPACE DIRECTORY</p><h2 id="dashboard-workspaces-title">Business workspaces</h2><p>Open a department to continue its work.</p></div>
-              <span className="admin-dashboard-tool-count">{availableWorkspaces.length} available workspaces</span>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {availableWorkspaces.map(item => <Link key={item.href} href={item.href} className="admin-dashboard-tool rounded-2xl border border-[#d8dce1] bg-white p-4 shadow-sm hover:border-[#aeb5bd]">
-                <span className="admin-dashboard-tool-icon"><item.icon size={18}/></span>
-                <span className="min-w-0 flex-1"><strong>{item.label}</strong><small>{item.description}</small></span>
-                <span className="admin-dashboard-tool-go"><ChevronRight size={15}/></span>
-              </Link>)}
-            </div>
-          </section>
-
-
 
           <p className="admin-dashboard-footnote mt-7 flex items-start gap-2 text-[10px] leading-5"><ShieldCheck size={13} className="mt-0.5 shrink-0"/> Fulfilled order value reflects orders marked Completed; it is not a payment-received figure. Finance totals include posted ledger entries only and use the selected transaction-date range.</p>
         </div>
