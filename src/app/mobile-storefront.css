@@ -6746,3 +6746,48 @@ body:has(.affiliate-registration-page),
     box-shadow: none !important;
   }
 }
+
+
+/* Mobile storefront navigation: consistent icon wells and clear active feedback. */
+.mobile-store-nav__item {
+  color: #667568;
+  transition: color .18s ease, transform .18s ease;
+}
+.mobile-store-nav__icon {
+  display: grid !important;
+  width: 38px !important;
+  height: 31px !important;
+  place-items: center !important;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: currentColor;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.mobile-store-nav__glyph {
+  width: 21px !important;
+  height: 21px !important;
+}
+.mobile-store-nav__item.is-active {
+  color: #07543f !important;
+}
+.mobile-store-nav__item.is-active .mobile-store-nav__icon {
+  border-color: #d8e7d8;
+  background: linear-gradient(145deg,#f1f7ef,#e6f1e4);
+  box-shadow: 0 3px 9px rgba(20,81,48,.09), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.mobile-store-nav__item:not(.is-active):active .mobile-store-nav__icon {
+  background: #f1f5ef;
+  transform: scale(.96);
+}
+.mobile-store-nav__label {
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+.mobile-store-nav__item.is-active .mobile-store-nav__label {
+  font-weight: 850;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-store-nav__item,
+  .mobile-store-nav__icon { transition: none !important; }
+}

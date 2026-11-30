@@ -5071,3 +5071,149 @@ html, body {
     animation: none !important;
   }
 }
+
+
+/* eCuisinefoods site-wide icon language: refined Lucide linework and consistent alignment. */
+:root {
+  --ec-icon-stroke: 1.85;
+  --ec-icon-green: #245b42;
+  --ec-icon-soft: #edf5ed;
+  --ec-icon-border: #dce8dc;
+}
+svg.lucide {
+  display: inline-block;
+  vertical-align: middle;
+  flex: 0 0 auto;
+  stroke-width: var(--ec-icon-stroke) !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  shape-rendering: geometricPrecision;
+  vector-effect: non-scaling-stroke;
+  transition: color .18s ease, opacity .18s ease, transform .18s ease;
+}
+.ec-storefront svg.lucide,
+.ec-shop-page svg.lucide,
+.ec-cart-page svg.lucide,
+.ec-checkout-page svg.lucide,
+.admin-workspace svg.lucide {
+  stroke-width: var(--ec-icon-stroke) !important;
+}
+
+/* A coherent family of elevated icon tiles across storefront and admin modules. */
+:where(
+  .ec-benefit-icon,
+  .ec-category-icon,
+  .ec-why-icon,
+  .ec-shop-category-icon,
+  .ec-partnership-path__icon,
+  .admin-dashboard-metric-icon,
+  .admin-dashboard-category-icon,
+  .admin-dashboard-tool-icon,
+  .admin-dashboard-order-icon,
+  .admin-team-stat-icon,
+  .admin-team-panel-icon,
+  .admin-team-dialog-icon,
+  .admin-global-group-icon,
+  .admin-more-drawer-group-icon,
+  .admin-order-alert-icon
+) {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(67,105,75,.13);
+  box-shadow: 0 3px 10px rgba(24,62,39,.055), inset 0 1px 0 rgba(255,255,255,.72);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+:where(
+  .ec-benefit-icon,
+  .ec-category-icon,
+  .ec-why-icon,
+  .ec-shop-category-icon,
+  .ec-partnership-path__icon
+) > svg.lucide {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9 !important;
+}
+:where(
+  .admin-dashboard-metric-icon,
+  .admin-dashboard-category-icon,
+  .admin-dashboard-tool-icon,
+  .admin-dashboard-order-icon,
+  .admin-team-stat-icon,
+  .admin-team-panel-icon,
+  .admin-team-dialog-icon,
+  .admin-global-group-icon,
+  .admin-more-drawer-group-icon,
+  .admin-order-alert-icon
+) > svg.lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.85 !important;
+}
+.ec-category-tile:hover .ec-category-icon,
+.ec-benefit-card:hover .ec-benefit-icon,
+.ec-why-card:hover .ec-why-icon,
+.ec-shop-category:hover .ec-shop-category-icon,
+.admin-dashboard-tool:hover .admin-dashboard-tool-icon {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(24,62,39,.10), inset 0 1px 0 rgba(255,255,255,.85);
+}
+.admin-workspace .admin-global-group-icon,
+.admin-workspace .admin-more-drawer-group-icon {
+  border-color: rgba(164,184,219,.2) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035)) !important;
+  color: #d9e3f3 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 9px rgba(0,0,0,.18) !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-metric-icon,
+.admin-workspace .admin-dashboard-page .admin-dashboard-tool-icon,
+.admin-workspace .admin-dashboard-page .admin-dashboard-order-icon {
+  border-color: #dce8dd !important;
+  background: linear-gradient(145deg,#f4f8f3,#eaf2e9) !important;
+  color: #315f42 !important;
+  box-shadow: 0 3px 10px rgba(35,80,49,.07), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-category-icon {
+  box-shadow: 0 3px 10px rgba(35,80,49,.07), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.admin-workspace .admin-global-link > svg.lucide,
+.admin-workspace .admin-global-group-toggle > svg.lucide,
+.admin-workspace .admin-global-mobile-group-toggle > svg.lucide,
+.admin-workspace .admin-more-drawer .admin-global-link > svg.lucide {
+  width: 17px;
+  height: 17px;
+}
+.ec-footer-social {
+  border: 1px solid rgba(255,255,255,.17);
+  box-shadow: 0 4px 12px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.10);
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.ec-footer-social:hover {
+  transform: translateY(-2px);
+  border-color: rgba(224,195,119,.55);
+  box-shadow: 0 7px 16px rgba(0,0,0,.18);
+}
+.ec-footer-social > svg.lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  svg.lucide,
+  :where(.ec-benefit-icon,.ec-category-icon,.ec-why-icon,.ec-shop-category-icon,.ec-partnership-path__icon,
+  .admin-dashboard-metric-icon,.admin-dashboard-category-icon,.admin-dashboard-tool-icon,
+  .admin-dashboard-order-icon,.admin-team-stat-icon,.admin-team-panel-icon,.admin-team-dialog-icon,
+  .admin-global-group-icon,.admin-more-drawer-group-icon,.admin-order-alert-icon),
+  .ec-footer-social {
+    transition: none !important;
+  }
+  .ec-category-tile:hover .ec-category-icon,
+  .ec-benefit-card:hover .ec-benefit-icon,
+  .ec-why-card:hover .ec-why-icon,
+  .ec-shop-category:hover .ec-shop-category-icon,
+  .admin-dashboard-tool:hover .admin-dashboard-tool-icon,
+  .ec-footer-social:hover {
+    transform: none !important;
+  }
+}
