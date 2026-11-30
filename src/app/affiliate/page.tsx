@@ -966,7 +966,7 @@ export default function AffiliatePortalPage() {
               <>
                 <div className="mt-2 hidden overflow-hidden rounded-xl border border-[#303030] md:block">
                   <div className="grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] gap-2 bg-[#151515] px-3 py-3 text-[9px] font-black uppercase tracking-wide text-[#aaa]">
-                    <span>Rank</span><span>Affiliate name</span><span className="text-center">Engagements</span><span className="text-center">Referrals</span><span className="text-center">Pack units</span><span className="text-right">Total points</span>
+                    <span>Rank</span><span>Affiliate name</span><span className="text-center">Engagements</span><span className="text-center">Affiliate recruits</span><span className="text-center">Pack units</span><span className="text-right">Total points</span>
                   </div>
                   {leaderboard.map(row => {
                     const isYou = row.affiliate_code === member.affiliate_code;
@@ -1003,7 +1003,7 @@ export default function AffiliatePortalPage() {
                         </div>
                         <div className="mt-2 grid grid-cols-3 divide-x divide-[#333] rounded-lg bg-[#111] py-2">
                           <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Engagements</p><p className="mt-0.5 text-xs font-black text-white">{engagements}</p></div>
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Referrals</p><p className="mt-0.5 text-xs font-black text-white">{referrals}</p></div>
+                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Affiliate recruits</p><p className="mt-0.5 text-xs font-black text-white">{referrals}</p></div>
                           <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Pack units</p><p className="mt-0.5 text-xs font-black text-white">{saleCount}</p></div>
                         </div>
                       </article>
@@ -1019,7 +1019,7 @@ export default function AffiliatePortalPage() {
               <p className="text-[10px] font-black text-white">How the monthly points work</p>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per engagement</p></div>
-                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per referral</p></div>
+                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per activated recruit</p></div>
                 <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">3</p><p className="text-[8px] text-[#999]">per 1kg sold</p></div>
               </div>
               <p className="mt-2 text-[9px] leading-5 text-[#999]">Engagements must be verified. Recruitment referrals count only after the new affiliate is approved and activated. Approved, paid product sales earn 3 points per kilogram sold (500g = 1.5 points). The highest score at month-end will be named monthly winner and recognised by the programme team; any reward is subject to official announcement.</p>
@@ -1066,7 +1066,7 @@ export default function AffiliatePortalPage() {
                 <input ref={receiptInputRef} required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#444] bg-black px-2 py-2 text-[10px] text-[#ccc] file:mr-2 file:rounded-md file:border-0 file:bg-[#242424] file:px-2 file:py-1.5 file:text-[10px] file:font-bold file:text-white"/>
                 <span className="mt-1 block text-[9px] font-normal text-[#888]">JPG, PNG, WEBP or PDF · Maximum 10 MB</span>
               </label>
-              <p className="rounded-lg bg-[#141414] px-3 py-2 text-[9px] leading-5 text-[#aaa]">Your sale will appear as pending until the team verifies the receipt and stock source. Each approved, paid sale earns 3 leaderboard points.</p>
+              <p className="rounded-lg bg-[#141414] px-3 py-2 text-[9px] leading-5 text-[#aaa]">Your sale will remain pending until the team verifies the receipt and stock source. Approved, paid sales earn 3 points per kilogram sold (500g = 1.5 points).</p>
               <button disabled={busy || !selected || !stockSources.length} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-40">
                 {busy ? <LoaderCircle className="animate-spin" size={14}/> : <Send size={14}/>} Submit sale
               </button>
