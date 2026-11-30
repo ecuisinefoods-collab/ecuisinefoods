@@ -26,6 +26,10 @@ grant all on public.affiliate_program_activation_tokens to service_role;
 grant select, update on public.affiliate_program_applications to authenticated;
 grant update (contact_verified_at, contact_verified_by, contact_verification_method, contact_verification_note)
   on public.affiliate_program_applications to service_role;
+grant select, update on public.affiliate_program_applications to service_role;
+grant select, insert, update, delete on public.affiliate_program_members to service_role;
+grant select, insert on public.affiliate_program_audit_log to service_role;
+grant select, insert on public.affiliate_program_recruitment_referrals to service_role;
 
 -- Preserve referral attribution for public applications, but accept only a real affiliate code.
 create schema if not exists private;
