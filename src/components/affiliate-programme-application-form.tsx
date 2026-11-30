@@ -90,7 +90,7 @@ export function AffiliateProgrammeApplicationForm() {
     const referredByCode = referral && /^[A-Z0-9-]{4,24}$/.test(referral) ? referral : null;
     const { error: submitError } = await supabase.from("affiliate_program_applications").insert({
       referred_by_code: referredByCode,
-      user_id: accountUserId,
+      ...(accountUserId ? { user_id: accountUserId } : {}),
       full_name: fullName.trim(),
       email: normalizedEmail,
       phone: phone.trim(),
