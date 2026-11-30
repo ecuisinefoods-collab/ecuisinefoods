@@ -205,7 +205,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const desktopVisibleGroups = filterGroups(visibleGroups);
   const canViewOrders = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"].includes(identity?.role || "");
   const canManageProducts = ["owner", "store_manager"].includes(identity?.role || "");
-  const canViewInventory = ["owner", "store_manager", "analyst"].includes(identity?.role || "");
   const canViewFinance = ["owner", "finance_officer", "analyst"].includes(identity?.role || "");
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
@@ -214,7 +213,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     "/admin",
     ...(canViewOrders ? ["/admin/orders"] : []),
     ...(canManageProducts ? ["/admin/products"] : []),
-    ...(canViewInventory ? ["/admin/inventory"] : []),
     ...(canViewFinance && identity?.role !== "owner" ? ["/admin/finance"] : []),
     ...(identity?.role === "order_officer" ? ["/admin/manual-sales"] : []),
     ...(identity?.role === "marketing_manager" ? ["/admin/promotions"] : []),
