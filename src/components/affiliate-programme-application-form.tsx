@@ -18,6 +18,7 @@ export function AffiliateProgrammeApplicationForm() {
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [existingAccount, setExistingAccount] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function AffiliateProgrammeApplicationForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setExistingAccount(false);
     if (website.trim()) { setSuccess(true); return; }
     if (!guidelinesVerified) {
       setError("Please read and accept the Affiliate Guidelines before submitting.");
@@ -45,23 +47,34 @@ export function AffiliateProgrammeApplicationForm() {
     const normalizedEmail = email.trim().toLowerCase();
     const referral = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
     const referredByCode = referral && /^[A-Z0-9-]{4,24}$/.test(referral) ? referral : null;
-    const { error: submitError } = await supabase.from("affiliate_program_applications").insert({
-      referred_by_code: referredByCode,
-      full_name: fullName.trim(),
-      email: normalizedEmail,
-      phone: phone.trim(),
-      location: location.trim() || null,
-      requested_model: "both",
-      responsibilities_accepted: true,
-      responsibilities_version: RESPONSIBILITIES_VERSION,
-      responsibilities_accepted_at: new Date().toISOString()
-    });
-    setBusy(false);
+    try {
+      const response = await fetch("/api/affiliates/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: normalizedEmail,
+          phone: phone.trim(),
+          location: location.trim() || null,
+          referredByCode: referredByCode,
+          responsibilitiesAccepted: true,
+          responsibilitiesVersion: RESPONSIBILITIES_VERSION,
+          responsibilitiesAcceptedAt: new Date().toISOString(),
+          website: website.trim()
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      setBusy(false);
 
-    if (submitError) {
-      setError("We could not submit your application. Please check your details and try again. If the problem continues, contact ecuisinefoods@gmail.com.");
-      return;
-    }
+      if (response.status === 409 && result.code === "AFFILIATE_ACCOUNT_EXISTS") {
+        setExistingAccount(true);
+        setError("You already have an account. Please sign in instead.");
+        return;
+      }
+      if (!response.ok) {
+        setError(result.error || "We could not submit your application. Please check your details and try again.");
+        return;
+      }
 
     sessionStorage.removeItem(ACK_KEY);
     setSuccess(true);
@@ -69,6 +82,10 @@ export function AffiliateProgrammeApplicationForm() {
     setEmail("");
     setPhone("");
     setLocation("");
+    } catch {
+      setBusy(false);
+      setError("We could not submit your application. Please check your connection and try again.");
+    }
   }
 
   if (!guidelinesVerified) return null;
@@ -93,7 +110,7 @@ export function AffiliateProgrammeApplicationForm() {
           <input required minLength={2} maxLength={160} autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] !bg-black px-3 py-2.5 text-sm font-normal !text-white outline-none placeholder:!text-[#bdbdbd] focus:border-[#888]" style={{backgroundColor:"#000",color:"#fff",colorScheme:"dark"}} placeholder="Your full name"/>
         </label>
         <label className="text-[11px] font-semibold text-white sm:text-xs">Email address *
-          <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] !bg-black px-3 py-2.5 text-sm font-normal !text-white outline-none placeholder:!text-[#bdbdbd] focus:border-[#888]" style={{backgroundColor:"#000",color:"#fff",colorScheme:"dark"}} placeholder="you@example.com"/>
+          <input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e=>{setEmail(e.target.value);setExistingAccount(false);setError("");}} className="mt-1 w-full rounded-lg border border-[#414141] !bg-black px-3 py-2.5 text-sm font-normal !text-white outline-none placeholder:!text-[#bdbdbd] focus:border-[#888]" style={{backgroundColor:"#000",color:"#fff",colorScheme:"dark"}} placeholder="you@example.com"/>
         </label>
         <label className="text-[11px] font-semibold text-white sm:text-xs">Phone / WhatsApp *
           <input required type="tel" maxLength={40} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] !bg-black px-3 py-2.5 text-sm font-normal !text-white outline-none placeholder:!text-[#bdbdbd] focus:border-[#888]" style={{backgroundColor:"#000",color:"#fff",colorScheme:"dark"}} placeholder="+234 ..."/>
@@ -104,7 +121,7 @@ export function AffiliateProgrammeApplicationForm() {
       </div>
 
       <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
-      {error ? <p role="alert" className="mt-3 rounded-lg border border-red-900 bg-[#2a1111] px-3 py-2.5 text-xs text-red-200">{error}</p> : null}
+      {error ? <div role="alert" className="mt-3 rounded-lg border border-red-900 bg-[#2a1111] px-3 py-2.5 text-xs text-red-200">{error}{existingAccount ? <span> <a href="/affiliate" className="font-extrabold text-white underline underline-offset-2">Sign in instead</a>.</span> : null}</div> : null}
       <button type="submit" disabled={busy} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#414141] bg-[#111111] px-5 py-2.5 text-xs font-extrabold text-white transition hover:border-[#666] hover:bg-[#1d1d1d] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm">
         {busy ? <><LoaderCircle size={15} className="animate-spin"/> Submitting application…</> : <>Submit application <Send size={14}/></>}
       </button>
