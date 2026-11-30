@@ -932,40 +932,29 @@ export default function AffiliatePortalPage() {
           </div>
         </header>
 
-        {activeSection === "overview" && <section className="mt-4 rounded-2xl border border-[#292929] bg-[#090909] p-3 sm:p-5" aria-label="Affiliate workspace sections">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Your workspace</p>
-              <p className="mt-1 text-[10px] leading-5 text-[#888]">Open a workspace area. Each section has its own focused page.</p>
-            </div>
-            <span className="rounded-full border border-[#333] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider text-[#aaa]">Member portal</span>
-          </div>
-          <nav className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            {([
-              { id: "overview", title: "Overview", detail: "Points & leaderboard", icon: LayoutDashboard },
-              { id: "sales", title: "Record a sale", detail: "Submit a paid sale", icon: ClipboardList },
-              { id: "referrals", title: "Customer sales link", detail: "Share your product link", icon: Link2 },
-              { id: "recruit", title: "Refer other affiliates", detail: "Invite new affiliates", icon: Users },
-              { id: "community", title: "Community", detail: "WhatsApp & social links", icon: Users },
-              { id: "payout", title: "Payout details", detail: "Your bank information", icon: Wallet },
-              { id: "guidelines", title: "Programme guide", detail: "Responsibilities & updates", icon: BookOpen },
-              { id: "account", title: "Account settings", detail: "Membership & access", icon: Settings },
-            ] as const).map(item => {
-              const Icon = item.icon;
-              return (
-                <button key={item.id} type="button"
-                  onClick={() => openWorkspaceSection(item.id)}
-                  className="affiliate-section-tile group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#292929] bg-[#101010] px-3.5 py-3 text-left transition-colors hover:border-[#76613b] hover:bg-[#15130e]">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#202020] text-[#c5aa6d] group-hover:bg-[#c5aa6d] group-hover:text-[#090909]"><Icon size={17}/></span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[11px] font-black">{item.title}</span>
-                    <span className="mt-1 block truncate text-[9px] text-[#888]">{item.detail}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-        </section>}
+        {activeSection === "overview" && (
+          <section className="mt-3 rounded-xl border border-[#292929] bg-[#090909] p-3" aria-label="Affiliate workspace navigation">
+            <label htmlFor="affiliate-workspace-select" className="mb-1.5 block text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Go to workspace</label>
+            <select
+              id="affiliate-workspace-select"
+              value="overview"
+              onChange={event => {
+                const destination = event.target.value as WorkspaceSection;
+                if (destination !== "overview") openWorkspaceSection(destination);
+              }}
+              className="min-h-11 w-full rounded-lg border border-[#393939] bg-[#141414] px-3 text-xs font-bold text-white outline-none focus:border-[#b69b61]"
+            >
+              <option value="overview">Overview · Monthly standings</option>
+              <option value="sales">Record a sale</option>
+              <option value="referrals">Customer sales link</option>
+              <option value="recruit">Refer other affiliates</option>
+              <option value="community">WhatsApp & community</option>
+              <option value="payout">Payout details</option>
+              <option value="guidelines">Programme guide</option>
+              <option value="account">Account settings</option>
+            </select>
+          </section>
+        )}
         {activeSection !== "overview" && (
           <button type="button" onClick={() => openWorkspaceSection("overview")} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#383838] bg-[#101010] px-3.5 text-[10px] font-bold text-[#e5e5e5] transition hover:border-[#b69b61] hover:bg-[#17140e]">
             <span aria-hidden="true">←</span> Return to workspace
@@ -1007,22 +996,6 @@ export default function AffiliatePortalPage() {
               </article>
             </div>
 
-            <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-3">
-              <p className="text-[10px] font-bold text-white">Provisional monthly standings</p>
-              <p className="mt-1 text-[9px] leading-5 text-[#999]">No winner is confirmed while the competition is open. Final standings are determined only after 11:59:59 PM West Africa Time on the last calendar day of the month.</p>
-            </article>
-
-            {leaderboard[0] && (
-              <article className="mt-3 rounded-xl border border-[#4b402b] bg-[#11100c] p-3 sm:flex sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-[8px] font-black uppercase tracking-[.18em] text-[#c9ad6d]">Current monthly leader</p>
-                  <p className="mt-1 text-base font-black text-white">{leaderboard[0].display_name}</p>
-                  <p className="mt-0.5 text-[9px] text-[#999]">{leaderboard[0].affiliate_code} · provisional lead · {leaderboard[0].approved_units} product units sold</p>
-                </div>
-                <p className="mt-2 text-2xl font-black tabular-nums text-[#e2c477] sm:mt-0">{leaderboard[0].points_total}<span className="ml-1 text-[10px] font-bold text-[#aaa]">pts</span></p>
-              </article>
-            )}
-
             <div className="mt-4 flex items-center justify-between gap-2 border-b border-[#303030] pb-2">
               <div>
                 <h2 className="text-xs font-black text-white">Monthly standings</h2>
@@ -1063,6 +1036,18 @@ export default function AffiliatePortalPage() {
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-[#343434] p-5 text-center text-[10px] text-[#999]">No qualifying activity has been recorded for this month yet.</p>
             )}
+
+            {leaderboard[0] && (
+              <article className="mt-3 rounded-xl border border-[#4b402b] bg-[#11100c] p-3 sm:flex sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-[8px] font-black uppercase tracking-[.18em] text-[#c9ad6d]">Current monthly leader</p>
+                  <p className="mt-1 text-base font-black text-white">{leaderboard[0].display_name}</p>
+                  <p className="mt-0.5 text-[9px] text-[#999]">{leaderboard[0].affiliate_code} · provisional lead · {leaderboard[0].approved_units} product units sold</p>
+                </div>
+                <p className="mt-2 text-2xl font-black tabular-nums text-[#e2c477] sm:mt-0">{leaderboard[0].points_total}<span className="ml-1 text-[10px] font-bold text-[#aaa]">pts</span></p>
+              </article>
+            )}
+            <p className="mt-2 text-[9px] leading-5 text-[#888]">These are provisional monthly standings. No winner is confirmed until after 11:59:59 PM WAT on the final calendar day of the month.</p>
 
             <div className="mt-3 rounded-xl border border-[#303030] bg-[#0a0a0a] p-3">
               <p className="text-[10px] font-black text-white">How the monthly points work</p>
