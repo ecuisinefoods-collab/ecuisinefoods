@@ -2,6 +2,8 @@ begin;
 
 alter table public.affiliate_program_applications
   drop constraint if exists affiliate_program_applications_contact_verification_method_check;
+alter table public.affiliate_program_applications
+  drop constraint if exists affiliate_program_application_contact_verification_method_check;
 
 alter table public.affiliate_program_applications
   add constraint affiliate_program_applications_contact_verification_method_check
