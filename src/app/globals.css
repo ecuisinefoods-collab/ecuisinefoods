@@ -4546,3 +4546,66 @@ html, body {
     max-width: 125px;
   }
 }
+
+
+/* Midnight-black treatment for the expanded More navigation panel and every
+   section inside it (Sales & Fulfilment, Product & Supply, Growth Plan, etc.). */
+.admin-workspace .admin-more-drawer,
+.admin-workspace .admin-mobile-drawer.admin-more-drawer {
+  background: linear-gradient(145deg,#02040b 0%,#070d1c 52%,#030611 100%) !important;
+  border-color: #1d2940 !important;
+  color: #f2f4f8 !important;
+}
+.admin-workspace .admin-more-drawer :is(.admin-more-drawer-header,.admin-more-drawer-profile,.admin-more-drawer-search,.admin-more-drawer-menu,.admin-more-drawer-footer) {
+  background-color: transparent !important;
+  border-color: #202b40 !important;
+  color: #e4e8ef !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-group {
+  border-color: #273247 !important;
+  background: rgba(255,255,255,.035) !important;
+  color: #e4e8ef !important;
+  box-shadow: none !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-toggle {
+  border-color: #303b50 !important;
+  background: rgba(255,255,255,.045) !important;
+  color: #f1f3f7 !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-copy :is(strong,span,p),
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-toggle :is(strong,span,p) {
+  color: #e4e8ef !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-links,
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-links nav {
+  border-color: #26334a !important;
+  background: rgba(2,5,13,.72) !important;
+}
+.admin-workspace .admin-more-drawer .admin-global-link {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #cbd2df !important;
+}
+.admin-workspace .admin-more-drawer .admin-global-link :is(span,strong,small) {
+  color: inherit !important;
+}
+.admin-workspace .admin-more-drawer .admin-global-link.is-active {
+  border-color: #65728a !important;
+  background: linear-gradient(135deg,#18243a,#0b1222 70%) !important;
+  color: #fff !important;
+}
+.admin-workspace .admin-more-drawer :is(svg,.admin-more-drawer-group-toggle > svg) {
+  color: #c5cedd !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-search input,
+.admin-workspace .admin-more-drawer input {
+  border-color: #293650 !important;
+  background: #0a1120 !important;
+  color: #f4f6fa !important;
+}
+.admin-workspace .admin-more-drawer input::placeholder {
+  color: #9da8ba !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-footer {
+  border-top: 1px solid #202b40 !important;
+}
