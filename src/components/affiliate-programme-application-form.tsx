@@ -77,7 +77,7 @@ export function AffiliateProgrammeApplicationForm() {
     <div role="status" className="affiliate-form-success rounded-2xl border border-[#333] bg-black p-5 shadow-2xl sm:p-8">
       <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#444] bg-black text-white"><CheckCircle2 size={22}/></span>
       <h2 className="mt-4 text-xl font-black text-white sm:text-2xl">Your application has been received.</h2>
-      <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Thank you for your interest in the eCuisinefoods Affiliate Programme. Our team will review your application and contact you through the phone or WhatsApp number you provided. If approved, you will receive a secure activation link after the review process.</p>
+      <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Thank you for your interest in the eCuisinefoods Affiliate Programme. Our team will review your application. If approved, you will receive a secure activation link to create your sign-in password.</p>
     </div>
   );
 
@@ -85,7 +85,7 @@ export function AffiliateProgrammeApplicationForm() {
     <form id="affiliate-registration-form" onSubmit={submit} className="affiliate-form-card rounded-2xl border border-[#303030] bg-black p-3.5 shadow-[0_24px_70px_rgba(0,0,0,.42)] sm:p-6">
       <div className="affiliate-form-details-heading mt-4 rounded-lg border border-[#444] bg-black px-3.5 py-2.5">
         <h2 className="text-base font-extrabold text-white sm:text-xl">Your details</h2>
-        <p className="mt-1 text-[10px] leading-5 text-[#aaa]">Complete this application first. You will create your sign-in password only after your contact details have been verified and your application approved.</p>
+        <p className="mt-1 text-[10px] leading-5 text-[#aaa]">Complete this application first. You will create your sign-in password after your application is approved.</p>
       </div>
 
       <div className="mt-3 grid gap-x-4 gap-y-2.5 sm:grid-cols-2 sm:gap-y-3">
