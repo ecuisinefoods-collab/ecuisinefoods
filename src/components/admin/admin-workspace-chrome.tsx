@@ -281,7 +281,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                   <button type="button" className={expanded ? "admin-global-group-toggle is-expanded" : "admin-global-group-toggle"}
                     aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
                     <span className="admin-global-group-icon"><group.icon size={16}/></span>
-                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>{group.items.length} {group.items.length === 1 ? "tool" : "tools"}</small></span>
+                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>Open section</small></span>
                     <ChevronDown size={16} className="admin-global-group-chevron"/>
                   </button>
                   {expanded && renderGroupLinks(group)}
@@ -341,15 +341,14 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                                 <span><strong>Overview</strong><small>Your business at a glance</small></span>
                                 <ChevronDown size={15} className="admin-more-drawer-overview-arrow"/>
                               </Link>
-                              <p className="admin-more-drawer-eyebrow admin-more-drawer-sections-label">EXPLORE TOOLS <span>{visibleGroups.reduce((sum, group) => sum + group.items.length, 0)} tools</span></p>
+                              <p className="admin-more-drawer-eyebrow admin-more-drawer-sections-label">TOOLS</p>
                               {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
                                 const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
                                 return <section className={expanded ? "admin-global-mobile-group admin-more-drawer-group is-expanded" : "admin-global-mobile-group admin-more-drawer-group"} key={group.label}>
                                   <button type="button" className={expanded ? "admin-global-mobile-group-toggle admin-more-drawer-group-toggle is-expanded" : "admin-global-mobile-group-toggle admin-more-drawer-group-toggle"}
                                     aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
                                     <span className="admin-more-drawer-group-icon"><group.icon size={17}/></span>
-                                    <span className="admin-more-drawer-group-copy"><strong>{group.label}</strong><small>{group.items.length} {group.items.length === 1 ? "destination" : "destinations"}</small></span>
-                                    <span className="admin-more-drawer-group-count">{group.items.length}</span>
+                                    <span className="admin-more-drawer-group-copy"><strong>{group.label}</strong></span>
                                     <ChevronDown size={15} className="admin-global-group-chevron"/>
                                   </button>
                                   {expanded && <div className="admin-more-drawer-group-links">{renderGroupLinks(group, true)}</div>}
