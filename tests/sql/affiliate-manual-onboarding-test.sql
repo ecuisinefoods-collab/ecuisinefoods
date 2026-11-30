@@ -44,6 +44,63 @@ begin
 end;
 $test$;
 
+-- A direct membership insert must fail before contact verification, then succeed
+-- once the owner verification metadata and matching Auth identity are recorded.
+do $test$
+declare
+  v_owner uuid := gen_random_uuid();
+  v_applicant uuid := gen_random_uuid();
+  v_application uuid;
+  v_member uuid;
+  v_error text;
+begin
+  insert into auth.users(id,email,email_confirmed_at) values
+    (v_owner,'manual-onboarding-owner@example.invalid',now()),
+    (v_applicant,'manual-onboarding-applicant@example.invalid',now());
+
+  insert into public.admin_profiles(user_id,role,is_active)
+  values(v_owner,'owner',true);
+
+  insert into public.affiliate_program_applications(
+    user_id,full_name,email,phone,requested_model,status,
+    responsibilities_accepted,responsibilities_version,responsibilities_accepted_at
+  ) values (
+    v_applicant,'Manual Guard Test','manual-onboarding-applicant@example.invalid',
+    '+2348000000001','both','approved',true,'test-v1',now()
+  ) returning id into v_application;
+
+  begin
+    insert into public.affiliate_program_members(
+      user_id,application_id,affiliate_code,affiliate_model,level,status,programme_start_date,created_by
+    ) values (
+      v_applicant,v_application,'ECF-MANUAL-TEST','both','beginner','active',current_date,v_owner
+    );
+  exception when others then
+    get stacked diagnostics v_error = message_text;
+  end;
+
+  if coalesce(v_error,'') not like 'Affiliate membership requires an approved application%' then
+    raise exception 'Unverified application membership insert was not blocked by the manual-verification guard. Error: %',v_error;
+  end if;
+
+  update public.affiliate_program_applications
+  set contact_verified_at=now(),
+      contact_verified_by=v_owner,
+      contact_verification_method='whatsapp'
+  where id=v_application;
+
+  insert into public.affiliate_program_members(
+    user_id,application_id,affiliate_code,affiliate_model,level,status,programme_start_date,created_by
+  ) values (
+    v_applicant,v_application,'ECF-MANUAL-OK','both','beginner','active',current_date,v_owner
+  ) returning id into v_member;
+
+  if v_member is null then
+    raise exception 'A manually verified application did not create its membership.';
+  end if;
+end;
+$test$;
+
 set role anon;
 insert into public.affiliate_program_applications (
   full_name,email,phone,requested_model,referred_by_code,
