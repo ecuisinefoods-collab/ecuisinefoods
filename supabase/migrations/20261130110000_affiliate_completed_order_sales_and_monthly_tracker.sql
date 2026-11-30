@@ -150,19 +150,21 @@ begin
     group by oa.member_id
   ),
   sales_union as (
-    select member_id, sales_count, sales_amount, units, total_kg from manual_sales
+    select ms.member_id, ms.sales_count, ms.sales_amount, ms.units, ms.total_kg
+    from manual_sales ms
     union all
-    select member_id, sales_count, sales_amount, units, total_kg from referred_orders
+    select ro.member_id, ro.sales_count, ro.sales_amount, ro.units, ro.total_kg
+    from referred_orders ro
   ),
   sales as (
     select
-      member_id,
-      sum(sales_count)::bigint as approved_sales_count,
-      sum(sales_amount)::numeric(14,2) as sales_amount,
-      sum(units)::bigint as units,
-      sum(total_kg)::numeric as total_kg
-    from sales_union
-    group by member_id
+      su.member_id,
+      sum(su.sales_count)::bigint as approved_sales_count,
+      sum(su.sales_amount)::numeric(14,2) as sales_amount,
+      sum(su.units)::bigint as units,
+      sum(su.total_kg)::numeric as total_kg
+    from sales_union su
+    group by su.member_id
   ),
   activities as (
     select
