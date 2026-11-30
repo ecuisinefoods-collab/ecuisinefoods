@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
     }).eq("id", applicationId);
     if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
 
+    await adminClient.from("affiliate_program_activation_tokens").update({ used_at: new Date().toISOString() }).eq("application_id", applicationId).is("used_at", null);
     const { error: tokenError } = await adminClient.from("affiliate_program_activation_tokens").insert({
       application_id: applicationId,
       token_hash: tokenHash,
