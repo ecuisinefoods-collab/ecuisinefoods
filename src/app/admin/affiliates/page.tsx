@@ -29,13 +29,6 @@ type Membership = {
   affiliate_code: string;
   status: "active" | "onboarding" | "inactive" | "suspended" | "exited";
 };
-type ApprovalResult = {
-  member_id: string;
-  affiliate_code: string;
-  membership_status: string;
-  already_active: boolean;
-};
-
 const reviewStatuses: Exclude<ApplicationStatus, "approved">[] = ["submitted","under_review","rejected","withdrawn"];
 const label = (value:string) => value.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 
