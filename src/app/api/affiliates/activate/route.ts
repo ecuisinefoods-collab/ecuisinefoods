@@ -115,6 +115,7 @@ export async function POST(request: NextRequest) {
     updated_at: new Date().toISOString()
   }).eq("id", application.id);
   if (linkError) {
+    await adminClient.from("affiliate_program_recruitment_referrals").delete().eq("referred_member_id", createdMember.id);
     await adminClient.from("affiliate_program_members").delete().eq("user_id", userId);
     if (createdUser) await adminClient.auth.admin.deleteUser(userId);
     await adminClient.from("affiliate_program_activation_tokens").update({ used_at: null }).eq("id", activation.id);
