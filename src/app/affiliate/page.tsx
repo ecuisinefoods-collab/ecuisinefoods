@@ -953,7 +953,7 @@ export default function AffiliatePortalPage() {
             ] as const).map(item => {
               const Icon = item.icon;
               return (
-                <button key={item.id} type="button" aria-pressed={selected}
+                <button key={item.id} type="button"
                   onClick={() => openWorkspaceSection(item.id)}
                   className="affiliate-section-tile group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#292929] bg-[#101010] px-3.5 py-3 text-left transition-colors hover:border-[#76613b] hover:bg-[#15130e]">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#202020] text-[#c5aa6d] group-hover:bg-[#c5aa6d] group-hover:text-[#090909]"><Icon size={17}/></span>
