@@ -215,7 +215,7 @@ export default function AffiliatePortalPage() {
   }, [stockSources, stockSource]);
   const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
   const ownMonthlyRow = monthlyLeaderboard.find(row => row.affiliate_code === member?.affiliate_code);
-  const monthlyLeader = monthlyLeaderboard[0] || null;
+  const monthlyLeader = monthlyLeaderboard.find(row => Number(row.points_total) > 0) || null;
   const competitionCountdownLabel = competitionClock.closed
     ? "Closed for this month"
     : `${competitionClock.days}d ${competitionClock.hours}h ${competitionClock.minutes}m`;
@@ -1149,7 +1149,7 @@ export default function AffiliatePortalPage() {
                 <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
                   <div className="flex items-center justify-between gap-3"><h3 className="text-xs font-black">Verified sales</h3><span className="text-xs font-black text-[#e3c477]">3 points / kg</span></div>
                   <p className="mt-1.5 text-[10px] leading-5 text-[#bbb]">1kg earns 3 points. 500g earns 1.5 points. 250g earns 0.75 points. Points increase with the total weight of eligible packs sold.</p>
-                  <p className="mt-2 text-[10px] leading-5 text-[#bbb]"><b className="text-white">Customer sales link:</b> an attributed customer order is credited automatically when you mark the order Completed. No reseller sales-form approval is required for this route.</p>
+                  <p className="mt-2 text-[10px] leading-5 text-[#bbb]"><b className="text-white">Customer sales link:</b> an attributed customer order is credited automatically when the order is marked Completed in the order management dashboard. No reseller sales-form approval is required for this route.</p>
                   <p className="mt-2 text-[10px] leading-5 text-[#bbb]"><b className="text-white">Reseller sales form:</b> your submission remains pending and earns no points until the owner approves it. Approved reseller submissions must be paid and pass the stock check.</p>
                 </article>
                 <article className="rounded-xl border border-[#333] bg-[#080808] p-3">
@@ -1244,7 +1244,7 @@ export default function AffiliatePortalPage() {
           <section className="mt-4 mx-auto max-w-2xl">
             <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Customer sales</p>
             <h1 className="mt-1 text-lg font-black text-white">Your customer sales link</h1>
-            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. An attributed order is automatically recorded as your sale when its status is marked Completed. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
+            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. An attributed order is automatically recorded as your sale when our team marks its status Completed in the order management dashboard. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[{label:"Clicks",value:referralSummary?.referral_clicks ?? 0},{label:"Customers",value:referralSummary?.attributed_customers ?? 0},{label:"Orders",value:referralSummary?.attributed_orders ?? 0}].map(item=><article key={item.label} className="min-w-0 rounded-lg border border-[#303030] bg-[#0c0c0c] p-2.5 text-center"><p className="text-[8px] font-bold uppercase text-[#888]">{item.label}</p><p className="mt-1 text-lg font-black text-white">{item.value}</p></article>)}
             </div>
