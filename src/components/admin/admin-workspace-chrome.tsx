@@ -124,8 +124,15 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
   }, [mobileMenuOpen]);
 
   const hasAccess = Boolean(identity?.is_active);
@@ -176,7 +183,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
         <>
           <aside className="admin-global-sidebar" aria-label="Admin workspace navigation">
             <Link href="/admin" className="admin-global-brand">
-              <span className="admin-global-brand-mark">e</span>
               <span><strong>eCuisine Foods</strong><small>Business workspace</small></span>
             </Link>
             <div className="admin-global-overview">
@@ -208,53 +214,60 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           <div className="admin-global-mobile-nav">
             <div className="admin-global-mobile-top">
               <Link href="/admin" className="admin-global-mobile-brand">
-                <span className="admin-global-brand-mark">e</span>
                 <span className="admin-global-mobile-brand-copy"><strong>eCuisine Admin</strong><small>Business workspace</small></span>
               </Link>
               <div className="admin-global-mobile-actions">
                 <span className="admin-global-mobile-role">{roleName(identity?.role || "admin")}</span>
-                <button type="button" className="admin-global-mobile-menu-button" aria-label="Open admin navigation" aria-expanded={mobileMenuOpen}
-                  onClick={openMobileMenu}><Menu size={19}/></button>
+                <button
+                  type="button"
+                  className="admin-global-mobile-menu-button"
+                  aria-label={mobileMenuOpen ? "Close admin navigation" : "Open admin navigation"}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="admin-mobile-navigation-drawer"
+                  onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}
+                >
+                  {mobileMenuOpen ? <X size={19}/> : <Menu size={19}/>}
+                </button>
               </div>
             </div>
-            {mobileMenuOpen && (
-              <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
-                <aside className="admin-mobile-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
-                  <header className="admin-mobile-drawer-header">
-                    <div className="admin-mobile-drawer-identity">
-                      <span className="admin-global-brand-mark">e</span>
-                      <span className="admin-global-mobile-brand-copy"><strong>eCuisine Admin</strong><small>Business workspace</small></span>
-                    </div>
-                    <button type="button" className="admin-global-mobile-menu-button" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={19}/></button>
-                  </header>
-                  <label className="admin-mobile-menu-search">
-                    <Search size={16}/>
-                    <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools"/>
-                  </label>
-                  <div className="admin-global-mobile-menu">
-                    <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview is-active" : "admin-global-mobile-overview"}><LayoutDashboard size={15}/> Overview</Link>
-                    {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
-                      const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
-                      return <section className="admin-global-mobile-group" key={group.label}>
-                        <button type="button" className={expanded ? "admin-global-mobile-group-toggle is-expanded" : "admin-global-mobile-group-toggle"}
-                          aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
-                          <group.icon size={15}/><span>{group.label}</span><ChevronDown size={15} className="admin-global-group-chevron"/>
-                        </button>
-                        {expanded && renderGroupLinks(group, true)}
-                      </section>;
-                    }) : <p className="admin-mobile-menu-empty">No matching admin tools. Try another search.</p>}
-                  </div>
-                  <footer className="admin-mobile-drawer-footer">
-                    <div className="admin-mobile-drawer-user">
-                      <span className="admin-global-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
-                      <span><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
-                    </div>
-                    <button type="button" className="admin-mobile-signout" onClick={() => void signOut()}><LogOut size={15}/> Sign out</button>
-                  </footer>
-                </aside>
-              </div>
-            )}
           </div>
+
+                    {mobileMenuOpen && (
+                        <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
+                          <aside id="admin-mobile-navigation-drawer" className="admin-mobile-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
+                            <header className="admin-mobile-drawer-header">
+                              <div className="admin-mobile-drawer-identity admin-mobile-drawer-identity--center">
+                                <span className="admin-global-mobile-brand-copy"><strong>eCuisine Admin</strong><small>Business workspace</small></span>
+                              </div>
+                              <button type="button" className="admin-global-mobile-menu-button" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={19}/></button>
+                            </header>
+                            <label className="admin-mobile-menu-search">
+                              <Search size={16}/>
+                              <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools"/>
+                            </label>
+                            <div className="admin-global-mobile-menu">
+                              <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview is-active" : "admin-global-mobile-overview"}><LayoutDashboard size={15}/> Overview</Link>
+                              {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
+                                const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
+                                return <section className="admin-global-mobile-group" key={group.label}>
+                                  <button type="button" className={expanded ? "admin-global-mobile-group-toggle is-expanded" : "admin-global-mobile-group-toggle"}
+                                    aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
+                                    <group.icon size={15}/><span>{group.label}</span><ChevronDown size={15} className="admin-global-group-chevron"/>
+                                  </button>
+                                  {expanded && renderGroupLinks(group, true)}
+                                </section>;
+                              }) : <p className="admin-mobile-menu-empty">No matching admin tools. Try another search.</p>}
+                            </div>
+                            <footer className="admin-mobile-drawer-footer">
+                              <div className="admin-mobile-drawer-user">
+                                <span className="admin-global-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
+                                <span><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
+                              </div>
+                              <button type="button" className="admin-mobile-signout" onClick={() => void signOut()}><LogOut size={15}/> Sign out</button>
+                            </footer>
+                          </aside>
+                        </div>
+                      )}
 
           <nav className="admin-mobile-bottom-nav" aria-label="Primary admin navigation">
             <Link href="/admin" className={isActive("/admin") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin") ? "page" : undefined}>
