@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "An affiliate membership already exists for this account. Please contact the programme team." }, { status: 409 });
   }
 
-  const affiliateCode = "ECF-" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+  const affiliateCode = "ECF-" + randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
   const { error: memberError } = await adminClient.from("affiliate_program_members").insert({
     user_id: userId,
     application_id: application.id,
