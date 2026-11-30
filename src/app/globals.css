@@ -4320,3 +4320,44 @@ html, body {
   .admin-dashboard-page .admin-dashboard-metrics { gap: 8px !important; }
   .admin-dashboard-page .admin-dashboard-metric { min-height: 86px !important; padding: 10px !important; border-radius: 13px !important; }
 }
+
+
+/* More drawer: keep the complete navigation inside the mobile viewport. */
+@media (max-width: 639px) {
+  .admin-mobile-drawer.admin-more-drawer {
+    width: min(390px, calc(100vw - 16px)) !important;
+    max-width: calc(100vw - 16px) !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    border-radius: 0 18px 18px 0 !important;
+  }
+  .admin-more-drawer-header,
+  .admin-more-drawer-profile,
+  .admin-more-drawer-search,
+  .admin-more-drawer-footer { flex: 0 0 auto !important; min-width: 0 !important; }
+  .admin-more-drawer-menu {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 10px 12px 14px !important;
+  }
+  .admin-more-drawer-group,
+  .admin-more-drawer-group-toggle,
+  .admin-more-drawer-group-copy,
+  .admin-more-drawer-group-links { min-width: 0 !important; max-width: 100% !important; }
+  .admin-more-drawer-group-toggle { width: 100% !important; gap: 9px !important; }
+  .admin-more-drawer-group-copy { flex: 1 1 auto !important; }
+  .admin-more-drawer-group-copy strong { overflow-wrap: anywhere !important; }
+  .admin-more-drawer-group-links,
+  .admin-more-drawer-group-links nav { width: 100% !important; min-width: 0 !important; }
+  .admin-more-drawer-group-links .admin-global-link { min-width: 0 !important; }
+  .admin-more-drawer-group-links .admin-global-link span { min-width: 0 !important; overflow-wrap: anywhere !important; }
+  .admin-more-drawer-footer { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; }
+}
