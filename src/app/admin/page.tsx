@@ -4,8 +4,9 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import {
-  Activity, BarChart3, ChevronRight, CircleDollarSign, ClipboardList,
-  LogOut, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
+  Activity, BarChart3, ChevronRight, CircleDollarSign,
+  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
+  Receipt, TicketPercent, Handshake,
 } from "lucide-react";
 
 type AdminProfile = {
