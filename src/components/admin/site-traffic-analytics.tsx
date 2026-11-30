@@ -122,7 +122,7 @@ export function SiteTrafficAnalytics() {
   const maxChart = Math.max(1, ...chartData.map((item) => item.count));
 
   return (
-    <section className="mt-7 rounded-3xl border border-[#dfe8dd] bg-white p-5 shadow-sm sm:p-6">
+    <section className="site-traffic-analytics mt-7 rounded-3xl border border-[#dfe8dd] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#789078]">Storefront audience</p>
@@ -145,14 +145,14 @@ export function SiteTrafficAnalytics() {
         <p className="mt-6 text-xs text-[#718271]">Loading visitor data…</p>
       ) : (
         <>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="site-traffic-metrics mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
               { label: "Page views", value: metrics.total.toLocaleString("en-NG"), note: period === "today" ? "Today · Lagos time" : `Last ${period} days`, icon: Eye },
               { label: "Unique visitors", value: metrics.unique.toLocaleString("en-NG"), note: period === "today" ? "Distinct browsers today" : "Distinct anonymous browsers", icon: Users },
               { label: "Today's unique visitors", value: metrics.todayUnique.toLocaleString("en-NG"), note: `${metrics.today} page views today`, icon: Globe2 },
               { label: "Pages visited", value: metrics.pages.length ? String(new Set(visits.map((visit) => visit.page_path)).size) : "0", note: "Different storefront pages", icon: FileText },
             ].map((item) => (
-              <article key={item.label} className="rounded-2xl border border-[#e8eee6] bg-[#fbfcfa] p-4">
+              <article key={item.label} className="site-traffic-metric rounded-2xl border border-[#e8eee6] bg-[#fbfcfa] p-3 sm:p-4">
                 <div className="flex items-center justify-between"><p className="text-[11px] font-semibold text-[#788777]">{item.label}</p><item.icon size={17} className="text-[#5e8065]"/></div>
                 <p className="mt-2 text-2xl font-bold tracking-tight text-[#1e3b29]">{item.value}</p>
                 <p className="mt-1 text-[10px] text-[#97a194]">{item.note}</p>
@@ -167,14 +167,14 @@ export function SiteTrafficAnalytics() {
               <p className="mt-1 text-xs text-[#879286]">No storefront visits have been recorded in this period yet. Open the public website in another tab to create the first test visit.</p>
             </div>
           ) : (
-            <div className="mt-6 grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+            <div className="site-traffic-chart-grid mt-5 grid gap-3 xl:grid-cols-[1.5fr_1fr] sm:mt-6 sm:gap-5">
               <section className="rounded-2xl border border-[#e8eee6] p-4 sm:p-5">
                 <h3 className="text-sm font-bold text-[#294332]">{period === "today" ? "Hourly visits today" : "Daily visits"}</h3>
                 <p className="mt-1 text-[10px] text-[#879286]">{period === "today" ? "Today · Lagos time" : `Last ${period === 7 ? 7 : 14} days shown · Lagos time`}</p>
-                <div className="mt-5 flex h-40 items-end gap-1 border-b border-l border-[#e8eee5] px-2 pb-2 sm:gap-2">
+                <div className="site-traffic-chart mt-4 flex h-32 items-end gap-1 rounded-xl border border-[#edf0f2] bg-gradient-to-b from-[#f8fafb] to-white px-2 pb-2 pt-2 sm:h-40 sm:gap-2">
                   {chartData.map((item) => (
                     <div key={item.key} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
-                      <div title={`${item.label}: ${item.count} visits`} className="w-full rounded-t-md bg-[#39734f] transition-opacity group-hover:opacity-75" style={{ height: `${item.count ? Math.max(4, item.count / maxChart * 100) : 0}%` }}/>
+                      <div title={`${item.label}: ${item.count} visits`} className="site-traffic-bar w-full rounded-t-md bg-gradient-to-t from-[#24292e] via-[#606a73] to-[#c5cbd1] shadow-[0_2px_6px_rgba(15,20,25,.12)] transition-opacity group-hover:opacity-75" style={{ height: `${item.count ? Math.max(4, item.count / maxChart * 100) : 0}%` }}/>
                     </div>
                   ))}
                 </div>
@@ -197,7 +197,7 @@ export function SiteTrafficAnalytics() {
             </div>
           )}
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div className="site-traffic-secondary mt-4 grid gap-3 lg:grid-cols-2 sm:mt-5 sm:gap-5">
             <section className="rounded-2xl border border-[#e8eee6] p-4 sm:p-5">
               <h3 className="text-sm font-bold text-[#294332]">Traffic sources</h3>
               <p className="mt-1 text-[10px] text-[#879286]">Referring domains and campaign tags</p>
