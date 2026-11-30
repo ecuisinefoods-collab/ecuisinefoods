@@ -20,8 +20,24 @@ export async function POST(request: NextRequest) {
     const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
     if (authError || !authData.user) return NextResponse.json({ error: "Your administrator session has expired. Please sign in again." }, { status: 401 });
 
-    const { data: profile } = await adminClient.from("admin_profiles").select("role,is_active").eq("user_id", authData.user.id).maybeSingle();
-    if (!profile?.is_active || profile.role !== "owner") return NextResponse.json({ error: "Only the active account owner can approve affiliate applicants." }, { status: 403 });
+    const { data: profile, error: profileError } = await adminClient
+      .from("admin_profiles")
+      .select("role,is_active")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    if (profileError) {
+      return NextResponse.json({ error: "We could not verify this administrator's permissions. Please refresh the page and try again." }, { status: 503 });
+    }
+    if (!profile) {
+      const signedInAs = authData.user.email ? " (" + authData.user.email + ")" : "";
+      return NextResponse.json({ error: "The signed-in account" + signedInAs + " does not have an admin profile. Please sign out and sign in with ecuisinefoods@gmail.com." }, { status: 403 });
+    }
+    if (!profile.is_active) {
+      return NextResponse.json({ error: "This admin account is inactive. Contact the account owner to restore access." }, { status: 403 });
+    }
+    if (profile.role !== "owner") {
+      return NextResponse.json({ error: "This account has the " + profile.role + " role. Only the active owner can approve affiliate applicants." }, { status: 403 });
+    }
 
     const body = await request.json();
     const applicationId = String(body.applicationId || "");
