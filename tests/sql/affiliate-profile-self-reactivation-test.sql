@@ -7,11 +7,11 @@ values
   ('00000000-0000-4000-8000-000000000093','affiliate-owner-093@invalid.example',now());
 
 insert into public.affiliate_program_applications(
-  id,user_id,full_name,email,phone,requested_model,status,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at
+  id,user_id,full_name,email,phone,requested_model,status,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verified_by,contact_verification_method
 )
 values
-  ('00000000-0000-4000-8000-000000000191','00000000-0000-4000-8000-000000000091','Original Affiliate Name','affiliate-self-service-091@invalid.example','08000000091','reseller','approved',true,'v1',now()),
-  ('00000000-0000-4000-8000-000000000192','00000000-0000-4000-8000-000000000092','Managed Inactive Name','affiliate-managed-inactive-092@invalid.example','08000000092','commission','approved',true,'v1',now());
+  ('00000000-0000-4000-8000-000000000191','00000000-0000-4000-8000-000000000091','Original Affiliate Name','affiliate-self-service-091@invalid.example','08000000091','reseller','approved',true,'v1',now(),now(),'00000000-0000-4000-8000-000000000093','whatsapp'),
+  ('00000000-0000-4000-8000-000000000192','00000000-0000-4000-8000-000000000092','Managed Inactive Name','affiliate-managed-inactive-092@invalid.example','08000000092','commission','approved',true,'v1',now(),now(),'00000000-0000-4000-8000-000000000093','whatsapp');
 
 insert into public.affiliate_program_members(
   user_id,application_id,affiliate_code,affiliate_model,programme_start_date,status
