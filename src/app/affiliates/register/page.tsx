@@ -19,7 +19,7 @@ export default function AffiliateRegistrationPage() {
           </Link>
           <div className="mx-auto mt-4 max-w-2xl text-center sm:mt-6">
             <h1 className="text-[27px] font-black leading-[1.08] tracking-[-.045em] text-white sm:text-5xl">Create your affiliate account</h1>
-            <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-[#aaa] sm:mt-3 sm:text-sm sm:leading-6">Review the responsibilities, then complete your details.</p>
+            <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-[#aaa] sm:mt-3 sm:text-sm sm:leading-6">Complete your details to apply.</p>
           </div>
         </div>
       </section>

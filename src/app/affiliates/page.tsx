@@ -22,7 +22,7 @@ export default function AffiliatesPage() {
             Share eCuisine Foods through product reselling and customer referrals.
           </p>
           <div className="mt-7 flex w-full max-w-xl flex-col gap-2.5 sm:mt-9 sm:flex-row sm:justify-center">
-            <Link href="/affiliates/register" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#555] px-6 py-3 text-xs font-bold text-white transition hover:bg-white/[.06]">
+            <Link href="/affiliates/guidelines" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#555] px-6 py-3 text-xs font-bold text-white transition hover:bg-white/[.06]">
               Create your affiliate account <ArrowRight size={14}/>
             </Link>
             <Link href="/affiliate" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#555] px-6 py-3 text-xs font-bold text-white transition hover:bg-white/[.06]">
