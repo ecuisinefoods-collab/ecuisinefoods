@@ -42,7 +42,10 @@ export function AffiliateProgrammeApplicationForm() {
     const {data:authData,error:authError}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{emailRedirectTo:`${window.location.origin}/affiliate`,data:{full_name:fullName.trim()}}});
     if(authError){setBusy(false);setError(authError.message.includes("already registered")?"An account may already exist for this email. Please sign in or reset your password instead.":authError.message);return;}
     if(authData.user?.identities?.length===0){setBusy(false);setError("An account already exists for this email. Please sign in or reset your password.");return;}
+    const rawReferralCode = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
+    const referredByCode = rawReferralCode && /^[A-Z0-9-]{4,24}$/.test(rawReferralCode) ? rawReferralCode : null;
     const {error:submitError}=await supabase.from("affiliate_program_applications").insert({
+      referred_by_code: referredByCode,
       full_name:fullName.trim(),
       email:email.trim().toLowerCase(),
       phone:phone.trim(),
