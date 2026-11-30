@@ -6037,7 +6037,7 @@ body:has(.affiliate-registration-page),
 
 @media (max-width: 1023px) {
   .admin-global-sidebar { display: none; }
-  .admin-layout-content { margin-left: 0; padding-top: 60px; padding-bottom: 66px; }
+  .admin-layout-content { margin-left: 0; padding-top: 60px; padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
   .admin-global-mobile-nav {
     position: fixed;
     inset: 0 0 auto;
