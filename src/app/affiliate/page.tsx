@@ -1007,14 +1007,14 @@ export default function AffiliatePortalPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => openWorkspaceSection("recruit")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Users size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Refer affiliates</span></button>
                   <button type="button" onClick={() => openWorkspaceSection("community")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><MessageCircle size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">WhatsApp & community</span></button>
-                  <button type="button" onClick={() => openWorkspaceSection("guidelines")} className="col-span-2 flex min-h-12 items-center gap-2 rounded-lg border border-[#303030] bg-[#090909] px-3 py-2 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><BookOpen size={15} className="text-[#d0b477}"/><span className="text-[10px] font-black text-white">Programme guide</span></button>
+                  <button type="button" onClick={() => openWorkspaceSection("guidelines")} className="col-span-2 flex min-h-12 items-center gap-2 rounded-lg border border-[#303030] bg-[#090909] px-3 py-2 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><BookOpen size={15} className="text-[#d0b477]"/><span className="text-[10px] font-black text-white">Programme guide</span></button>
                 </div>
               </div>
               <div className="rounded-xl border border-[#292929] bg-[#0d0d0d] p-2.5">
                 <p className="mb-2 px-1 text-[8px] font-black uppercase tracking-[.16em] text-[#8f8f8f]">Account</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => openWorkspaceSection("payout")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Wallet size={16} className="text-[#d0b477}"/><span className="text-[10px] font-black leading-4 text-white">Payout details</span></button>
-                  <button type="button" onClick={() => openWorkspaceSection("account")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Settings size={16} className="text-[#d0b477}"/><span className="text-[10px] font-black leading-4 text-white">Account settings</span></button>
+                  <button type="button" onClick={() => openWorkspaceSection("payout")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Wallet size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Payout details</span></button>
+                  <button type="button" onClick={() => openWorkspaceSection("account")} className="flex min-h-[74px] flex-col items-start justify-between rounded-lg border border-[#303030] bg-[#090909] p-2.5 text-left transition hover:border-[#8b7448] hover:bg-[#17130c]"><Settings size={16} className="text-[#d0b477]"/><span className="text-[10px] font-black leading-4 text-white">Account settings</span></button>
                 </div>
               </div>
             </div>
@@ -1233,28 +1233,58 @@ export default function AffiliatePortalPage() {
               <label className="block text-[10px] font-bold text-[#ddd]">Date of sale
                 <input type="date" required max={today()} value={saleDate} onChange={event => setSaleDate(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white"/>
               </label>
-              <label className="block text-[10px] font-bold text-[#ddd]">Product and pack size
-                <select required value={variantId} onChange={event => setVariantId(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white">
-                  <option value="">Select a product pack</option>
-                  {products.map(product => <optgroup key={product.id} label={product.name}>{product.variants.map(variant => <option key={variant.id} value={variant.id}>{product.name} · {variant.pack_size}</option>)}</optgroup>)}
-                </select>
-              </label>
+              <div>
+                <p className="text-[10px] font-bold text-[#ddd]">Product and pack size</p>
+                <p className="mt-1 text-[9px] text-[#888]">Choose the exact pack you sold.</p>
+                {products.length ? (
+                  <div className="mt-2.5 space-y-3">
+                    {products.map(product => (
+                      <section key={product.id} className="rounded-xl border border-[#333] bg-[#101010] p-3">
+                        <h3 className="mb-2 text-[10px] font-black text-white">{product.name}</h3>
+                        <div role="radiogroup" aria-label={product.name + " pack sizes"} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          {product.variants.map(variant => {
+                            const chosen = variantId === variant.id;
+                            return (
+                              <button key={variant.id} type="button" role="radio" aria-checked={chosen} onClick={() => setVariantId(variant.id)} className={"flex min-h-[76px] flex-col items-start justify-between rounded-lg border p-3 text-left transition " + (chosen ? "border-[#c9aa68] bg-[linear-gradient(145deg,rgba(193,158,91,.2),rgba(33,27,16,.95))] shadow-[0_0_0_1px_rgba(201,170,104,.18)]" : "border-[#333] bg-[#080808] hover:border-[#6e5a35] hover:bg-[#15120c]")}>
+                                <span className="text-[11px] font-black text-white">{variant.pack_size}</span>
+                                <span className="flex w-full items-center justify-between gap-2 text-[9px] text-[#aaa]">
+                                  <span>{money(Number(variant.price))}</span>
+                                  {chosen && <CheckCircle2 size={13} className="shrink-0 text-[#e0c783]"/>}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 rounded-lg border border-dashed border-[#3a3a3a] bg-[#101010] px-3 py-4 text-center text-[10px] text-[#999]">No active product packs are available for selection.</p>
+                )}
+              </div>
               <label className="block text-[10px] font-bold text-[#ddd]">Quantity sold
                 <input required type="number" min="1" step="1" inputMode="numeric" value={quantity} onChange={event => setQuantity(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white"/>
               </label>
 
-              {stockSources.length > 1 ? (
-                <label className="block text-[10px] font-bold text-[#ddd]">Stock source
-                  <select required value={stockSource} onChange={event => setStockSource(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white">
-                    <option value="">Choose stock source</option>
-                    {stockSources.map(source => <option key={source.key} value={source.key}>{source.label}</option>)}
-                  </select>
-                </label>
-              ) : stockSources.length === 1 ? (
-                <div className="rounded-lg border border-[#333] bg-[#101010] px-3 py-2.5"><p className="text-[9px] text-[#888]">Stock source</p><p className="mt-0.5 text-xs font-bold text-white">{stockSources[0].label}</p></div>
-              ) : (
-                <p className="rounded-lg border border-[#6d572c] bg-[#171108] px-3 py-2.5 text-[10px] leading-5 text-[#e1c477]">A confirmed stock source will appear here once management records your stock transfer.</p>
-              )}
+              <div>
+                <p className="text-[10px] font-bold text-[#ddd]">Stock source</p>
+                <p className="mt-1 text-[9px] text-[#888]">Choose which confirmed stock you sold from.</p>
+                {stockSources.length ? (
+                  <div role="radiogroup" aria-label="Stock source" className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {stockSources.map(source => {
+                      const chosen = stockSource === source.key;
+                      return (
+                        <button key={source.key} type="button" role="radio" aria-checked={chosen} onClick={() => setStockSource(source.key)} className={"flex min-h-12 items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left text-[10px] font-bold transition " + (chosen ? "border-[#c9aa68] bg-[linear-gradient(120deg,rgba(193,158,91,.18),rgba(33,27,16,.95))] text-white" : "border-[#333] bg-[#080808] text-[#ccc] hover:border-[#6e5a35] hover:bg-[#15120c]")}>
+                          <span>{source.label}</span>
+                          {chosen && <CheckCircle2 size={14} className="shrink-0 text-[#e0c783]"/>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-2 rounded-lg border border-[#6d572c] bg-[#171108] px-3 py-3 text-[10px] leading-5 text-[#e1c477]">A confirmed stock source will appear here once management records your stock transfer.</p>
+                )}
+              </div>
 
               <label className="block text-[10px] font-bold text-[#ddd]">Customer payment receipt
                 <input ref={receiptInputRef} required type="file" accept="image/*,.pdf,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#444] bg-black px-2 py-2 text-[10px] text-[#ccc] file:mr-2 file:rounded-md file:border-0 file:bg-[#242424] file:px-2 file:py-1.5 file:text-[10px] file:font-bold file:text-white"/>
