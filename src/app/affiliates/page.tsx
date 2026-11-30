@@ -21,13 +21,7 @@ export default function AffiliatesPage() {
           <p className="mt-3 max-w-xl text-xs leading-6 text-[#aaa] sm:text-sm sm:leading-7">
             Share eCuisine Foods through product reselling and customer referrals.
           </p>
-          <div className="mt-7 w-full max-w-xl rounded-2xl border border-[#303030] bg-[#101010] p-5 sm:mt-9 sm:p-7">
-            <h2 className="text-base font-black text-white sm:text-xl">One membership. Two ways to participate.</h2>
-            <p className="mt-2 text-[10px] leading-6 text-[#aaa] sm:text-xs sm:leading-7">
-              Resell eCuisine Foods products, refer customers, or take part in both activities through one affiliate membership.
-            </p>
-          </div>
-          <div className="mt-6 flex w-full max-w-xl flex-col gap-2.5 sm:flex-row sm:justify-center">
+          <div className="mt-7 flex w-full max-w-xl flex-col gap-2.5 sm:mt-9 sm:flex-row sm:justify-center">
             <Link href="/affiliates/register" className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#555] px-6 py-3 text-xs font-bold text-white transition hover:bg-white/[.06]">
               Create your affiliate account <ArrowRight size={14}/>
             </Link>
