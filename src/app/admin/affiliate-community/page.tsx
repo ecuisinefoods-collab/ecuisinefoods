@@ -8,8 +8,8 @@ type Points={social_media_engagement:number;whatsapp_status:number;affiliate_gro
 const defaults:Points={social_media_engagement:1,whatsapp_status:1,affiliate_group_participation:1,referral:1,sale:3};
 const activities:{title:string;detail:string;valueKey:keyof Points}[]=[
 {title:"Verified engagement",detail:"One point for each completed social media engagement, approved WhatsApp status share or constructive affiliate-group participation.",valueKey:"social_media_engagement"},
-{title:"Successful customer referral",detail:"One point when a uniquely attributed customer completes and pays for an order.",valueKey:"referral"},
-{title:"Approved product sale",detail:"Three points for each affiliate sale approved by management with payment confirmed.",valueKey:"sale"}
+{title:"Successful affiliate recruitment",detail:"One point when an affiliate referred by a member is approved and their affiliate membership is activated.",valueKey:"referral"},
+{title:"Approved product sales",detail:"Base points per kilogram sold after management approval and payment verification. The current rate is 3 points per kg; 500g earns 1.5 points.",valueKey:"sale"}
 ];
 const validUrl=(value:string)=>{try{const parsed=new URL(value);return parsed.protocol==="https:"||parsed.protocol==="http:";}catch{return false;}};
 export default function AffiliateCommunitySettingsPage(){
