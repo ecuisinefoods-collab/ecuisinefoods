@@ -4745,6 +4745,8 @@ html, body {
   rotate: none !important;
   perspective: none !important;
   skew: none !important;
+  translate: none !important;
+  scale: none !important;
 }
 .admin-workspace .admin-dashboard-page {
   width: 100% !important;
@@ -4821,4 +4823,24 @@ html, body {
     font-size: 11px !important;
     letter-spacing: -.025em;
   }
+}
+
+@media (max-width: 639px) {
+  .admin-orders-table-wrap table thead th:first-child { width: 24% !important; }
+  .admin-orders-table-wrap table thead th:nth-child(2) { width: 23% !important; }
+  .admin-orders-table-wrap table thead th:nth-child(3) { width: 53% !important; }
+  .admin-workspace .admin-layout-content main select.admin-order-status-select-mobile {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    padding: 7px 4px !important;
+    font-size: 16px !important;
+    letter-spacing: -.035em !important;
+    white-space: nowrap !important;
+  }
+}
+.admin-workspace .admin-layout-content main select.admin-order-status-select-desktop {
+  font-size: 11px !important;
+  min-width: 178px !important;
 }
