@@ -3834,11 +3834,12 @@ html, body {
 
 
 
-/* eCuisine Admin: Obsidian Black & White design system */
+/* eCuisine Admin: Midnight Black & Silver navigation system */
 .admin-workspace {
-  --admin-obsidian: #090a0b;
-  --admin-graphite: #17191c;
-  --admin-silver: #c9cdd1;
+  --admin-obsidian: #030610;
+  --admin-midnight: #050918;
+  --admin-graphite: #0b1222;
+  --admin-silver: #c9d1df;
   --admin-mist: #f2f3f5;
   --admin-ink: #17191c;
   --admin-muted: #687078;
@@ -3849,9 +3850,9 @@ html, body {
 .admin-workspace .admin-global-mobile-nav,
 .admin-workspace .admin-mobile-bottom-nav,
 .admin-workspace .admin-mobile-drawer {
-  background: linear-gradient(145deg,#070809 0%,#191c1f 48%,#090a0b 100%) !important;
-  border-color: #303438 !important;
-  color: #f7f8f9 !important;
+  background: linear-gradient(145deg,#02040b 0%,#070d1c 52%,#030611 100%) !important;
+  border-color: #1d2940 !important;
+  color: #f7f8fb !important;
 }
 .admin-workspace .admin-global-sidebar {
   box-shadow: 12px 0 40px rgba(0,0,0,.16) !important;
@@ -3883,7 +3884,7 @@ html, body {
 .admin-workspace .admin-global-group-toggle.is-expanded,
 .admin-workspace .admin-global-mobile-group-toggle.is-expanded {
   border-color: #737a82 !important;
-  background: linear-gradient(135deg,#373c42,#1d2024 70%) !important;
+  background: linear-gradient(135deg,#18243a,#0b1222 70%) !important;
   color: #fff !important;
 }
 .admin-workspace .admin-global-group-icon,
@@ -3901,8 +3902,8 @@ html, body {
 }
 .admin-workspace .admin-global-mobile-menu-search,
 .admin-workspace .admin-mobile-menu-search {
-  background: #15181b !important;
-  border-color: #454b51 !important;
+  background: #0a1120 !important;
+  border-color: #293650 !important;
   color: #eef0f2 !important;
 }
 .admin-workspace .admin-global-mobile-menu-search input,
@@ -3915,8 +3916,8 @@ html, body {
 }
 .admin-workspace .admin-global-mobile-menu-button,
 .admin-workspace .admin-mobile-signout {
-  border-color: #555b62 !important;
-  background: linear-gradient(135deg,#34393f,#171a1d) !important;
+  border-color: #33415a !important;
+  background: linear-gradient(135deg,#111b30,#070c18) !important;
   color: #fff !important;
 }
 .admin-workspace .admin-global-mobile-nav {
@@ -3935,13 +3936,13 @@ html, body {
 }
 .admin-workspace .admin-mobile-bottom-item.is-active {
   border-color: #5b6269 !important;
-  background: linear-gradient(135deg,#33383e,#181b1f) !important;
+  background: linear-gradient(135deg,#17233a,#091020) !important;
   color: #fff !important;
 }
 .admin-workspace .admin-mobile-drawer-header,
 .admin-workspace .admin-mobile-drawer-footer {
-  border-color: #34393e !important;
-  background: #111417 !important;
+  border-color: #202b40 !important;
+  background: #050a16 !important;
 }
 .admin-workspace .admin-mobile-menu-empty { color: #b7bdc3 !important; }
 
