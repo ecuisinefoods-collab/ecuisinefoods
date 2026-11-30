@@ -4844,3 +4844,116 @@ html, body {
   font-size: 11px !important;
   min-width: 178px !important;
 }
+
+
+/* eCuisinefoods Admin — Premium Light workspace with Midnight navigation */
+.admin-workspace {
+  background: #f4f6f8 !important;
+  color: #202a35 !important;
+  color-scheme: light !important;
+}
+.admin-workspace .admin-layout-content {
+  background: #f4f6f8 !important;
+  color: #202a35 !important;
+  color-scheme: light !important;
+}
+.admin-workspace .admin-layout-content main,
+.admin-workspace .admin-layout-content main.admin-dashboard-page {
+  background: transparent !important;
+  color: #202a35 !important;
+}
+.admin-workspace .admin-glass-shell {
+  background: #f4f6f8 !important;
+  color: #202a35 !important;
+}
+.admin-workspace .admin-topbar-premium {
+  border-color: #e5e9ee !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 1px 8px rgba(20,32,45,.045) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.admin-workspace .admin-topbar-kicker {
+  color: #587263 !important;
+}
+.admin-workspace .admin-topbar-title {
+  color: #1c2935 !important;
+}
+.admin-workspace .admin-role-pill,
+.admin-workspace .admin-signout {
+  border-color: #dce3e8 !important;
+  background: #f7f9fa !important;
+  color: #344453 !important;
+}
+.admin-workspace .admin-signout:hover {
+  border-color: #b9cbbb !important;
+  background: #edf4ee !important;
+  color: #245b42 !important;
+}
+
+/* Restore the Welcome Back hero to a calm, light surface */
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero {
+  border: 1px solid #e4eae4 !important;
+  background: linear-gradient(120deg,#ffffff 0%,#f7faf7 68%,#f1f6f0 100%) !important;
+  box-shadow: 0 12px 30px rgba(29,55,38,.055) !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero:before {
+  opacity: .14 !important;
+  background-image: radial-gradient(rgba(49,92,69,.32) .65px,transparent .8px) !important;
+  background-size: 22px 22px !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero h2 {
+  color: #1d3427 !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero p {
+  color: #68796d !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-eyebrow {
+  color: #52705b !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-eyebrow span {
+  background: #315c45 !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-access {
+  border: 1px solid #d8e6da !important;
+  background: #edf5ee !important;
+  color: #315c45 !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-foot {
+  border-color: #e4ebe4 !important;
+  color: #728176 !important;
+}
+
+/* Light, consistent business surfaces */
+.admin-workspace .admin-layout-content main .rounded-2xl.border,
+.admin-workspace .admin-layout-content main .rounded-3xl.border,
+.admin-workspace .admin-layout-content main .rounded-xl.border {
+  border-color: #e4e9ed !important;
+  background: #ffffff !important;
+  box-shadow: 0 5px 18px rgba(25,42,55,.035) !important;
+  backdrop-filter: none !important;
+}
+.admin-workspace .admin-layout-content main :is(input,select,textarea) {
+  border-color: #d9e1e5 !important;
+  background: #ffffff !important;
+  color: #263541 !important;
+}
+.admin-workspace .admin-layout-content main :is(input,select,textarea):focus {
+  border-color: #6e987a !important;
+  box-shadow: 0 0 0 3px rgba(49,92,69,.10) !important;
+}
+.admin-workspace .admin-layout-content main :is(button[class*="bg-[#245b42]"],button[class*="bg-[#1d4b34]"],button[class*="bg-[#0b6849]"],button[class*="bg-[#386344]"],button[class*="bg-[#315b43]"]) {
+  border-color: #245b42 !important;
+  background: #315c45 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(36,91,66,.13) !important;
+}
+.admin-workspace .admin-layout-content main :is(button[class*="bg-[#245b42]"],button[class*="bg-[#1d4b34]"],button[class*="bg-[#0b6849]"],button[class*="bg-[#386344]"],button[class*="bg-[#315b43]"]):hover {
+  background: #24503a !important;
+}
+
+/* Keep the workspace identity detail subtle on its light header */
+.admin-workspace .admin-workspace-brandline:before,
+.admin-workspace .admin-workspace-brandline:after {
+  color: #b28a43 !important;
+  text-shadow: 0 0 5px rgba(178,138,67,.25),-38px 11px 0 rgba(49,92,69,.24),-106px -5px 0 rgba(49,92,69,.18) !important;
+}
