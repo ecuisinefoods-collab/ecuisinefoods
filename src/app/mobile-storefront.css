@@ -6241,3 +6241,25 @@ body:has(.affiliate-registration-page),
   .analytics-donut-core strong { color: #17191b; font-size: 25px; font-weight: 900; line-height: 1; }
   .analytics-donut-core span { margin-top: 4px; color: #7a838b; font-size: 8px; font-weight: 850; letter-spacing: .13em; }
 }
+
+
+/* Visitor analytics: tighter information hierarchy on small screens. */
+@media (max-width: 767px) {
+  .site-traffic-analytics { margin-top: 16px !important; padding: 13px !important; border-radius: 17px !important; }
+  .site-traffic-analytics h2 { font-size: 16px !important; }
+  .site-traffic-analytics h3 { font-size: 12px !important; }
+  .site-traffic-analytics > div:first-child { align-items: flex-start !important; }
+  .site-traffic-analytics > div:first-child > div:last-child { width: 100%; justify-content: space-between; }
+  .site-traffic-analytics > div:first-child > div:last-child > div { flex: 1; display: flex; justify-content: space-between; }
+  .site-traffic-analytics > div:first-child > div:last-child button { padding: 7px 8px !important; font-size: 9px !important; }
+  .site-traffic-metric { min-width: 0; padding: 10px !important; border-radius: 12px !important; }
+  .site-traffic-metric p:nth-child(2) { font-size: 19px !important; line-height: 1.2 !important; overflow-wrap: anywhere; }
+  .site-traffic-metric p:first-child { font-size: 9px !important; }
+  .site-traffic-metric p:last-child { font-size: 8px !important; line-height: 1.35 !important; }
+  .site-traffic-chart-grid > section,
+  .site-traffic-secondary > section { min-width: 0; padding: 12px !important; border-radius: 13px !important; }
+  .site-traffic-chart { height: 116px !important; gap: 3px !important; }
+  .site-traffic-bar { border-radius: 5px 5px 1px 1px !important; }
+  .site-traffic-secondary { gap: 10px !important; }
+  .site-traffic-secondary > section > div:last-child { margin-top: 10px !important; }
+}
