@@ -28,6 +28,7 @@ export function AffiliateProgrammeApplicationForm() {
   },[router]);
   const [busy,setBusy]=useState(false);
   const [success,setSuccess]=useState(false);
+  const [existingAccountCompleted,setExistingAccountCompleted]=useState(false);
   const [error,setError]=useState("");
 
   async function submit(event:FormEvent<HTMLFormElement>) {
@@ -38,36 +39,93 @@ export function AffiliateProgrammeApplicationForm() {
     if (!supabase) { setError("Registration is temporarily unavailable. Please email ecuisinefoods@gmail.com."); return; }
     if (password.length < 8) { setError("Please choose a password with at least 8 characters."); return; }
     if (password !== confirmPassword) { setError("Your passwords do not match. Please enter the same password in both fields."); return; }
+
     setBusy(true);
-    const {data:authData,error:authError}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{emailRedirectTo:`${window.location.origin}/affiliate`,data:{full_name:fullName.trim()}}});
-    if(authError){setBusy(false);setError(authError.message.includes("already registered")?"An account may already exist for this email. Please sign in or reset your password instead.":authError.message);return;}
-    if(authData.user?.identities?.length===0){setBusy(false);setError("An account already exists for this email. Please sign in or reset your password.");return;}
+    const normalizedEmail = email.trim().toLowerCase();
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/affiliate`, data: { full_name: fullName.trim() } },
+    });
+
+    const existingAccount = Boolean(
+      (authError && /already registered|user exists|email exists/i.test(authError.message)) ||
+      (!authError && authData.user?.identities?.length === 0)
+    );
+
+    if (authError && !existingAccount) {
+      setBusy(false);
+      setError(authError.message);
+      return;
+    }
+
+    let linkedUserId: string | null = null;
+    if (existingAccount) {
+      // Recover the common partial-signup case: Auth created the account, but the
+      // application insert failed. Only the account owner can complete this step.
+      const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+      if (signInError || !signedIn.user) {
+        setBusy(false);
+        setError("This email already has an account, but we could not verify the password. Please use Forgot password on the sign-in page, then return here to complete your application.");
+        return;
+      }
+      linkedUserId = signedIn.user.id;
+
+      const { data: existingApplication, error: lookupError } = await supabase
+        .from("affiliate_program_applications")
+        .select("id")
+        .eq("user_id", linkedUserId)
+        .limit(1)
+        .maybeSingle();
+      if (lookupError) {
+        setBusy(false);
+        setError("We signed you in, but could not check your application. Please try again or contact ecuisinefoods@gmail.com.");
+        return;
+      }
+      if (existingApplication) {
+        setBusy(false);
+        setError("An affiliate application is already linked to this account. Please continue through the sign-in page instead of submitting another application.");
+        return;
+      }
+    } else if (!authData.user) {
+      setBusy(false);
+      setError("We could not create your account. Please try again or contact ecuisinefoods@gmail.com.");
+      return;
+    }
+
     const rawReferralCode = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
     const referredByCode = rawReferralCode && /^[A-Z0-9-]{4,24}$/.test(rawReferralCode) ? rawReferralCode : null;
-    const {error:submitError}=await supabase.from("affiliate_program_applications").insert({
+    const { error: submitError } = await supabase.from("affiliate_program_applications").insert({
+      ...(linkedUserId ? { user_id: linkedUserId } : {}),
       referred_by_code: referredByCode,
-      full_name:fullName.trim(),
-      email:email.trim().toLowerCase(),
-      phone:phone.trim(),
-      location:location.trim() || null,
-      requested_model:"both",
-      responsibilities_accepted:true,
-      responsibilities_version:RESPONSIBILITIES_VERSION,
-      responsibilities_accepted_at:new Date().toISOString()
+      full_name: fullName.trim(),
+      email: normalizedEmail,
+      phone: phone.trim(),
+      location: location.trim() || null,
+      requested_model: "both",
+      responsibilities_accepted: true,
+      responsibilities_version: RESPONSIBILITIES_VERSION,
+      responsibilities_accepted_at: new Date().toISOString(),
     });
     setBusy(false);
-    if(submitError){setError("Your sign-up account may have been created, but we could not complete your affiliate registration. Please contact ecuisinefoods@gmail.com before trying again.");return;}
+    if (submitError) {
+      setError("Your account exists, but we could not save the affiliate application yet. You can safely return here and try again with the same email and password, or contact ecuisinefoods@gmail.com.");
+      return;
+    }
+    setExistingAccountCompleted(Boolean(linkedUserId));
     setSuccess(true);
     sessionStorage.removeItem("ecuisine_affiliate_guidelines_ack_2026-11-v6");
-    setFullName("");setEmail("");setPassword("");setConfirmPassword("");setPhone("");setLocation("");setAccepted(false);
+    setFullName(""); setEmail(""); setPassword(""); setConfirmPassword(""); setPhone(""); setLocation(""); setAccepted(false);
   }
-
   if(!guidelinesVerified) return null;
 
   if(success) return <div role="status" className="affiliate-form-success rounded-2xl border border-[#333] bg-black p-5 shadow-2xl sm:p-8">
     <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#444] bg-black text-white"><CheckCircle2 size={22}/></span>
     <h2 className="mt-4 text-xl font-black text-white sm:text-2xl">Your registration has been received.</h2>
-    <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Please check your email to confirm your address. Your application will remain pending until management reviews and approves it. Creating an account does not activate affiliate membership.</p>
+    <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">{existingAccountCompleted ? "Your existing account has been securely connected to this application. You can now sign in to follow its review status. Application approval is still required before affiliate membership is activated." : "Please check your email to confirm your address. Your application will remain pending until management reviews and approves it. Creating an account does not activate affiliate membership."}</p>
     <Link href="/affiliate" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 py-3 text-xs font-extrabold text-black transition hover:bg-[#e5e5e5]">Sign in to your affiliate account</Link>
   </div>;
 
