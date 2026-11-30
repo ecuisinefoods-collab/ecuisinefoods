@@ -6099,7 +6099,7 @@ body:has(.affiliate-registration-page),
     text-decoration: none;
   }
   .admin-mobile-bottom-item.is-active { background: #17191b; color: #fff; }
-  .admin-mobile-bottom-item svg { flex: 0 0 auto; }
+  .admin-mobile-bottom-item svg { width: 17px; height: 17px; flex: 0 0 auto; }
   .admin-mobile-bottom-icon-wrap { position: relative; display: grid; place-items: center; }
   .admin-mobile-order-badge { position: absolute; top: -8px; right: -11px; min-width: 17px; height: 17px; border: 1.5px solid #fff; background: #17191b; color: #fff; font-size: 8px; }
   .admin-dashboard-page .admin-topbar-premium { top: 60px; }
