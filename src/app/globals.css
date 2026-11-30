@@ -4713,3 +4713,134 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .admin-workspace-brandline:before,.admin-workspace-brandline:after { animation: none !important; }
 }
+
+
+/* Dashboard alignment: anchor the content canvas to the workspace's left edge.
+   The desktop sidebar is accounted for once; mobile uses the full viewport width. */
+@media (min-width: 1024px) {
+  .admin-shell-has-sidebar .admin-layout-content {
+    width: calc(100% - 264px) !important;
+    max-width: calc(100% - 264px) !important;
+    margin-left: 264px !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+  }
+}
+@media (max-width: 1023px) {
+  .admin-shell-has-sidebar .admin-layout-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+.admin-workspace .admin-layout-content > main.admin-dashboard-page,
+.admin-workspace .admin-layout-content > main.admin-glass-shell,
+.admin-workspace .admin-dashboard-page .admin-dashboard-content,
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero,
+.admin-workspace .admin-dashboard-page .admin-dashboard-glance-heading {
+  transform: none !important;
+  rotate: none !important;
+  perspective: none !important;
+  skew: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+.admin-workspace .admin-dashboard-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-content {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 639px) {
+  .admin-workspace .admin-dashboard-page .admin-dashboard-content {
+    padding-left: 11px !important;
+    padding-right: 11px !important;
+  }
+}
+
+/* Order status controls: show every status label without clipping on phones. */
+.admin-order-status-select {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #cbd2da !important;
+  border-radius: 9px;
+  background: #f7f9fc !important;
+  color: #202b3a !important;
+  font-weight: 750 !important;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: clip;
+  box-shadow: 0 2px 7px rgba(14,28,49,.06);
+}
+.admin-order-status-select-mobile {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 4px !important;
+  font-size: 11px !important;
+}
+.admin-order-status-select-desktop {
+  width: 100%;
+  min-width: 178px;
+  max-width: 190px;
+  min-height: 40px;
+  padding: 8px 9px !important;
+  font-size: 11px !important;
+}
+.admin-order-status-legacy {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  border: 1px solid #d7dce2;
+  border-radius: 9px;
+  padding: 7px 9px;
+  background: #f3f5f7;
+  color: #626b75;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 639px) {
+  .admin-orders-table-wrap table thead th:first-child { width: 27% !important; }
+  .admin-orders-table-wrap table thead th:nth-child(2) { width: 24% !important; }
+  .admin-orders-table-wrap table thead th:nth-child(3) { width: 49% !important; }
+  .admin-orders-table-wrap table tbody td:nth-child(3) { padding-left: 4px !important; padding-right: 4px !important; }
+  .admin-order-status-select-mobile {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 11px !important;
+    letter-spacing: -.025em;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-orders-table-wrap table thead th:first-child { width: 24% !important; }
+  .admin-orders-table-wrap table thead th:nth-child(2) { width: 23% !important; }
+  .admin-orders-table-wrap table thead th:nth-child(3) { width: 53% !important; }
+  .admin-workspace .admin-layout-content main select.admin-order-status-select-mobile {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    padding: 7px 4px !important;
+    font-size: 16px !important;
+    letter-spacing: -.035em !important;
+    white-space: nowrap !important;
+  }
+}
+.admin-workspace .admin-layout-content main select.admin-order-status-select-desktop {
+  font-size: 11px !important;
+  min-width: 178px !important;
+}

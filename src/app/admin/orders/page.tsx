@@ -13,7 +13,7 @@ type Order = {
   payment_status:string; payment_method:string; payment_reference:string|null; stock_committed:boolean;
 };
 type Item = { id:string; order_id:string; product_name:string; pack_size:string; quantity:number; line_total:number };
-const statuses=["New","Confirmed","Processing","Ready for pickup","Out for delivery","Completed","Cancelled"];
+const statuses=["New","Processing","Ready for pickup","Out for delivery","Completed"] as const;
 const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(n)||0);
 
 export default function AdminOrdersPage(){
@@ -87,7 +87,7 @@ export default function AdminOrdersPage(){
      <tbody className="divide-y divide-[#edf0f2]">{filtered.map(order=><tr key={order.id} className="align-top text-[10px]">
       <td className="break-words px-2 py-3"><span className="block font-bold text-[#252a2f]">#{order.order_number}</span><span className="mt-1 block font-semibold leading-snug text-[#30373d]">{order.customer_name}</span><span className="mt-1 block break-all text-[9px] text-[#879098]">{order.phone}</span></td>
       <td className="px-2 py-3"><span className="block whitespace-nowrap text-[9px] text-[#68727b]">{new Date(order.created_at).toLocaleDateString("en-NG",{day:"2-digit",month:"short"})}</span><span className="mt-1 block break-words font-bold leading-snug text-[#202428]">{money(order.total)}</span></td>
-      <td className="px-2 py-3">{["owner","store_manager","order_officer"].includes(role)?<select aria-label={"Update status for order "+order.order_number} disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="w-full min-w-0 rounded-lg border border-[#dce1e5] bg-[#f8faf8] px-1.5 py-2.5 text-[10px] font-semibold text-[#34443a]">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="inline-flex max-w-full break-words rounded-full bg-[#f0f2f4] px-2 py-1.5 text-[9px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
+      <td className="px-1.5 py-3">{["owner","store_manager","order_officer"].includes(role)?(statuses.includes(order.status as (typeof statuses)[number])?<select aria-label={"Update status for order "+order.order_number} disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="admin-order-status-select admin-order-status-select-mobile">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="admin-order-status-legacy">{order.status}</span>):<span className="inline-flex max-w-full break-words rounded-full bg-[#f0f2f4] px-2 py-1.5 text-[9px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
       
      </tr>)}</tbody>
     </table>
@@ -100,7 +100,7 @@ export default function AdminOrdersPage(){
       <td className="px-4 py-3"><span className="block max-w-[180px] truncate font-semibold text-[#30373d]">{order.customer_name}</span><span className="mt-1 block text-[10px] text-[#879098]">{order.phone}</span></td>
       <td className="whitespace-nowrap px-4 py-3 text-[#68727b]">{new Date(order.created_at).toLocaleDateString("en-NG",{day:"2-digit",month:"short",year:"numeric"})}</td>
       <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#202428]">{money(order.total)}</td>
-      <td className="px-4 py-3">{["owner","store_manager","order_officer"].includes(role)?<select disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="max-w-[160px] rounded-lg border border-[#dce1e5] bg-white px-2 py-2 text-[10px] font-semibold">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="whitespace-nowrap rounded-full bg-[#f0f2f4] px-2.5 py-1.5 text-[10px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
+      <td className="px-4 py-3">{["owner","store_manager","order_officer"].includes(role)?(statuses.includes(order.status as (typeof statuses)[number])?<select aria-label={"Update status for order "+order.order_number} disabled={saving===order.id} value={order.status} onChange={e=>void updateStatus(order,e.target.value)} className="admin-order-status-select admin-order-status-select-desktop">{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select>:<span className="admin-order-status-legacy">{order.status}</span>):<span className="whitespace-nowrap rounded-full bg-[#f0f2f4] px-2.5 py-1.5 text-[10px] font-semibold text-[#4c555d]">{order.status}</span>}</td>
       
      </tr>)}</tbody>
     </table>
