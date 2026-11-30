@@ -1100,13 +1100,13 @@ export default function AffiliatePortalPage() {
               {[{label:"Clicks",value:referralSummary?.referral_clicks ?? 0},{label:"Customers",value:referralSummary?.attributed_customers ?? 0},{label:"Orders",value:referralSummary?.attributed_orders ?? 0}].map(item=><article key={item.label} className="min-w-0 rounded-lg border border-[#303030] bg-[#0c0c0c] p-2.5 text-center"><p className="text-[8px] font-bold uppercase text-[#888]">{item.label}</p><p className="mt-1 text-lg font-black text-white">{item.value}</p></article>)}
             </div>
             <div className="mt-3 rounded-xl border border-[#343434] bg-[#0b0b0b] p-3">
-              <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Your referral code</p>
+              <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Customer sales code</p>
               <div className="mt-1.5 flex items-center justify-between gap-2"><p className="min-w-0 truncate text-base font-black tracking-wider text-white">{member.affiliate_code}</p><button type="button" onClick={() => void navigator.clipboard.writeText(member.affiliate_code)} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#444] px-3 text-[10px] font-bold text-white"><Copy size={12}/>Copy</button></div>
             </div>
             <div className="mt-2 rounded-xl border border-[#343434] bg-[#0b0b0b] p-3">
-              <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Your personal link</p>
+              <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Customer sales link</p>
               <p className="mt-2 break-all rounded-lg bg-black p-2.5 text-[10px] leading-5 text-[#ddd]">{referralUrl}</p>
-              <button type="button" onClick={() => void navigator.clipboard.writeText(referralUrl)} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-black text-black"><Copy size={13}/>Copy referral link</button>
+              <button type="button" onClick={() => void navigator.clipboard.writeText(referralUrl)} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-black text-black"><Copy size={13}/>Copy customer sales link</button>
             </div>
           </section>
         )}
