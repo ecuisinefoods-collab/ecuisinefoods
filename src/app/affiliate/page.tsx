@@ -977,9 +977,12 @@ export default function AffiliatePortalPage() {
                 <h1 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">Affiliate leaderboard</h1>
                 <p className="mt-1 text-[10px] text-[#999]">{monthLabel()} · Highest points at month-end leads the ranking.</p>
               </div>
-              <div className="rounded-xl border border-[#413724] bg-[#100e09] px-3 py-2 text-right">
-                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Closes at 11:59:59 PM WAT</p>
-                <p className="mt-0.5 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m {monthCountdown.seconds}s</p>
+              <div className="rounded-xl border border-[#413724] bg-[#100e09] px-3 py-2.5 text-right">
+                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Competition closes · 11:59:59 PM WAT</p>
+                <p className="mt-1 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m {monthCountdown.seconds}s</p>
+                <button type="button" onClick={toggleCountdownSound} aria-pressed={countdownSoundEnabled} className="mt-2 inline-flex min-h-8 items-center justify-center rounded-full border border-[#55482e] px-3 text-[9px] font-bold text-[#e1c477] transition hover:bg-[#211b10]">
+                  {countdownSoundEnabled ? "Sound on · final-minute beeps" : "Enable final-minute beeps"}
+                </button>
               </div>
             </div>
 
@@ -1024,52 +1027,32 @@ export default function AffiliatePortalPage() {
 
             {leaderboard.length ? (
               <>
-                <div className="mt-2 hidden overflow-hidden rounded-xl border border-[#303030] md:block">
-                  <div className="grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] gap-2 bg-[#151515] px-3 py-3 text-[9px] font-black uppercase tracking-wide text-[#aaa]">
-                    <span>Rank</span><span>Affiliate name</span><span className="text-center">Engagements</span><span className="text-center">Affiliate recruits</span><span className="text-center">Pack units</span><span className="text-right">Total points</span>
-                  </div>
-                  {leaderboard.map(row => {
-                    const isYou = row.affiliate_code === member.affiliate_code;
-                    const engagements = row.social_points + row.whatsapp_points + row.community_points;
-                    const referrals = row.recruitment_referrals;
-                    const saleCount = row.approved_units;
-                    return (
-                      <div key={row.affiliate_code} className={"grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] items-center gap-2 border-t border-[#252525] px-3 py-3 " + (isYou ? "bg-[#17140c]" : "bg-[#080808]")}>
-                        <span className={"text-xs font-black " + (row.rank_position <= 3 ? "text-[#e4c879]" : "text-[#bbb]")}>#{row.rank_position}</span>
-                        <span className="min-w-0"><span className="block truncate text-xs font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span><span className="mt-0.5 block text-[9px] text-[#888]">{row.affiliate_code}</span></span>
-                        <span className="text-center text-xs font-bold text-[#ddd]">{engagements}</span>
-                        <span className="text-center text-xs font-bold text-[#ddd]">{referrals}</span>
-                        <span className="text-center text-xs font-bold text-[#ddd]">{saleCount}</span>
-                        <span className="text-right text-sm font-black tabular-nums text-[#e3c477]">{row.points_total}</span>
-                      </div>
-                    );
-                  })}
+                <div className="mt-3 overflow-x-auto rounded-xl border border-[#343434] bg-[#090909]">
+                  <table className="w-full min-w-[620px] border-collapse text-left">
+                    <thead className="bg-[#171717]">
+                      <tr className="text-[9px] font-black uppercase tracking-[.1em] text-[#aaa]">
+                        <th className="px-3 py-3">Rank</th><th className="px-3 py-3">Affiliate</th><th className="px-3 py-3 text-center">Engagements</th><th className="px-3 py-3 text-center">New affiliates</th><th className="px-3 py-3 text-center">Pack units</th><th className="px-3 py-3 text-right">Points</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {leaderboard.map(row => {
+                        const isYou = row.affiliate_code === member.affiliate_code;
+                        const engagements = row.social_points + row.whatsapp_points + row.community_points;
+                        return (
+                          <tr key={row.affiliate_code} className={"border-t border-[#292929] transition-colors " + (isYou ? "bg-[#19150c]" : "hover:bg-[#111]")}>
+                            <td className="px-3 py-3 text-xs font-black text-[#d9bd78]">#{row.rank_position}</td>
+                            <td className="max-w-[220px] px-3 py-3"><span className="block truncate text-[11px] font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span><span className="mt-0.5 block text-[9px] text-[#858585]">{row.affiliate_code}</span></td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{engagements}</td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.recruitment_referrals}</td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.approved_units}</td>
+                            <td className="px-3 py-3 text-right text-sm font-black tabular-nums text-[#e3c477]">{row.points_total}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-
-                <div className="mt-2 space-y-2 md:hidden">
-                  {leaderboard.map(row => {
-                    const isYou = row.affiliate_code === member.affiliate_code;
-                    const engagements = row.social_points + row.whatsapp_points + row.community_points;
-                    const referrals = row.recruitment_referrals;
-                    const saleCount = row.approved_units;
-                    return (
-                      <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#8a713e] bg-[#11100b]" : "border-[#303030] bg-[#0a0a0a]")}>
-                        <div className="flex min-w-0 items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#202020] text-[10px] font-black text-[#e1c477]">#{row.rank_position}</span>
-                            <div className="min-w-0"><p className="truncate text-[11px] font-black text-white">{row.display_name}{isYou ? " · You" : ""}</p><p className="text-[8px] text-[#888]">{row.affiliate_code}</p></div>
-                          </div>
-                          <p className="shrink-0 text-sm font-black tabular-nums text-[#e3c477]">{row.points_total} <span className="text-[8px] text-[#aaa]">pts</span></p>
-                        </div>
-                        <div className="mt-2 grid grid-cols-3 divide-x divide-[#333] rounded-lg bg-[#111] py-2">
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Engagements</p><p className="mt-0.5 text-xs font-black text-white">{engagements}</p></div>
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Affiliate recruits</p><p className="mt-0.5 text-xs font-black text-white">{referrals}</p></div>
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Pack units</p><p className="mt-0.5 text-xs font-black text-white">{saleCount}</p></div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+                <p className="mt-2 text-right text-[9px] text-[#777]">Swipe horizontally to view all columns on smaller screens.</p>
               </>
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-[#343434] p-5 text-center text-[10px] text-[#999]">No qualifying activity has been recorded for this month yet.</p>
