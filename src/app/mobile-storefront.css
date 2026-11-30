@@ -6263,3 +6263,7 @@ body:has(.affiliate-registration-page),
   .site-traffic-secondary { gap: 10px !important; }
   .site-traffic-secondary > section > div:last-child { margin-top: 10px !important; }
 }
+
+/* Product catalogue table is the primary index on both desktop and mobile. */
+.admin-products-catalogue .admin-product-card:not(.is-expanded) { display: none !important; }
+.admin-products-catalogue .admin-product-card.is-expanded { display: block !important; }
