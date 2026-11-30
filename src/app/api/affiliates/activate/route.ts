@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
   }
 
   const affiliateCode = "ECF-" + randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
-  const { error: memberError } = await adminClient.from("affiliate_program_members").insert({
+  const { data: createdMember, error: memberError } = await adminClient.from("affiliate_program_members").insert({
     user_id: userId,
     application_id: application.id,
     affiliate_code: affiliateCode,
@@ -81,8 +81,8 @@ export async function POST(request: NextRequest) {
     status: "active",
     programme_start_date: new Date().toISOString().slice(0, 10),
     created_by: activation.issued_by
-  });
-  if (memberError) {
+  }).select("id").single();
+  if (memberError || !createdMember) {
     if (createdUser && userId) await adminClient.auth.admin.deleteUser(userId);
     await adminClient.from("affiliate_program_activation_tokens").update({ used_at: null }).eq("id", activation.id);
     return NextResponse.json({ error: "Your account could not be fully activated. The activation link has been restored; please try again or contact the programme team." }, { status: 500 });
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
   }
 
   await adminClient.from("affiliate_program_audit_log").insert([
-    { actor_user_id: activation.issued_by, entity_type: "affiliate_member", entity_id: userId, action: "activated_after_manual_contact_verification", after_data: { application_id: application.id, affiliate_code: affiliateCode, verification_at: application.contact_verified_at } },
+    { actor_user_id: activation.issued_by, entity_type: "affiliate_member", entity_id: createdMember.id, action: "activated_after_manual_contact_verification", after_data: { application_id: application.id, affiliate_code: affiliateCode, verification_at: application.contact_verified_at } },
     { actor_user_id: activation.issued_by, entity_type: "affiliate_application", entity_id: application.id, action: "activation_link_completed", after_data: { user_id: userId, affiliate_code: affiliateCode } }
   ]);
 
