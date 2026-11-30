@@ -5,17 +5,6 @@ export const runtime = "nodejs";
 
 const PAGE_SIZE = 1000;
 
-async function findAuthUserByEmail(adminClient: ReturnType<typeof createClient>, email: string) {
-  for (let page = 1; page <= 1000; page += 1) {
-    const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: PAGE_SIZE });
-    if (error) throw error;
-    const match = data.users.find((user) => (user.email || "").trim().toLowerCase() === email);
-    if (match) return match;
-    if (data.users.length < PAGE_SIZE) return null;
-  }
-  throw new Error("User lookup exceeded the safe pagination limit.");
-}
-
 export async function POST(request: NextRequest) {
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -49,7 +38,17 @@ export async function POST(request: NextRequest) {
     }
 
     const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const existingUser = await findAuthUserByEmail(adminClient, email);
+    const findAuthUserByEmail = async (targetEmail: string) => {
+      for (let page = 1; page <= 1000; page += 1) {
+        const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: PAGE_SIZE });
+        if (error) throw error;
+        const match = data.users.find((user) => (user.email || "").trim().toLowerCase() === targetEmail);
+        if (match) return match;
+        if (data.users.length < PAGE_SIZE) return null;
+      }
+      throw new Error("User lookup exceeded the safe pagination limit.");
+    };
+    const existingUser = await findAuthUserByEmail(email);
 
     if (existingUser) {
       const [{ data: member, error: memberError }, { data: legacyProfile, error: legacyError }] = await Promise.all([
