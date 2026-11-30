@@ -50,7 +50,7 @@ function AffiliateActivationForm() {
     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#edf4e9] text-[#315b43]"><ShieldCheck size={24}/></span>
     <p className="mt-5 text-[10px] font-black uppercase tracking-[.18em] text-[#9b7835]">Secure affiliate onboarding</p>
     <h1 className="mt-2 text-2xl font-black text-[#203b2b]">Set your account password</h1>
-    <p className="mt-2 text-sm leading-6 text-[#758276]">Your contact details have been verified and your application approved. Create a password to activate your affiliate sign-in.</p>
+    <p className="mt-2 text-sm leading-6 text-[#758276]">Your contact details have been verified and your application approved. Create or update your sign-in password to activate your affiliate membership. If you linked an existing eCuisinefoods account, this will also update the password for that account.</p>
     <form onSubmit={submit} className="mt-6 space-y-4">
       <label className="block text-xs font-bold text-[#405443]">New password
         <input required type="password" minLength={10} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-[#dfe6dc] bg-[#fbfcfa] px-4 py-3 text-sm outline-none focus:border-[#4c805b]" placeholder="At least 10 characters"/>
