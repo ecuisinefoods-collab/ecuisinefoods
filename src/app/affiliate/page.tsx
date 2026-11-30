@@ -85,6 +85,7 @@ type Payout = {
   account_number: string;
   updated_at: string;
 } | null;
+type WorkspaceSection = "overview" | "sales" | "referrals" | "recruit" | "community" | "payout" | "guidelines" | "account";
 type ReferralSummary = {
   referral_clicks: number;
   attributed_customers: number;
@@ -124,6 +125,9 @@ export default function AffiliatePortalPage() {
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
   const [affiliateMaintenance, setAffiliateMaintenance] = useState<{ enabled: boolean; message: string }>({ enabled: false, message: "The affiliate portal is temporarily under maintenance. Please check back soon." });
   const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [countdownSoundEnabled, setCountdownSoundEnabled] = useState(false);
+  const countdownAudioRef = useRef<AudioContext | null>(null);
+  const lastCountdownBeepRef = useRef<number | null>(null);
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
   const [recruitmentReferralCount, setRecruitmentReferralCount] = useState(0);
@@ -136,7 +140,7 @@ export default function AffiliatePortalPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "recruit" | "community" | "payout" | "guidelines" | "account">("overview");
+  const [activeSection, setActiveSection] = useState<WorkspaceSection>("overview");
   const [showDeactivateConfirmation, setShowDeactivateConfirmation] = useState(false);
   const [showReactivateConfirmation, setShowReactivateConfirmation] = useState(false);
 
