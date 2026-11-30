@@ -25,7 +25,9 @@ export default function AffiliateGuidelinesPage() {
   function continueToRegistration() {
     if (!checked) return;
     sessionStorage.setItem(ACK_KEY, "accepted");
-    window.location.assign("/affiliates/register");
+    const referralCode = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
+    const safeReferralCode = referralCode && /^[A-Z0-9-]{4,24}$/.test(referralCode) ? referralCode : null;
+    window.location.assign(safeReferralCode ? "/affiliates/register?ref=" + encodeURIComponent(safeReferralCode) : "/affiliates/register");
   }
 
   return (
