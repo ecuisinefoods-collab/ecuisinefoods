@@ -4480,3 +4480,69 @@ html, body {
     font-size: 16px;
   }
 }
+
+
+/* Dashboard snapshot heading: centre the section title and keep the date range unboxed. */
+.admin-dashboard-page .admin-dashboard-glance-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+}
+.admin-dashboard-page .admin-dashboard-glance-title {
+  width: 100%;
+  text-align: center;
+}
+.admin-dashboard-page .admin-dashboard-glance-title .admin-dashboard-section-eyebrow,
+.admin-dashboard-page .admin-dashboard-glance-title h2,
+.admin-dashboard-page .admin-dashboard-glance-title p {
+  text-align: center;
+}
+.admin-dashboard-page .admin-dashboard-period-control {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #69736c;
+  font-size: 11px;
+  font-weight: 650;
+}
+.admin-dashboard-page .admin-dashboard-period-control select {
+  max-width: 120px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.admin-dashboard-page .admin-dashboard-period-control:focus-within select {
+  outline: 2px solid #aab6aa;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 639px) {
+  .admin-dashboard-page .admin-dashboard-glance-heading {
+    min-height: 0;
+    flex-direction: column;
+    align-items: center !important;
+    gap: 8px !important;
+    padding-bottom: 2px;
+  }
+  .admin-dashboard-page .admin-dashboard-glance-title {
+    width: 100% !important;
+  }
+  .admin-dashboard-page .admin-dashboard-period-control {
+    position: static;
+    align-self: center;
+    margin-top: 1px;
+  }
+  .admin-dashboard-page .admin-dashboard-period-control select {
+    max-width: 125px;
+  }
+}
