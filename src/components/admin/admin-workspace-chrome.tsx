@@ -81,6 +81,8 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup?.label ?? null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
+  const [newOrderCount, setNewOrderCount] = useState(0);
+  const [newOrderAlert, setNewOrderAlert] = useState<{ id: string; orderNumber: number } | null>(null);
 
   const loadIdentity = useCallback(async (userId: string) => {
     if (!supabase) { setIdentity(null); setReady(true); return; }
@@ -114,6 +116,61 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     }) ?? { data: { subscription: { unsubscribe: () => undefined } } };
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, [loadIdentity]);
+
+  useEffect(() => {
+    const client = supabase;
+    const orderRoles = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"];
+    if (!client || !identity?.is_active || !orderRoles.includes(identity.role)) {
+      setNewOrderCount(0);
+      return;
+    }
+
+    let active = true;
+    const refreshNewOrderCount = async () => {
+      const { count, error } = await client
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "New");
+      if (active && !error) setNewOrderCount(count ?? 0);
+    };
+
+    void refreshNewOrderCount();
+    const channel = client
+      .channel(`admin-order-alerts-${identity.user_id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
+        const order = payload.new as { id?: string; order_number?: number; status?: string };
+        if (order.status === "New") {
+          setNewOrderAlert({
+            id: order.id || `new-order-${Date.now()}`,
+            orderNumber: Number(order.order_number) || 0,
+          });
+        }
+        void refreshNewOrderCount();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
+        void refreshNewOrderCount();
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "orders" }, () => {
+        void refreshNewOrderCount();
+      })
+      .subscribe(status => {
+        if (status === "SUBSCRIBED") void refreshNewOrderCount();
+      });
+
+    // Reconcile once per 30 seconds if a mobile browser temporarily suspends its socket.
+    const fallbackRefresh = window.setInterval(() => void refreshNewOrderCount(), 30000);
+    return () => {
+      active = false;
+      window.clearInterval(fallbackRefresh);
+      void client.removeChannel(channel);
+    };
+  }, [identity?.is_active, identity?.role, identity?.user_id]);
+
+  useEffect(() => {
+    if (!newOrderAlert) return;
+    const timeout = window.setTimeout(() => setNewOrderAlert(null), 10000);
+    return () => window.clearTimeout(timeout);
+  }, [newOrderAlert]);
 
   useEffect(() => {
     setExpandedGroup(activeGroup?.label ?? null);
@@ -155,6 +212,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
 
   const openMobileMenu = () => {
     setMenuSearch("");
+    setExpandedGroup(null);
     setMobileMenuOpen(true);
   };
 
@@ -172,6 +230,11 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           mobile ? "admin-global-mobile-link" : "",
         ].filter(Boolean).join(" ")} onClick={mobile ? () => setMobileMenuOpen(false) : undefined}>
           <item.icon size={16}/><span>{item.label}</span>
+          {item.href === "/admin/orders" && newOrderCount > 0 && (
+            <span className="admin-nav-order-badge" aria-label={`${newOrderCount} new orders awaiting action`}>
+              {newOrderCount > 99 ? "99+" : newOrderCount}
+            </span>
+          )}
         </Link>
       ))}
     </nav>
@@ -269,6 +332,18 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                         </div>
                       )}
 
+          {newOrderAlert && (
+            <div className="admin-order-alert" role="status" aria-live="polite" key={newOrderAlert.id}>
+              <span className="admin-order-alert-icon"><ShoppingBag size={18}/></span>
+              <div className="admin-order-alert-copy">
+                <strong>New order received</strong>
+                <span>{newOrderAlert.orderNumber ? `Order #${newOrderAlert.orderNumber}` : "A customer order was just placed"}</span>
+              </div>
+              <Link href="/admin/orders" onClick={() => setNewOrderAlert(null)}>View order</Link>
+              <button type="button" aria-label="Dismiss new order notification" onClick={() => setNewOrderAlert(null)}><X size={15}/></button>
+            </div>
+          )}
+
           <nav className="admin-mobile-bottom-nav" aria-label="Primary admin navigation">
             <Link href="/admin" className={isActive("/admin") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin") ? "page" : undefined}>
               <LayoutDashboard size={19}/><span>Home</span>
@@ -284,15 +359,19 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
               </>
             ) : (
               <>
-                <Link href="/admin/orders" className={isActive("/admin/orders") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/orders") ? "page" : undefined}>
-                  <ClipboardList size={19}/><span>Orders</span>
+                <Link href="/admin/orders" className={isActive("/admin/orders") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/orders") ? "page" : undefined} aria-label={newOrderCount > 0 ? `Orders, ${newOrderCount} new orders awaiting action` : "Orders"}>
+                  <span className="admin-mobile-bottom-icon-wrap">
+                    <ClipboardList size={19}/>
+                    {newOrderCount > 0 && <span className="admin-mobile-order-badge" aria-hidden="true">{newOrderCount > 99 ? "99+" : newOrderCount}</span>}
+                  </span>
+                  <span>Orders</span>
                 </Link>
                 <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
                   <Package size={19}/><span>Products</span>
                 </Link>
               </>
             )}
-            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} onClick={openMobileMenu}>
+            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
               <Boxes size={19}/><span>More</span>
             </button>
           </nav>
