@@ -30,9 +30,13 @@ grant update (contact_verified_at, contact_verified_by, contact_verification_met
 commit;
 
 -- Preserve referral attribution for public applications, but accept only a real affiliate code.
-create or replace function public.affiliate_program_validate_application_referral()
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create or replace function private.affiliate_program_validate_application_referral()
 returns trigger
 language plpgsql
+security definer
 set search_path = pg_catalog, public
 as $$
 begin
@@ -51,6 +55,6 @@ $$;
 drop trigger if exists affiliate_program_validate_application_referral on public.affiliate_program_applications;
 create trigger affiliate_program_validate_application_referral
 before insert or update of referred_by_code on public.affiliate_program_applications
-for each row execute function public.affiliate_program_validate_application_referral();
+for each row execute function private.affiliate_program_validate_application_referral();
 
 grant insert (referred_by_code) on public.affiliate_program_applications to anon, authenticated;
