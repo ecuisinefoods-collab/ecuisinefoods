@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -133,17 +133,14 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     ...group,
     items: group.items.filter(item => !item.roles || item.roles.includes(identity?.role || "")),
   })).filter(group => group.items.length > 0);
-  const mobileVisibleGroups = useMemo(() => {
-    const query = menuSearch.trim().toLowerCase();
-    if (!query) return visibleGroups;
-    return visibleGroups.map(group => {
-      const groupMatches = group.label.toLowerCase().includes(query);
-      return {
-        ...group,
-        items: group.items.filter(item => groupMatches || item.label.toLowerCase().includes(query)),
-      };
-    }).filter(group => group.items.length > 0);
-  }, [menuSearch, identity?.role]);
+  const query = menuSearch.trim().toLowerCase();
+  const mobileVisibleGroups = !query ? visibleGroups : visibleGroups.map(group => {
+    const groupMatches = group.label.toLowerCase().includes(query);
+    return {
+      ...group,
+      items: group.items.filter(item => groupMatches || item.label.toLowerCase().includes(query)),
+    };
+  }).filter(group => group.items.length > 0);
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(href + "/");
