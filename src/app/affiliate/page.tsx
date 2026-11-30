@@ -125,6 +125,7 @@ export default function AffiliatePortalPage() {
   const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
+  const [recruitmentReferralCount, setRecruitmentReferralCount] = useState(0);
   const [payout, setPayout] = useState<Payout>(null);
   const [payoutForm, setPayoutForm] = useState({ bank_name: "", account_name: "", account_number: "" });
   const [profileName, setProfileName] = useState("");
@@ -134,7 +135,7 @@ export default function AffiliatePortalPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "community" | "payout" | "guidelines" | "account">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "recruit" | "community" | "payout" | "guidelines" | "account">("overview");
   const [showDeactivateConfirmation, setShowDeactivateConfirmation] = useState(false);
   const [showReactivateConfirmation, setShowReactivateConfirmation] = useState(false);
 
@@ -144,6 +145,7 @@ export default function AffiliatePortalPage() {
   const [variantId, setVariantId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const receiptInputRef = useRef<HTMLInputElement | null>(null);
+  const signInAttemptedRef = useRef(false);
 
   const variants = useMemo(
     () => products.flatMap(product =>
@@ -240,7 +242,11 @@ export default function AffiliatePortalPage() {
         }
       }
       setMember(null);
-      setNotice("We could not find an affiliate application linked to this email. Please contact the programme team.");
+      if (signInAttemptedRef.current) {
+        setNotice("We could not find an affiliate application linked to this email. Please contact the programme team.");
+      } else {
+        setNotice("");
+      }
       setLoading(false);
       return;
     }
@@ -279,7 +285,7 @@ export default function AffiliatePortalPage() {
     setProfileName(ownName);
     setProfileNameDraft(ownName);
 
-    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult] = await Promise.all([
+    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult, recruitmentResult] = await Promise.all([
       supabase.from("affiliate_program_sales")
         .select("id,sale_number,sale_date,payment_status,status,review_note,affiliate_program_sale_items(id,quantity,products(name),product_variants(pack_size))")
         .eq("member_id", currentMember.id)
@@ -302,6 +308,7 @@ export default function AffiliatePortalPage() {
         .limit(10),
       supabase.rpc("get_affiliate_program_own_payout_details"),
       supabase.from("affiliate_program_portal_settings").select("community_links,maintenance_mode,maintenance_message").eq("id", "default").maybeSingle(),
+      supabase.rpc("get_affiliate_program_own_recruitment_referrals"),
     ]);
 
     if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error || settingsResult.error) {
@@ -311,6 +318,8 @@ export default function AffiliatePortalPage() {
     setSales((saleResult.data || []) as unknown as Sale[]);
     setTransfers((transferResult.data || []) as Transfer[]);
     setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
+    const recruitmentRow = Array.isArray(recruitmentResult.data) ? recruitmentResult.data[0] : recruitmentResult.data;
+    setRecruitmentReferralCount(Number(recruitmentRow?.referral_count || 0));
     setCommunityLinks(Array.isArray(settingsResult.data?.community_links) ? settingsResult.data.community_links as CommunityLink[] : []);
     setAffiliateMaintenance({
       enabled: settingsResult.data?.maintenance_mode === true,
@@ -438,6 +447,7 @@ export default function AffiliatePortalPage() {
       setBusy(false);
       return;
     }
+    signInAttemptedRef.current = true;
     setLoading(true);
     await load();
     setBusy(false);
@@ -548,6 +558,7 @@ export default function AffiliatePortalPage() {
 
   async function signOut() {
     await supabase?.auth.signOut();
+    signInAttemptedRef.current = false;
     setMember(null);
     setApplicant(null);
     setSales([]);
@@ -869,7 +880,8 @@ export default function AffiliatePortalPage() {
             {([
               { id: "overview", title: "Overview", detail: "Points & leaderboard", icon: LayoutDashboard },
               { id: "sales", title: "Record a sale", detail: "Submit a paid sale", icon: ClipboardList },
-              { id: "referrals", title: "Referral link", detail: "Share & track referrals", icon: Link2 },
+              { id: "referrals", title: "Customer sales link", detail: "Share your product link", icon: Link2 },
+              { id: "recruit", title: "Refer other affiliates", detail: "Invite new affiliates", icon: Users },
               { id: "community", title: "Community", detail: "WhatsApp & social links", icon: Users },
               { id: "payout", title: "Payout details", detail: "Your bank information", icon: Wallet },
               { id: "guidelines", title: "Programme guide", detail: "Responsibilities & updates", icon: BookOpen },
@@ -954,13 +966,13 @@ export default function AffiliatePortalPage() {
               <>
                 <div className="mt-2 hidden overflow-hidden rounded-xl border border-[#303030] md:block">
                   <div className="grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] gap-2 bg-[#151515] px-3 py-3 text-[9px] font-black uppercase tracking-wide text-[#aaa]">
-                    <span>Rank</span><span>Affiliate name</span><span className="text-center">Engagements</span><span className="text-center">Referrals</span><span className="text-center">Sales</span><span className="text-right">Total points</span>
+                    <span>Rank</span><span>Affiliate name</span><span className="text-center">Engagements</span><span className="text-center">Referrals</span><span className="text-center">Pack units</span><span className="text-right">Total points</span>
                   </div>
                   {leaderboard.map(row => {
                     const isYou = row.affiliate_code === member.affiliate_code;
                     const engagements = row.social_points + row.whatsapp_points + row.community_points;
                     const referrals = row.referral_points;
-                    const saleCount = Math.round(row.sale_points / 3);
+                    const saleCount = row.approved_units;
                     return (
                       <div key={row.affiliate_code} className={"grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] items-center gap-2 border-t border-[#252525] px-3 py-3 " + (isYou ? "bg-[#17140c]" : "bg-[#080808]")}>
                         <span className={"text-xs font-black " + (row.rank_position <= 3 ? "text-[#e4c879]" : "text-[#bbb]")}>#{row.rank_position}</span>
@@ -979,7 +991,7 @@ export default function AffiliatePortalPage() {
                     const isYou = row.affiliate_code === member.affiliate_code;
                     const engagements = row.social_points + row.whatsapp_points + row.community_points;
                     const referrals = row.referral_points;
-                    const saleCount = Math.round(row.sale_points / 3);
+                    const saleCount = row.approved_units;
                     return (
                       <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#8a713e] bg-[#11100b]" : "border-[#303030] bg-[#0a0a0a]")}>
                         <div className="flex min-w-0 items-center justify-between gap-2">
@@ -992,7 +1004,7 @@ export default function AffiliatePortalPage() {
                         <div className="mt-2 grid grid-cols-3 divide-x divide-[#333] rounded-lg bg-[#111] py-2">
                           <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Engagements</p><p className="mt-0.5 text-xs font-black text-white">{engagements}</p></div>
                           <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Referrals</p><p className="mt-0.5 text-xs font-black text-white">{referrals}</p></div>
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Sales</p><p className="mt-0.5 text-xs font-black text-white">{saleCount}</p></div>
+                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Pack units</p><p className="mt-0.5 text-xs font-black text-white">{saleCount}</p></div>
                         </div>
                       </article>
                     );
@@ -1008,9 +1020,9 @@ export default function AffiliatePortalPage() {
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per engagement</p></div>
                 <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per referral</p></div>
-                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">3</p><p className="text-[8px] text-[#999]">per sale</p></div>
+                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">3</p><p className="text-[8px] text-[#999]">per 1kg sold</p></div>
               </div>
-              <p className="mt-2 text-[9px] leading-5 text-[#999]">Engagements must be verified. Referrals count when an attributed customer completes and pays for an order. Sales count after management approval and payment verification. The highest score at month-end will be named monthly winner and recognised by the programme team; any reward is subject to official announcement.</p>
+              <p className="mt-2 text-[9px] leading-5 text-[#999]">Engagements must be verified. Recruitment referrals count only after the new affiliate is approved and activated. Approved, paid product sales earn 3 points per kilogram sold (500g = 1.5 points). The highest score at month-end will be named monthly winner and recognised by the programme team; any reward is subject to official announcement.</p>
             </div>
           </section>
         )}
@@ -1081,9 +1093,9 @@ export default function AffiliatePortalPage() {
 
         {activeSection === "referrals" && (
           <section className="mt-4 mx-auto max-w-2xl">
-            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Customer referrals</p>
-            <h1 className="mt-1 text-lg font-black text-white">Your referral link</h1>
-            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this link with people who may want to order. You earn 1 point for each successfully referred customer whose order is completed and paid.</p>
+            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Customer sales</p>
+            <h1 className="mt-1 text-lg font-black text-white">Your customer sales link</h1>
+            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. Purchases made through it are recorded as your sales. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[{label:"Clicks",value:referralSummary?.referral_clicks ?? 0},{label:"Customers",value:referralSummary?.attributed_customers ?? 0},{label:"Orders",value:referralSummary?.attributed_orders ?? 0}].map(item=><article key={item.label} className="min-w-0 rounded-lg border border-[#303030] bg-[#0c0c0c] p-2.5 text-center"><p className="text-[8px] font-bold uppercase text-[#888]">{item.label}</p><p className="mt-1 text-lg font-black text-white">{item.value}</p></article>)}
             </div>
@@ -1096,6 +1108,24 @@ export default function AffiliatePortalPage() {
               <p className="mt-2 break-all rounded-lg bg-black p-2.5 text-[10px] leading-5 text-[#ddd]">{referralUrl}</p>
               <button type="button" onClick={() => void navigator.clipboard.writeText(referralUrl)} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-black text-black"><Copy size={13}/>Copy referral link</button>
             </div>
+          </section>
+        )}
+
+        {activeSection === "recruit" && (
+          <section className="mt-4 mx-auto max-w-2xl">
+            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Affiliate recruitment</p>
+            <h1 className="mt-1 text-lg font-black text-white">Refer other affiliates</h1>
+            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this link with people who would like to join the eCuisine Foods Affiliate Programme. Your referral is counted only after their application is approved and their affiliate membership is activated.</p>
+            <article className="mt-3 rounded-xl border border-[#343434] bg-[#0b0b0b] p-4">
+              <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Successful affiliate referrals</p>
+              <p className="mt-1 text-2xl font-black text-white">{recruitmentReferralCount}</p>
+            </article>
+            <article className="mt-3 rounded-xl border border-[#343434] bg-[#0b0b0b] p-3">
+              <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Your affiliate recruitment link</p>
+              <p className="mt-2 break-all rounded-lg bg-black p-2.5 text-[10px] leading-5 text-[#ddd]">{typeof window !== "undefined" ? window.location.origin + "/affiliates/guidelines?ref=" + encodeURIComponent(member.affiliate_code) : "/affiliates/guidelines?ref=" + member.affiliate_code}</p>
+              <button type="button" onClick={() => void navigator.clipboard.writeText(window.location.origin + "/affiliates/guidelines?ref=" + encodeURIComponent(member.affiliate_code))} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#444] bg-[#171717] px-4 py-2.5 text-xs font-black text-white"><Copy size={13}/>Copy recruitment link</button>
+              <a href={"https://wa.me/?text=" + encodeURIComponent("Join the eCuisine Foods Affiliate Programme. Read the guidelines and apply using my referral link: " + (typeof window !== "undefined" ? window.location.origin + "/affiliates/guidelines?ref=" + encodeURIComponent(member.affiliate_code) : "/affiliates/guidelines?ref=" + member.affiliate_code))} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1b6b43] px-4 py-3 text-xs font-black text-white hover:bg-[#247c50]"><MessageCircle size={14}/>Share on WhatsApp</a>
+            </article>
           </section>
         )}
 
