@@ -18,14 +18,13 @@ export default function AffiliateRegistrationPage() {
             <ArrowLeft size={13}/> Back to Affiliate Program
           </Link>
           <div className="mx-auto mt-4 max-w-2xl text-center sm:mt-6">
-            <h1 className="text-[27px] font-black leading-[1.08] tracking-[-.045em] text-white sm:text-5xl">Create your affiliate account</h1>
+            <h1 className="text-[27px] font-black leading-[1.08] tracking-[-.045em] text-white sm:text-5xl">Apply to become an affiliate</h1>
             <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-[#aaa] sm:mt-3 sm:text-sm sm:leading-6">Complete your details to apply.</p>
           </div>
         </div>
       </section>
       <section className="affiliate-registration-body mx-auto max-w-4xl px-3 pb-8 pt-1 sm:px-6 sm:pb-12">
         <AffiliateProgrammeApplicationForm />
-        <p className="mt-4 text-center text-xs text-[#999]">Already have an account? <Link href="/affiliate" className="font-bold text-white underline decoration-[#777] underline-offset-4 hover:text-[#d4d4d4]">Sign in</Link></p>
       </section>
     </main>
   );
