@@ -36,6 +36,11 @@ begin
   ) then
     raise exception 'Contact verification audit fields are missing.';
   end if;
+
+  if not has_column_privilege('authenticated','public.affiliate_program_applications','user_id','INSERT')
+    or has_column_privilege('anon','public.affiliate_program_applications','user_id','INSERT') then
+    raise exception 'Only signed-in applicants should be able to attach their own existing user id.';
+  end if;
 end;
 $test$;
 
