@@ -29,13 +29,6 @@ type Membership = {
   affiliate_code: string;
   status: "active" | "onboarding" | "inactive" | "suspended" | "exited";
 };
-type ApprovalResult = {
-  member_id: string;
-  affiliate_code: string;
-  membership_status: string;
-  already_active: boolean;
-};
-
 const reviewStatuses: Exclude<ApplicationStatus, "approved">[] = ["submitted","under_review","rejected","withdrawn"];
 const label = (value:string) => value.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 
@@ -47,6 +40,9 @@ export default function AffiliateRegistrationsPage() {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [role,setRole]=useState("");
+  const [methods,setMethods]=useState<Record<string,"phone"|"whatsapp">>({});
+  const [notes,setNotes]=useState<Record<string,string>>({});
+  const [activationLinks,setActivationLinks]=useState<Record<string,string>>({});
 
   const load=useCallback(async()=>{
     if(!supabase){setError("Database connection is not configured.");setLoading(false);return;}
@@ -56,7 +52,7 @@ export default function AffiliateRegistrationsPage() {
     if(profileError||!profile?.is_active||profile.role!=="owner"){setError("Only the account owner can review affiliate programme registrations.");setLoading(false);return;}
     setRole(profile.role);
     const [applications,memberships]=await Promise.all([
-      supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at").order("created_at",{ascending:false}).limit(250),
+      supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verification_method").order("created_at",{ascending:false}).limit(250),
       supabase.from("affiliate_program_members").select("application_id,user_id,affiliate_code,status")
     ]);
     if(applications.error||memberships.error){setError(applications.error?.message||memberships.error?.message||"Affiliate applications could not be loaded.");setLoading(false);return;}
@@ -96,18 +92,25 @@ export default function AffiliateRegistrationsPage() {
     setSaving("");
   }
 
-  async function approveAndActivate(item:Application){
+  async function verifyAndIssueLink(item:Application){
     if(!supabase)return;
     setSaving(item.id);setError("");setNotice("");
-    const {data,error:approvalError}=await supabase.rpc("affiliate_program_approve_application",{p_application_id:item.id});
-    if(approvalError){
-      setError(approvalError.message);
-      setSaving("");
-      return;
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!session){setError("Your administrator session has expired. Please sign in again.");setSaving("");return;}
+    try{
+      const response=await fetch("/api/admin/affiliates/verify",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+        body:JSON.stringify({applicationId:item.id,method:methods[item.id]||"whatsapp",note:notes[item.id]||""})
+      });
+      const result=await response.json();
+      if(!response.ok){setError(result.error||"Contact verification could not be completed.");setSaving("");return;}
+      setActivationLinks(current=>({...current,[item.id]:result.activationUrl}));
+      setNotice("Contact verification recorded for "+item.full_name+". The activation link is ready to share manually. It expires in 48 hours.");
+      await load();
+    }catch{
+      setError("We could not connect to the verification service. Please try again.");
     }
-    const result=data as ApprovalResult;
-    setNotice(item.full_name+" has been approved and their affiliate dashboard is active. Affiliate code: "+result.affiliate_code+".");
-    await load();
     setSaving("");
   }
 
@@ -120,7 +123,7 @@ export default function AffiliateRegistrationsPage() {
         <div>
           <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">eCuisinefoods Affiliate Programme</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-[#1e352b] sm:text-4xl">Applications</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#758276]">Review each application here. One click on Approve & activate creates the affiliate membership, assigns a unique code and opens the affiliate dashboard.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#758276]">Review applications, verify each applicant by phone or WhatsApp, then issue a one-time activation link for them to set their password.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/affiliate-manager" className="inline-flex items-center gap-2 rounded-xl border border-[#d9e0db] bg-white px-4 py-3 text-xs font-bold text-[#344c3c]">Manager dashboard</Link>
@@ -131,7 +134,7 @@ export default function AffiliateRegistrationsPage() {
         </div>
       </div>
       <div className="mt-5 rounded-2xl border border-[#dce8d9] bg-[#edf4e9] p-4 text-xs leading-6 text-[#4f6a55]">
-        <b>How approval works:</b> The applicant must have registered an account and accepted the affiliate responsibilities. Approving them automatically creates an active membership and affiliate code. If they still need to verify their email, they can sign in after completing email verification.
+        <b>Manual onboarding:</b> Applicants submit their details and accept the programme responsibilities without creating an account. Contact each applicant using the supplied phone or WhatsApp number. Once you have independently verified the applicant, select the verification method and issue the activation link. The link is single-use and expires after 48 hours. No affiliate confirmation email is sent.
       </div>
       {error?<p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>:null}
       {notice?<p role="status" className="mt-5 rounded-xl border border-[#dce9dc] bg-white px-4 py-3 text-sm font-semibold text-[#315b43]">{notice}</p>:null}
@@ -143,7 +146,7 @@ export default function AffiliateRegistrationsPage() {
         const member=membershipFor(item);
         const active=member?.status==="active";
         const needsSetup=item.status==="approved"&&!member;
-        const canApprove=item.status!=="approved"&&!member;
+        const canApprove=!["approved","rejected","withdrawn"].includes(item.status)&&!member;
         return <article key={item.id} className="rounded-[1.6rem] border border-white/80 bg-white/90 p-5 shadow-xl shadow-[#173d29]/[.055] sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
@@ -160,7 +163,15 @@ export default function AffiliateRegistrationsPage() {
           </div>
           {item.experience_note?<p className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] p-4 text-sm leading-6 text-[#52695a]">{item.experience_note}</p>:null}
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs"><span className="font-bold text-[#405648]">Responsibilities commitment:</span><span className={item.responsibilities_accepted?"font-bold text-[#286342]":"font-bold text-[#9b7835]"}>{item.responsibilities_accepted?"Accepted":"Not recorded"}</span>{item.responsibilities_version?<span className="text-[#879487]">Version {item.responsibilities_version}</span>:null}{item.responsibilities_accepted_at?<span className="text-[#879487]">· {new Date(item.responsibilities_accepted_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</span>:null}</div>
-          {active?<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><div><p className="text-xs font-extrabold text-[#315b43]">Affiliate dashboard active</p><p className="mt-1 text-[10px] text-[#6c806e]">Affiliate code: {member?.affiliate_code}</p></div><CheckCircle2 size={20} className="text-[#33754c]"/></div>:member?<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">A membership already exists for this account, but its status is {label(member.status)}. Reactivation is managed separately.</div>:canApprove||needsSetup?<div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#e7ece5] pt-4"><p className="max-w-xl text-xs leading-5 text-[#718174]">{needsSetup?"This application was approved earlier. Complete its dashboard setup now.":"Approving will immediately create the affiliate membership and activate the dashboard."}</p><button type="button" disabled={saving===item.id||!item.responsibilities_accepted} onClick={()=>void approveAndActivate(item)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#084f39] disabled:cursor-not-allowed disabled:opacity-50">{saving===item.id?<LoaderCircle size={14} className="animate-spin"/>:<CheckCircle2 size={14}/>}{needsSetup?"Set up dashboard":"Approve & activate"}</button></div>:null}
+          {active?<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><div><p className="text-xs font-extrabold text-[#315b43]">Affiliate dashboard active</p><p className="mt-1 text-[10px] text-[#6c806e]">Affiliate code: {member?.affiliate_code}</p></div><CheckCircle2 size={20} className="text-[#33754c]"/></div>:member?<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">A membership already exists for this account, but its status is {label(member.status)}. Reactivation is managed separately.</div>:canApprove||needsSetup?<div className="mt-5 space-y-3 border-t border-[#e7ece5] pt-4">
+            <p className="text-xs leading-5 text-[#718174]">First contact the applicant using the phone or WhatsApp number they supplied. Record that verification before issuing their secure activation link.</p>
+            <div className="grid gap-2 sm:grid-cols-[190px_1fr]">
+              <select aria-label={"Contact verification method for "+item.full_name} value={methods[item.id]||"whatsapp"} onChange={e=>setMethods(current=>({...current,[item.id]:e.target.value as "phone"|"whatsapp"}))} className="rounded-xl border border-[#dce5dc] bg-white px-3 py-2.5 text-xs font-bold text-[#34513e]"><option value="whatsapp">Verified via WhatsApp</option><option value="phone">Verified by phone call</option></select>
+              <input aria-label={"Verification note for "+item.full_name} value={notes[item.id]||""} onChange={e=>setNotes(current=>({...current,[item.id]:e.target.value}))} maxLength={1000} placeholder="Verification note (optional)" className="rounded-xl border border-[#dce5dc] bg-white px-3 py-2.5 text-xs text-[#34513e]"/>
+            </div>
+            <button type="button" disabled={saving===item.id||!item.responsibilities_accepted} onClick={()=>void verifyAndIssueLink(item)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-5 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#084f39] disabled:cursor-not-allowed disabled:opacity-50">{saving===item.id?<LoaderCircle size={14} className="animate-spin"/>:<ShieldCheck size={14}/>}Verify contact & generate activation link</button>
+            {activationLinks[item.id]?<div className="rounded-xl border border-[#dce9dc] bg-[#edf4e9] p-3"><p className="text-xs font-bold text-[#315b43]">Activation link ready — valid for 48 hours</p><p className="mt-2 break-all text-[10px] leading-5 text-[#536b58]">{activationLinks[item.id]}</p><button type="button" onClick={()=>void navigator.clipboard.writeText(activationLinks[item.id])} className="mt-2 rounded-lg border border-[#b9cdb9] bg-white px-3 py-2 text-[10px] font-bold text-[#315b43]">Copy link to share manually</button></div>:null}
+          </div>:null}
           {!item.responsibilities_accepted?<p className="mt-3 text-xs text-[#9b7835]">Approval is disabled until the applicant accepts the current Affiliate Responsibilities & Commitment.</p>:null}
         </article>;
       })}</div>:null}

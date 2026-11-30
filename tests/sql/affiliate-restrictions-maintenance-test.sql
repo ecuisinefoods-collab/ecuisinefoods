@@ -7,11 +7,11 @@ values
   ('00000000-0000-4000-8000-000000000096','affiliate-restriction-owner-096@invalid.example',now());
 
 insert into public.affiliate_program_applications(
-  id,user_id,full_name,email,phone,requested_model,status,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at
+  id,user_id,full_name,email,phone,requested_model,status,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verified_by,contact_verification_method
 )
 values
-  ('00000000-0000-4000-8000-000000000194','00000000-0000-4000-8000-000000000094','Temporary Restriction Test','affiliate-restriction-094@invalid.example','08000000094','reseller','approved',true,'v1',now()),
-  ('00000000-0000-4000-8000-000000000195','00000000-0000-4000-8000-000000000095','Permanent Ban Test','affiliate-ban-095@invalid.example','08000000095','commission','approved',true,'v1',now());
+  ('00000000-0000-4000-8000-000000000194','00000000-0000-4000-8000-000000000094','Temporary Restriction Test','affiliate-restriction-094@invalid.example','08000000094','reseller','approved',true,'v1',now(),now(),'00000000-0000-4000-8000-000000000096','whatsapp'),
+  ('00000000-0000-4000-8000-000000000195','00000000-0000-4000-8000-000000000095','Permanent Ban Test','affiliate-ban-095@invalid.example','08000000095','commission','approved',true,'v1',now(),now(),'00000000-0000-4000-8000-000000000096','whatsapp');
 
 insert into public.affiliate_program_members(user_id,application_id,affiliate_code,affiliate_model,programme_start_date,status)
 values
