@@ -25,7 +25,6 @@ export default function AffiliateRegistrationPage() {
       </section>
       <section className="affiliate-registration-body mx-auto max-w-4xl px-3 pb-8 pt-1 sm:px-6 sm:pb-12">
         <AffiliateProgrammeApplicationForm />
-        <p className="mt-4 text-center text-xs text-[#999]">Already have an account? <Link href="/affiliate" className="font-bold text-white underline decoration-[#777] underline-offset-4 hover:text-[#d4d4d4]">Sign in</Link></p>
       </section>
     </main>
   );
