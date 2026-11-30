@@ -29,7 +29,8 @@ grant update (contact_verified_at, contact_verified_by, contact_verification_met
 grant select, update on public.affiliate_program_applications to service_role;
 grant select, insert, update, delete on public.affiliate_program_members to service_role;
 grant select, insert on public.affiliate_program_audit_log to service_role;
-grant select, insert on public.affiliate_program_recruitment_referrals to service_role;
+grant select, insert, delete on public.affiliate_program_recruitment_referrals to service_role;
+grant usage, select on sequence public.affiliate_program_audit_log_id_seq to service_role;
 
 -- Preserve referral attribution for public applications, but accept only a real affiliate code.
 create schema if not exists private;
