@@ -1095,7 +1095,7 @@ export default function AffiliatePortalPage() {
           <section className="mt-4 mx-auto max-w-2xl">
             <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Customer sales</p>
             <h1 className="mt-1 text-lg font-black text-white">Your customer sales link</h1>
-            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. Purchases made through it are recorded as your sales. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
+            <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. Completed, paid purchases made through it are recorded as your sales. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {[{label:"Clicks",value:referralSummary?.referral_clicks ?? 0},{label:"Customers",value:referralSummary?.attributed_customers ?? 0},{label:"Orders",value:referralSummary?.attributed_orders ?? 0}].map(item=><article key={item.label} className="min-w-0 rounded-lg border border-[#303030] bg-[#0c0c0c] p-2.5 text-center"><p className="text-[8px] font-bold uppercase text-[#888]">{item.label}</p><p className="mt-1 text-lg font-black text-white">{item.value}</p></article>)}
             </div>
