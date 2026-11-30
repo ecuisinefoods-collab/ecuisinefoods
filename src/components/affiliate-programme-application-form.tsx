@@ -52,7 +52,7 @@ export function AffiliateProgrammeApplicationForm() {
       const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password: existingPassword });
       if (signInError || !signedIn.user) {
         setBusy(false);
-        setError("We could not sign in to that existing account. Check the email and password, or submit the application without linking an existing account.");
+        setError("We could not sign in to that existing account. Check your details. If you cannot sign in because the account is unverified or locked, contact the programme team before submitting so we can help link it safely.");
         return;
       }
       if (signedIn.user.email?.toLowerCase() !== normalizedEmail) {
