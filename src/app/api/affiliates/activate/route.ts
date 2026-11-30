@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
 
   const { data: application, error: applicationError } = await adminClient
     .from("affiliate_program_applications")
-    .select("id,user_id,full_name,email,requested_model,status,contact_verified_at,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at")
+    .select("id,user_id,full_name,email,requested_model,referred_by_code,status,contact_verified_at,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at")
     .eq("id", activation.application_id).maybeSingle();
   if (applicationError || !application || application.status !== "approved" || !application.contact_verified_at || !application.responsibilities_accepted || !application.responsibilities_version || !application.responsibilities_accepted_at) {
     return NextResponse.json({ error: "This application is not eligible for activation. Please contact the programme team." }, { status: 409 });
@@ -86,6 +86,28 @@ export async function POST(request: NextRequest) {
     if (createdUser && userId) await adminClient.auth.admin.deleteUser(userId);
     await adminClient.from("affiliate_program_activation_tokens").update({ used_at: null }).eq("id", activation.id);
     return NextResponse.json({ error: "Your account could not be fully activated. The activation link has been restored; please try again or contact the programme team." }, { status: 500 });
+  }
+
+  if (application.referred_by_code) {
+    const { data: referrer } = await adminClient.from("affiliate_program_members")
+      .select("id").eq("affiliate_code", application.referred_by_code).eq("status", "active").maybeSingle();
+    if (referrer && referrer.id !== createdMember.id) {
+      const { data: priorReferral } = await adminClient.from("affiliate_program_recruitment_referrals")
+        .select("id").eq("referred_application_id", application.id).maybeSingle();
+      if (!priorReferral) {
+        const { error: referralError } = await adminClient.from("affiliate_program_recruitment_referrals").insert({
+          referrer_member_id: referrer.id,
+          referred_application_id: application.id,
+          referred_member_id: createdMember.id
+        });
+        if (referralError) {
+          await adminClient.from("affiliate_program_members").delete().eq("user_id", userId);
+          if (createdUser && userId) await adminClient.auth.admin.deleteUser(userId);
+          await adminClient.from("affiliate_program_activation_tokens").update({ used_at: null }).eq("id", activation.id);
+          return NextResponse.json({ error: "Your membership could not be fully recorded. Please try again or contact the programme team." }, { status: 500 });
+        }
+      }
+    }
   }
 
   const { error: linkError } = await adminClient.from("affiliate_program_applications").update({
