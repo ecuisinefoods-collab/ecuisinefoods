@@ -69,6 +69,7 @@ type LeaderboardRow = {
   whatsapp_points: number;
   community_points: number;
   referral_points: number;
+  recruitment_referrals: number;
   sale_points: number;
 };
 type CommunityLink = { id: string; platform: string; label: string; url: string };
@@ -971,7 +972,7 @@ export default function AffiliatePortalPage() {
                   {leaderboard.map(row => {
                     const isYou = row.affiliate_code === member.affiliate_code;
                     const engagements = row.social_points + row.whatsapp_points + row.community_points;
-                    const referrals = row.referral_points;
+                    const referrals = row.recruitment_referrals;
                     const saleCount = row.approved_units;
                     return (
                       <div key={row.affiliate_code} className={"grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] items-center gap-2 border-t border-[#252525] px-3 py-3 " + (isYou ? "bg-[#17140c]" : "bg-[#080808]")}>
@@ -990,7 +991,7 @@ export default function AffiliatePortalPage() {
                   {leaderboard.map(row => {
                     const isYou = row.affiliate_code === member.affiliate_code;
                     const engagements = row.social_points + row.whatsapp_points + row.community_points;
-                    const referrals = row.referral_points;
+                    const referrals = row.recruitment_referrals;
                     const saleCount = row.approved_units;
                     return (
                       <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#8a713e] bg-[#11100b]" : "border-[#303030] bg-[#0a0a0a]")}>
