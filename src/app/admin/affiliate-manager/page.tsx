@@ -160,7 +160,7 @@ export default function AffiliateManagerDashboard(){
    <div className="flex flex-wrap items-start justify-between gap-3">
     <div>
      <h2 className="font-black">Affiliate standings</h2>
-     <p className="mt-1 text-xs text-[#879487]">{pointsView==="monthly"?new Date(month+"T00:00:00").toLocaleDateString("en-NG",{month:"long",year:"numeric"}):pointsView==="quarterly"&&benchmarkPeriod?"3-month benchmark · "+periodDateLabel(benchmarkPeriod.start_date)+" – "+periodDateLabel(benchmarkPeriod.end_date):"All-time verified records"} · Points: verified social-media, WhatsApp-status and group activities, activated affiliate recruitment referrals, and approved paid product sales.</p>
+     <p className="mt-1 text-xs text-[#879487]">{pointsView==="monthly"?new Date(month+"T00:00:00").toLocaleDateString("en-NG",{month:"long",year:"numeric"}):pointsView==="quarterly"&&benchmarkPeriod?"3-month benchmark · "+periodDateLabel(benchmarkPeriod.start_date)+" – "+periodDateLabel(benchmarkPeriod.end_date<currentDate()?benchmarkPeriod.end_date:currentDate()):"All-time verified records"} · Points: verified social-media, WhatsApp-status and group activities, activated affiliate recruitment referrals, and approved paid product sales.</p>
     </div>
     <span className="rounded-full bg-[#edf3e9] px-3 py-1.5 text-[10px] font-black text-[#315b43]">{monthlyPointsTotal} points in view</span>
    </div>
