@@ -83,10 +83,11 @@ begin
     return new;
   end if;
 
-  if tg_op = 'UPDATE'
-    and old.application_id is not distinct from new.application_id
-    and old.user_id is not distinct from new.user_id then
-    return new;
+  if tg_op = 'UPDATE' then
+    if old.application_id is not distinct from new.application_id
+      and old.user_id is not distinct from new.user_id then
+      return new;
+    end if;
   end if;
 
   select * into v_application
