@@ -1006,7 +1006,33 @@ export default function AffiliatePortalPage() {
 
             {leaderboard.length ? (
               <>
-                <div className="mt-3 overflow-x-auto rounded-xl border border-[#343434] bg-[#090909]">
+                <div className="mt-3 space-y-2 sm:hidden">
+                  {leaderboard.map(row => {
+                    const isYou = row.affiliate_code === member.affiliate_code;
+                    const engagements = row.social_points + row.whatsapp_points + row.community_points;
+                    return (
+                      <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#76613b] bg-[#17130b]" : "border-[#303030] bg-[#0b0b0b]")}>
+                        <div className="flex items-center gap-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#1b1a16] text-sm font-black text-[#e1c477]">#{row.rank_position}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11px] font-black text-white">{row.display_name}{isYou ? " · You" : ""}</p>
+                            <p className="mt-0.5 text-[9px] text-[#858585]">{row.affiliate_code}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-lg font-black tabular-nums text-[#e3c477]">{row.points_total}</p>
+                            <p className="text-[8px] font-bold uppercase tracking-wide text-[#888]">Points</p>
+                          </div>
+                        </div>
+                        <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#292929] pt-2.5 text-center">
+                          <div><p className="text-sm font-bold text-white">{engagements}</p><p className="text-[8px] text-[#888]">Engagements</p></div>
+                          <div><p className="text-sm font-bold text-white">{row.recruitment_referrals}</p><p className="text-[8px] text-[#888]">New affiliates</p></div>
+                          <div><p className="text-sm font-bold text-white">{row.approved_units}</p><p className="text-[8px] text-[#888]">Pack units</p></div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 hidden overflow-x-auto rounded-xl border border-[#343434] bg-[#090909] sm:block">
                   <table className="w-full min-w-[620px] border-collapse text-left">
                     <thead className="bg-[#171717]">
                       <tr className="text-[9px] font-black uppercase tracking-[.1em] text-[#aaa]">
@@ -1031,7 +1057,7 @@ export default function AffiliatePortalPage() {
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-2 text-right text-[9px] text-[#777]">Swipe horizontally to view all columns on smaller screens.</p>
+                <p className="mt-2 hidden text-right text-[9px] text-[#777] sm:block">Swipe horizontally to view all columns on smaller screens.</p>
               </>
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-[#343434] p-5 text-center text-[10px] text-[#999]">No qualifying activity has been recorded for this month yet.</p>
