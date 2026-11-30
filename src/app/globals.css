@@ -5749,3 +5749,72 @@ svg.lucide {
     transition:none !important;
   }
 }
+
+
+/* eCuisinefoods category palette — one calm, premium family across Home and Shop.
+   Category cards keep their layout and destinations; only the colour language is unified. */
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word {
+  --category-accent: #47784d !important;
+  border-color: #dce7d9 !important;
+  background: linear-gradient(145deg,#f2f6ee 0%,#fbfaf5 100%) !important;
+  box-shadow:
+    0 8px 22px rgba(35,69,43,.045),
+    inset 0 1px 0 rgba(255,255,255,.96) !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word::before {
+  background: linear-gradient(180deg,#5f8a62 0%,#c6b47c 100%) !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word::after {
+  border-color: rgba(71,120,77,.16) !important;
+  box-shadow: 0 0 0 10px rgba(71,120,77,.035) !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word__index {
+  color: #71855f !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word__name {
+  color: #244b35 !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word__description {
+  color: #738276 !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word__action {
+  color: #39724a !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word:hover {
+  transform: translateY(-3px);
+  border-color: #bdd1b9 !important;
+  background: linear-gradient(145deg,#eaf2e6 0%,#f8faf4 100%) !important;
+  box-shadow:
+    0 15px 30px rgba(35,69,43,.085),
+    inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming {
+  opacity: 1 !important;
+  border-color: #e6e0d1 !important;
+  background: linear-gradient(145deg,#f7f5ed 0%,#fbfaf6 100%) !important;
+  box-shadow: 0 5px 16px rgba(75,65,42,.025) !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming::before {
+  background: linear-gradient(180deg,#c5b47d,#e3d8b8) !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming .ec-category-word__index {
+  color: #9b8350 !important;
+}
+html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming .ec-category-word__name {
+  color: #596b58 !important;
+}
+
+/* Selected Shop filters use soft sage rather than a solid saturated-green pill. */
+.ec-filter-chip.is-active {
+  border-color: #b8ceb4 !important;
+  background: #eaf2e6 !important;
+  color: #28583b !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(58,105,65,.045),
+    0 3px 10px rgba(34,73,44,.045) !important;
+}
+.ec-filter-chip.is-active:hover {
+  border-color: #a9c4a5 !important;
+  background: #e2eedf !important;
+  color: #214f34 !important;
+}
