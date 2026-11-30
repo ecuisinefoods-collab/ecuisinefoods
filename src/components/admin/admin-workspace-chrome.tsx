@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3, Bot, Boxes, CalendarDays, ChevronDown, ClipboardList, CreditCard, Trophy,
   LayoutDashboard, MapPin, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Wallet,
-  Database, Image as ImageIcon, Users, Menu, X, type LucideIcon,
+  Database, Image as ImageIcon, Users, Menu, X, Search, LogOut, Factory, Handshake, TicketPercent,
+  MessageSquare, BookOpen, TrendingUp, Receipt, type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -16,29 +17,40 @@ type NavGroup = { label: string; icon: LucideIcon; items: NavItem[] };
 
 const staffRoles = ["owner", "store_manager", "finance_officer", "marketing_manager", "order_officer", "analyst", "affiliate_manager"];
 const groups: NavGroup[] = [
-  { label: "Products & inventory", icon: Boxes, items: [
-    { label: "Products & pack sizes", href: "/admin/products", icon: Package, roles: ["owner", "store_manager"] },
-    { label: "Inventory & stock movements", href: "/admin/inventory", icon: Boxes, roles: ["owner", "store_manager", "analyst"] },
-  ]},
-  { label: "Sales & fulfilment", icon: ShoppingBag, items: [
+  { label: "Orders & sales", icon: ShoppingBag, items: [
     { label: "Customer orders", href: "/admin/orders", icon: ClipboardList, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
+    { label: "Manual sales", href: "/admin/manual-sales", icon: Receipt, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
     { label: "Stockist directory", href: "/admin/stockists", icon: Store, roles: ["owner", "store_manager"] },
     { label: "Delivery setup", href: "/admin/delivery", icon: Truck, roles: ["owner", "store_manager"] },
     { label: "Pickup locations", href: "/admin/pickups", icon: MapPin, roles: ["owner", "store_manager"] },
     { label: "Checkout payment settings", href: "/admin/payments", icon: CreditCard, roles: ["owner", "store_manager"] },
   ]},
+  { label: "Products & operations", icon: Boxes, items: [
+    { label: "Products & pack sizes", href: "/admin/products", icon: Package, roles: ["owner", "store_manager"] },
+    { label: "Inventory & stock movements", href: "/admin/inventory", icon: Boxes, roles: ["owner", "store_manager", "analyst"] },
+    { label: "Procurement & suppliers", href: "/admin/procurement", icon: ShoppingBag, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
+    { label: "Production & batches", href: "/admin/production", icon: Factory, roles: ["owner", "store_manager", "analyst"] },
+  ]},
   { label: "Affiliate programme", icon: Users, items: [
     { label: "Applications & approvals", href: "/admin/affiliates", icon: ClipboardList, roles: ["owner", "store_manager", "marketing_manager"] },
     { label: "Affiliate team & account controls", href: "/admin/affiliate-manager", icon: Users, roles: ["owner", "affiliate_manager"] },
-    { label: "Sales verification", href: "/admin/affiliate-sales", icon: ClipboardList, roles: ["owner"] },
+    { label: "Sales verification", href: "/admin/affiliate-sales", icon: Receipt, roles: ["owner"] },
+    { label: "Commissions & settlement", href: "/admin/affiliates/commissions", icon: Wallet, roles: ["owner", "store_manager", "marketing_manager", "finance_officer", "analyst"] },
     { label: "Targets & rewards", href: "/admin/affiliate-performance", icon: Trophy, roles: ["owner"] },
     { label: "Payout administration", href: "/admin/affiliate-payouts", icon: Wallet, roles: ["owner"] },
-    { label: "Portal & maintenance settings", href: "/admin/affiliate-community", icon: Settings, roles: ["owner"] },
+    { label: "Stock transfers", href: "/admin/affiliate-stock", icon: Boxes, roles: ["owner"] },
+    { label: "Appeals & account history", href: "/admin/affiliate-appeals", icon: ShieldCheck, roles: ["owner", "store_manager", "marketing_manager"] },
+    { label: "Portal & programme settings", href: "/admin/affiliate-community", icon: Settings, roles: ["owner"] },
   ]},
-  { label: "Brand & marketing", icon: Megaphone, items: [
+  { label: "Marketing & storefront", icon: Megaphone, items: [
     { label: "Promotions & banners", href: "/admin/promotions", icon: Megaphone, roles: ["owner", "marketing_manager"] },
+    { label: "Coupons & offers", href: "/admin/coupons", icon: TicketPercent, roles: ["owner", "marketing_manager"] },
+    { label: "Customer reviews", href: "/admin/reviews", icon: MessageSquare, roles: staffRoles },
     { label: "Media library", href: "/admin/storefront/media", icon: ImageIcon, roles: ["owner", "store_manager", "marketing_manager"] },
     { label: "Storefront editor", href: "/admin/storefront", icon: LayoutDashboard, roles: ["owner", "store_manager"] },
+    { label: "Our Story editor", href: "/admin/story", icon: BookOpen, roles: ["owner", "store_manager"] },
+    { label: "Partnership enquiries", href: "/admin/partnerships", icon: Handshake, roles: ["owner", "store_manager", "marketing_manager"] },
+    { label: "Historical sales counter", href: "/admin/sales-counter", icon: TrendingUp, roles: ["owner"] },
   ]},
   { label: "Finance & accounts", icon: Wallet, items: [
     { label: "Financial records", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },
@@ -47,10 +59,11 @@ const groups: NavGroup[] = [
     { label: "Staff activities & tasks", href: "/admin/activities", icon: CalendarDays, roles: staffRoles },
     { label: "Team & permissions", href: "/admin/team", icon: ShieldCheck, roles: ["owner"] },
   ]},
-  { label: "Insights & reports", icon: BarChart3, items: [
+  { label: "Insights & tools", icon: BarChart3, items: [
     { label: "Business analytics", href: "/admin/analytics", icon: BarChart3, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
-    { label: "Data exports", href: "/admin/exports", icon: Database, roles: ["owner"] },
-    { label: "AI assistant & knowledge", href: "/admin/assistant", icon: Bot, roles: ["owner", "store_manager", "order_officer"] },
+    { label: "Data exports & backup", href: "/admin/exports", icon: Database, roles: ["owner"] },
+    { label: "AI assistant", href: "/admin/assistant", icon: Bot, roles: ["owner", "store_manager", "order_officer"] },
+    { label: "AI knowledge library", href: "/admin/assistant/knowledge", icon: BookOpen, roles: ["owner", "store_manager"] },
   ]},
 ];
 
@@ -67,6 +80,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const [ready, setReady] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup?.label ?? null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuSearch, setMenuSearch] = useState("");
 
   const loadIdentity = useCallback(async (userId: string) => {
     if (!supabase) { setIdentity(null); setReady(true); return; }
@@ -104,7 +118,8 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   useEffect(() => {
     setExpandedGroup(activeGroup?.label ?? null);
     setMobileMenuOpen(false);
-  }, [pathname]);
+    setMenuSearch("");
+  }, [pathname, activeGroup?.label]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -118,9 +133,32 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     ...group,
     items: group.items.filter(item => !item.roles || item.roles.includes(identity?.role || "")),
   })).filter(group => group.items.length > 0);
+  const mobileVisibleGroups = useMemo(() => {
+    const query = menuSearch.trim().toLowerCase();
+    if (!query) return visibleGroups;
+    return visibleGroups.map(group => {
+      const groupMatches = group.label.toLowerCase().includes(query);
+      return {
+        ...group,
+        items: group.items.filter(item => groupMatches || item.label.toLowerCase().includes(query)),
+      };
+    }).filter(group => group.items.length > 0);
+  }, [menuSearch, identity?.role]);
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(href + "/");
+  const moreIsActive = !isActive("/admin") && !isActive("/admin/orders") && !isActive("/admin/products");
+
+  const openMobileMenu = () => {
+    setMenuSearch("");
+    setMobileMenuOpen(true);
+  };
+
+  const signOut = async () => {
+    await supabase?.auth.signOut();
+    setIdentity(null);
+    setMobileMenuOpen(false);
+  };
 
   const renderGroupLinks = (group: NavGroup, mobile = false) => (
     <nav aria-label={group.label}>
@@ -157,7 +195,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                   <button type="button" className={expanded ? "admin-global-group-toggle is-expanded" : "admin-global-group-toggle"}
                     aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
                     <span className="admin-global-group-icon"><group.icon size={16}/></span>
-                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>{group.items.length ? group.items.length + (group.items.length === 1 ? " section" : " sections") : "Workspace planned"}</small></span>
+                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>{group.items.length + (group.items.length === 1 ? " section" : " sections")}</small></span>
                     <ChevronDown size={16} className="admin-global-group-chevron"/>
                   </button>
                   {expanded && renderGroupLinks(group)}
@@ -169,32 +207,37 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
               <span><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
             </div>
           </aside>
+
           <div className="admin-global-mobile-nav">
             <div className="admin-global-mobile-top">
               <Link href="/admin" className="admin-global-mobile-brand">
                 <span className="admin-global-brand-mark">e</span>
-                <span className="admin-global-mobile-brand-copy"><strong>eCuisine Foods</strong><small>Admin workspace</small></span>
+                <span className="admin-global-mobile-brand-copy"><strong>eCuisine Admin</strong><small>Business workspace</small></span>
               </Link>
               <div className="admin-global-mobile-actions">
                 <span className="admin-global-mobile-role">{roleName(identity?.role || "admin")}</span>
                 <button type="button" className="admin-global-mobile-menu-button" aria-label="Open admin navigation" aria-expanded={mobileMenuOpen}
-                  onClick={() => setMobileMenuOpen(true)}><Menu size={19}/></button>
+                  onClick={openMobileMenu}><Menu size={19}/></button>
               </div>
             </div>
             {mobileMenuOpen && (
               <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
                 <aside className="admin-mobile-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
                   <header className="admin-mobile-drawer-header">
-                    <Link href="/admin" className="admin-global-mobile-brand" onClick={() => setMobileMenuOpen(false)}>
+                    <div className="admin-mobile-drawer-identity">
                       <span className="admin-global-brand-mark">e</span>
-                      <span className="admin-global-mobile-brand-copy"><strong>eCuisine Foods</strong><small>Business workspace</small></span>
-                    </Link>
+                      <span className="admin-global-mobile-brand-copy"><strong>eCuisine Admin</strong><small>Business workspace</small></span>
+                    </div>
                     <button type="button" className="admin-global-mobile-menu-button" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={19}/></button>
                   </header>
+                  <label className="admin-mobile-menu-search">
+                    <Search size={16}/>
+                    <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools"/>
+                  </label>
                   <div className="admin-global-mobile-menu">
                     <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview is-active" : "admin-global-mobile-overview"}><LayoutDashboard size={15}/> Overview</Link>
-                    {visibleGroups.map(group => {
-                      const expanded = expandedGroup === group.label;
+                    {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
+                      const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
                       return <section className="admin-global-mobile-group" key={group.label}>
                         <button type="button" className={expanded ? "admin-global-mobile-group-toggle is-expanded" : "admin-global-mobile-group-toggle"}
                           aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
@@ -202,12 +245,34 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                         </button>
                         {expanded && renderGroupLinks(group, true)}
                       </section>;
-                    })}
+                    }) : <p className="admin-mobile-menu-empty">No matching admin tools. Try another search.</p>}
                   </div>
+                  <footer className="admin-mobile-drawer-footer">
+                    <div className="admin-mobile-drawer-user">
+                      <span className="admin-global-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
+                      <span><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
+                    </div>
+                    <button type="button" className="admin-mobile-signout" onClick={() => void signOut()}><LogOut size={15}/> Sign out</button>
+                  </footer>
                 </aside>
               </div>
             )}
           </div>
+
+          <nav className="admin-mobile-bottom-nav" aria-label="Primary admin navigation">
+            <Link href="/admin" className={isActive("/admin") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin") ? "page" : undefined}>
+              <LayoutDashboard size={19}/><span>Home</span>
+            </Link>
+            <Link href="/admin/orders" className={isActive("/admin/orders") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/orders") ? "page" : undefined}>
+              <ClipboardList size={19}/><span>Orders</span>
+            </Link>
+            <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
+              <Package size={19}/><span>Products</span>
+            </Link>
+            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} onClick={openMobileMenu}>
+              <Boxes size={19}/><span>More</span>
+            </button>
+          </nav>
         </>
       )}
       <div className="admin-layout-content">{children}</div>
