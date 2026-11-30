@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   let userId = application.user_id as string | null;
   let createdUser = false;
   if (userId) {
-    const { error } = await adminClient.auth.admin.updateUserById(userId, { password, email_confirm: true, user_metadata: { full_name: application.full_name } });
+    const { error } = await adminClient.auth.admin.updateUserById(userId, { password, email_confirm: true });
     if (error) {
       await adminClient.from("affiliate_program_activation_tokens").update({ used_at: null }).eq("id", activation.id);
       return NextResponse.json({ error: "We could not update the existing sign-in account. Please contact the programme team." }, { status: 409 });
