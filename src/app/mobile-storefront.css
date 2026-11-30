@@ -6437,3 +6437,312 @@ body:has(.affiliate-registration-page),
   .admin-more-drawer,.admin-mobile-drawer-backdrop,.admin-more-drawer-group-links { animation:none !important; }
   .admin-more-drawer * { transition:none !important; }
 }
+
+
+/* Admin navigation refinement v2: consistent graphite, silver and restrained green. */
+.admin-global-sidebar {
+  width: 272px !important;
+  padding: 22px 13px 15px !important;
+  border-right: 1px solid #30363b !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.075), transparent 36%),
+    linear-gradient(180deg,#171b1f 0%,#101316 55%,#0c0f12 100%) !important;
+  box-shadow: 10px 0 34px rgba(7,10,12,.12) !important;
+}
+.admin-layout-content { margin-left: 272px !important; }
+.admin-global-brand {
+  min-height: 62px !important;
+  margin: 0 5px 10px !important;
+  padding: 0 12px 16px !important;
+  border-bottom-color: rgba(255,255,255,.10) !important;
+}
+.admin-global-brand strong { font-size: 15px !important; letter-spacing: -.035em !important; }
+.admin-global-brand small { color: #9ca6ae !important; font-size: 10px !important; }
+.admin-global-section-label {
+  padding-left: 12px !important;
+  color: #8d999f !important;
+  font-size: 9px !important;
+  letter-spacing: .16em !important;
+}
+.admin-global-sidebar .admin-global-link {
+  min-height: 39px !important;
+  margin: 2px 3px !important;
+  padding: 9px 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  color: #b8c0c6 !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  transition: background .16s ease,border-color .16s ease,color .16s ease !important;
+}
+.admin-global-sidebar .admin-global-link:hover {
+  border-color: rgba(255,255,255,.07) !important;
+  background: rgba(255,255,255,.055) !important;
+  color: #fff !important;
+}
+.admin-global-sidebar .admin-global-link.is-active {
+  border-color: rgba(120,177,142,.26) !important;
+  background: linear-gradient(100deg,rgba(48,104,69,.38),rgba(255,255,255,.055)) !important;
+  color: #f4fff6 !important;
+  box-shadow: inset 2px 0 0 #7db38e !important;
+}
+.admin-global-sidebar .admin-global-link.is-active svg { color: #a7d4b3 !important; }
+.admin-global-nav-group {
+  margin: 4px 0 7px !important;
+  padding: 3px !important;
+  border: 1px solid rgba(255,255,255,.055) !important;
+  border-radius: 13px !important;
+  background: rgba(255,255,255,.018) !important;
+}
+.admin-global-group-toggle {
+  min-height: 52px !important;
+  gap: 10px !important;
+  padding: 8px 9px !important;
+  border-radius: 10px !important;
+  color: #e1e6e9 !important;
+}
+.admin-global-group-toggle:hover,
+.admin-global-group-toggle.is-expanded {
+  background: rgba(255,255,255,.055) !important;
+}
+.admin-global-group-icon {
+  width: 32px !important;
+  height: 32px !important;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(145deg,#343d43,#20272c) !important;
+  color: #c5d0d5 !important;
+}
+.admin-global-group-copy strong { color: #e7ecef !important; font-size: 11px !important; }
+.admin-global-group-copy small { color: #89959c !important; font-size: 9px !important; }
+.admin-global-group-chevron { color: #87939a !important; }
+.admin-global-sidebar-footer {
+  margin-top: auto !important;
+  padding: 14px 8px 3px !important;
+  border-top-color: rgba(255,255,255,.10) !important;
+}
+.admin-global-sidebar-footer strong { color: #f2f5f6 !important; font-size: 11px !important; }
+.admin-global-sidebar-footer small { color: #929da4 !important; }
+.admin-global-avatar {
+  border-color: #69757b !important;
+  background: linear-gradient(145deg,#e6ecee,#aeb9bd) !important;
+  color: #192126 !important;
+}
+
+@media (max-width: 1023px) {
+  .admin-layout-content { margin-left: 0 !important; }
+  .admin-mobile-drawer-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10000 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    background: rgba(4,8,10,.78) !important;
+    backdrop-filter: blur(10px) saturate(115%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(115%) !important;
+  }
+  .admin-mobile-drawer.admin-more-drawer {
+    position: fixed !important;
+    inset: 0 0 0 auto !important;
+    z-index: 10001 !important;
+    display: flex !important;
+    width: min(90vw, 410px) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(255,255,255,.12) !important;
+    border-right: 0 !important;
+    border-radius: 22px 0 0 22px !important;
+    background: linear-gradient(165deg,#20272b 0%,#151b1f 45%,#101518 100%) !important;
+    box-shadow: -24px 0 70px rgba(0,0,0,.48),inset 1px 0 0 rgba(255,255,255,.08) !important;
+    color: #f2f5f5 !important;
+    animation: adminMoreDrawerIn .24s cubic-bezier(.2,.8,.2,1) both !important;
+  }
+  .admin-more-drawer-header {
+    flex: 0 0 auto !important;
+    min-height: 82px !important;
+    padding: 17px 19px !important;
+    border-bottom: 1px solid rgba(255,255,255,.09) !important;
+    background:
+      radial-gradient(ellipse at 82% -30%,rgba(255,255,255,.12),transparent 48%),
+      linear-gradient(135deg,#303a3f 0%,#1d252a 55%,#172025 100%) !important;
+  }
+  .admin-more-drawer-mark {
+    width: 43px !important;
+    height: 43px !important;
+    border: 1px solid rgba(255,255,255,.3) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(145deg,#65736f,#34443e) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25),0 5px 14px rgba(0,0,0,.22) !important;
+    color: #fff !important;
+  }
+  .admin-more-drawer-brand small { color: #b7c3c1 !important; }
+  .admin-more-drawer-brand strong { color: #fff !important; font-size: 14px !important; }
+  .admin-more-drawer-close {
+    width: 38px !important;
+    height: 38px !important;
+    border-color: rgba(255,255,255,.16) !important;
+    border-radius: 12px !important;
+    background: rgba(255,255,255,.08) !important;
+    color: #fff !important;
+  }
+  .admin-more-drawer-profile {
+    flex: 0 0 auto !important;
+    margin: 13px 14px 0 !important;
+    padding: 11px 12px !important;
+    border: 1px solid rgba(255,255,255,.10) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(130deg,rgba(255,255,255,.09),rgba(255,255,255,.035)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06) !important;
+  }
+  .admin-more-drawer-avatar {
+    border-color: #75837e !important;
+    background: linear-gradient(145deg,#e4ebe7,#aebbb4) !important;
+    color: #1c2823 !important;
+  }
+  .admin-more-drawer-profile-copy strong { color: #f4f7f5 !important; }
+  .admin-more-drawer-profile-copy small { color: #a8b4b0 !important; }
+  .admin-more-drawer-secure {
+    border-color: rgba(128,184,147,.22) !important;
+    background: rgba(77,132,94,.16) !important;
+    color: #b8dfc2 !important;
+  }
+  .admin-more-drawer-search {
+    flex: 0 0 auto !important;
+    min-height: 45px !important;
+    margin: 13px 14px 10px !important;
+    border-color: rgba(255,255,255,.13) !important;
+    border-radius: 12px !important;
+    background: rgba(255,255,255,.075) !important;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.16) !important;
+    color: #c3ceca !important;
+  }
+  .admin-more-drawer-search input { color: #f4f7f5 !important; }
+  .admin-more-drawer-search input::placeholder { color: #9aa8a2 !important; }
+  .admin-more-drawer-search:focus-within {
+    border-color: rgba(141,194,157,.55) !important;
+    box-shadow: 0 0 0 3px rgba(105,167,124,.12) !important;
+  }
+  .admin-global-mobile-menu.admin-more-drawer-menu {
+    display: block !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 7px 14px 22px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #52625b transparent;
+    background: transparent !important;
+  }
+  .admin-more-drawer-eyebrow {
+    margin: 5px 3px 9px !important;
+    color: #91a19a !important;
+    font-size: 8px !important;
+    letter-spacing: .17em !important;
+  }
+  .admin-more-drawer-eyebrow span { color: #9aaba3 !important; }
+  .admin-more-drawer-overview {
+    min-height: 58px !important;
+    margin: 0 0 17px !important;
+    border: 1px solid rgba(141,194,157,.2) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(120deg,rgba(79,133,96,.23),rgba(255,255,255,.055)) !important;
+    color: #f5f8f5 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06) !important;
+  }
+  .admin-more-drawer-overview-icon {
+    border-color: rgba(164,205,175,.22) !important;
+    background: rgba(117,169,132,.16) !important;
+    color: #c1e1c9 !important;
+    box-shadow: none !important;
+  }
+  .admin-more-drawer-overview strong { color: #f6f8f6 !important; }
+  .admin-more-drawer-overview small { color: #aabbb0 !important; }
+  .admin-more-drawer-overview-arrow { color: #b4c3ba !important; }
+  .admin-more-drawer-overview.is-active {
+    border-color: rgba(164,205,175,.38) !important;
+    background: linear-gradient(120deg,#426b4e,#263b30) !important;
+    color: #fff !important;
+  }
+  .admin-more-drawer-group {
+    margin: 0 0 8px !important;
+    border: 1px solid rgba(255,255,255,.085) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025)) !important;
+    box-shadow: none !important;
+  }
+  .admin-more-drawer-group.is-expanded {
+    border-color: rgba(149,190,158,.28) !important;
+    background: rgba(255,255,255,.055) !important;
+  }
+  .admin-more-drawer-group-toggle {
+    min-height: 59px !important;
+    padding: 8px 10px !important;
+    color: #edf2ef !important;
+  }
+  .admin-more-drawer-group-toggle:active,
+  .admin-more-drawer-group-toggle.is-expanded { background: rgba(255,255,255,.045) !important; }
+  .admin-more-drawer-group-icon {
+    width: 35px !important;
+    height: 35px !important;
+    border-color: rgba(255,255,255,.10) !important;
+    border-radius: 11px !important;
+    background: linear-gradient(145deg,#3a4743,#29332f) !important;
+    color: #c2d9c9 !important;
+    box-shadow: none !important;
+  }
+  .admin-more-drawer-group-copy strong { color: #f0f4f1 !important; font-size: 11px !important; }
+  .admin-more-drawer-group-copy small { color: #9caaa2 !important; }
+  .admin-more-drawer-group-count {
+    border-color: rgba(255,255,255,.10) !important;
+    background: rgba(255,255,255,.07) !important;
+    color: #bdc9c2 !important;
+  }
+  .admin-more-drawer-group-toggle .admin-global-group-chevron { color: #9aa9a1 !important; }
+  .admin-more-drawer-group-links {
+    border-top-color: rgba(255,255,255,.075) !important;
+    background: rgba(0,0,0,.10) !important;
+  }
+  .admin-more-drawer-group-links p { color: #91a098 !important; }
+  .admin-more-drawer-group-links .admin-global-mobile-link {
+    min-height: 42px !important;
+    color: #c0cbc5 !important;
+  }
+  .admin-more-drawer-group-links .admin-global-mobile-link svg { color: #91a69a !important; }
+  .admin-more-drawer-group-links .admin-global-mobile-link:hover {
+    border-color: rgba(255,255,255,.08) !important;
+    background: rgba(255,255,255,.055) !important;
+    color: #fff !important;
+  }
+  .admin-more-drawer-group-links .admin-global-mobile-link.is-active {
+    border-color: rgba(149,190,158,.3) !important;
+    background: linear-gradient(100deg,#426b4e,#293d32) !important;
+    color: #fff !important;
+  }
+  .admin-more-drawer-group-links .admin-global-mobile-link.is-active svg { color: #e0f1e3 !important; }
+  .admin-more-drawer-footer {
+    flex: 0 0 auto !important;
+    gap: 9px !important;
+    padding: 10px 15px calc(12px + env(safe-area-inset-bottom)) !important;
+    border-top: 1px solid rgba(255,255,255,.09) !important;
+    background: #11171a !important;
+    box-shadow: 0 -8px 20px rgba(0,0,0,.12) !important;
+  }
+  .admin-more-drawer-footer-note { color: #98a79f !important; }
+  .admin-more-drawer-footer-note svg { color: #8fc29a !important; }
+  .admin-more-drawer-signout {
+    min-height: 40px !important;
+    border-color: rgba(255,255,255,.13) !important;
+    border-radius: 11px !important;
+    background: rgba(255,255,255,.07) !important;
+    color: #e5ece7 !important;
+    box-shadow: none !important;
+  }
+}
