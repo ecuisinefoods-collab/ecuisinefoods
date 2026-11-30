@@ -530,6 +530,13 @@ export default function AffiliatePortalPage() {
       setError("Choose a confirmed stock source and upload the customer payment receipt.");
       return;
     }
+    const receiptExtension = receiptFile.name.split(".").pop()?.toLowerCase() || "";
+    const isSupportedReceipt = receiptFile.type.startsWith("image/") || receiptFile.type === "application/pdf" ||
+      ["jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "gif", "pdf"].includes(receiptExtension);
+    if (!isSupportedReceipt) {
+      setError("Upload a screenshot, image or PDF receipt.");
+      return;
+    }
     if (receiptFile.size > 10 * 1024 * 1024) {
       setError("The payment receipt must be 10 MB or smaller.");
       return;
@@ -548,10 +555,10 @@ export default function AffiliatePortalPage() {
     const evidencePath = session.user.id + "/" + Date.now() + "-" + safeName;
     const { error: uploadError } = await supabase.storage
       .from("affiliate-sale-evidence")
-      .upload(evidencePath, receiptFile, { upsert: false, contentType: receiptFile.type });
+      .upload(evidencePath, receiptFile, { upsert: false, contentType: receiptFile.type || "application/octet-stream" });
 
     if (uploadError) {
-      setError("Receipt upload failed. Use a JPG, PNG, WEBP or PDF file up to 10 MB.");
+      setError("Receipt upload failed: " + uploadError.message + ". Please try again with an image or PDF under 10 MB.");
       setBusy(false);
       return;
     }
@@ -1106,8 +1113,8 @@ export default function AffiliatePortalPage() {
               )}
 
               <label className="block text-[10px] font-bold text-[#ddd]">Customer payment receipt
-                <input ref={receiptInputRef} required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#444] bg-black px-2 py-2 text-[10px] text-[#ccc] file:mr-2 file:rounded-md file:border-0 file:bg-[#242424] file:px-2 file:py-1.5 file:text-[10px] file:font-bold file:text-white"/>
-                <span className="mt-1 block text-[9px] font-normal text-[#888]">JPG, PNG, WEBP or PDF · Maximum 10 MB</span>
+                <input ref={receiptInputRef} required type="file" accept="image/*,.pdf,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#444] bg-black px-2 py-2 text-[10px] text-[#ccc] file:mr-2 file:rounded-md file:border-0 file:bg-[#242424] file:px-2 file:py-1.5 file:text-[10px] file:font-bold file:text-white"/>
+                <span className="mt-1 block text-[9px] font-normal text-[#888]">Phone screenshots and image files (including HEIC/HEIF) or PDF · Maximum 10 MB</span>
               </label>
               <p className="rounded-lg bg-[#141414] px-3 py-2 text-[9px] leading-5 text-[#aaa]">Your sale will remain pending until the team verifies the receipt and stock source. Approved, paid sales earn 3 points per kilogram sold (500g = 1.5 points).</p>
               <button disabled={busy || !selected || !stockSources.length} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-40">
