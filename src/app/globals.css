@@ -5081,7 +5081,8 @@ html, body {
   --ec-icon-border: #dce8dc;
 }
 svg.lucide {
-  display: block;
+  display: inline-block;
+  vertical-align: middle;
   flex: 0 0 auto;
   stroke-width: var(--ec-icon-stroke) !important;
   stroke-linecap: round !important;
