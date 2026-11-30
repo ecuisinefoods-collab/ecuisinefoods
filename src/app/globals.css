@@ -3490,34 +3490,72 @@ html, body {
 }
 
 
-/* Checkout order summary: charcoal panel with high-contrast text, as requested. */
+/* Checkout order summary: warm cream and soft sage, aligned with the storefront palette. */
 .ec-checkout-page .ec-checkout-summary {
-  background: #000 !important;
-  border-color: #303030 !important;
-  color: #fff !important;
+  border: 1px solid #dfe8dc !important;
+  background: linear-gradient(145deg,#fffdf8 0%,#f6f8f1 100%) !important;
+  color: #243b2d !important;
+  box-shadow: 0 10px 26px rgba(35,67,43,.055),inset 0 1px 0 rgba(255,255,255,.95) !important;
 }
-.ec-checkout-page .ec-checkout-summary h2,
-.ec-checkout-page .ec-checkout-summary b,
-.ec-checkout-page .ec-checkout-summary strong {
-  color: #fff !important;
+.ec-checkout-page .ec-checkout-summary h2 {
+  color: #203b2a !important;
+  letter-spacing: -.015em;
 }
-.ec-checkout-page .ec-checkout-summary p,
-.ec-checkout-page .ec-checkout-summary small,
-.ec-checkout-page .ec-checkout-summary span {
-  color: #d0d0d0;
+.ec-checkout-page .ec-checkout-summary > div:first-child > div > p {
+  color: #71866f !important;
 }
-.ec-checkout-page .ec-checkout-summary > div:first-child span {
-  background: #242424 !important;
-  color: #f0f0f0 !important;
+.ec-checkout-page .ec-checkout-summary > div:first-child > span {
+  border: 1px solid #dce9d9 !important;
+  background: #edf5e9 !important;
+  color: #42664b !important;
 }
-.ec-checkout-page .ec-checkout-summary .border-t {
-  border-color: #383838 !important;
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(2) > div {
+  border: 1px solid #e7eee4;
+  border-radius: 12px;
+  background: rgba(255,255,255,.84);
+  padding: 8px 9px;
 }
-.ec-checkout-page .ec-checkout-summary .text-\\[\\#16834a\\] {
-  color: #8ed6a5 !important;
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(2) b {
+  color: #344b39 !important;
+  font-weight: 750;
 }
-.ec-checkout-page .ec-checkout-summary .text-\\[\\#245b42\\] {
-  color: #a7d8b4 !important;
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(2) small {
+  color: #829084 !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(2) > div > span:last-child {
+  color: #344b39 !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) {
+  border-color: #e1e9de !important;
+  color: #657568 !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) > div {
+  color: #657568 !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) strong {
+  color: #2d4433 !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) .text-\\[\\#16834a\\] {
+  color: #39794e !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) > div:last-child {
+  margin-top: 3px;
+  border-top: 1px solid #dce8d9 !important;
+  border-radius: 11px;
+  background: #eaf3e7;
+  padding: 10px 11px;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) > div:last-child strong:first-child {
+  color: #284b34 !important;
+}
+.ec-checkout-page .ec-checkout-summary > div:nth-of-type(3) > div:last-child strong:last-child {
+  color: #1f603b !important;
+  font-size: 15px;
+  font-weight: 850;
+}
+.ec-checkout-page .ec-checkout-summary > p:last-child {
+  color: #819083 !important;
+  line-height: 1.55;
 }
 
 
