@@ -925,15 +925,15 @@ export default function AffiliatePortalPage() {
           </div>
         </header>
 
-        <section className="mt-4 rounded-2xl border border-[#292929] bg-[#090909] p-3 sm:p-4" aria-label="Affiliate dashboard sections">
+        {activeSection === "overview" && <section className="mt-4 rounded-2xl border border-[#292929] bg-[#090909] p-3 sm:p-5" aria-label="Affiliate workspace sections">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
               <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Your workspace</p>
-              <p className="mt-1 text-[10px] text-[#888]">Choose a section to continue.</p>
+              <p className="mt-1 text-[10px] leading-5 text-[#888]">Open a workspace area. Each section has its own focused page.</p>
             </div>
             <span className="rounded-full border border-[#333] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider text-[#aaa]">Member portal</span>
           </div>
-          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          <nav className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {([
               { id: "overview", title: "Overview", detail: "Points & leaderboard", icon: LayoutDashboard },
               { id: "sales", title: "Record a sale", detail: "Submit a paid sale", icon: ClipboardList },
@@ -948,20 +948,23 @@ export default function AffiliatePortalPage() {
               const selected = activeSection === item.id;
               return (
                 <button key={item.id} type="button" aria-pressed={selected}
-                  onClick={() => { setActiveSection(item.id); setError(""); setNotice(""); setShowDeactivateConfirmation(false); }}
-                  className={"affiliate-section-tile flex min-h-[76px] items-center gap-2.5 rounded-xl border px-3 py-3 text-left transition-colors " + (selected
-                    ? "border-white bg-[#1a1a1a] text-white"
-                    : "border-[#292929] bg-[#101010] text-[#bcbcbc] hover:border-[#555] hover:bg-[#151515]")}>
-                  <span className={"grid h-9 w-9 shrink-0 place-items-center rounded-lg " + (selected ? "bg-white text-black" : "bg-[#202020] text-[#b69b61]")}><Icon size={16}/></span>
+                  onClick={() => openWorkspaceSection(item.id)}
+                  className="affiliate-section-tile group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#292929] bg-[#101010] px-3.5 py-3 text-left transition-colors hover:border-[#76613b] hover:bg-[#15130e]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#202020] text-[#c5aa6d] group-hover:bg-[#c5aa6d] group-hover:text-[#090909]"><Icon size={17}/></span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[10px] font-black">{item.title}</span>
-                    <span className="mt-1 block truncate text-[8px] text-[#888]">{item.detail}</span>
+                    <span className="block truncate text-[11px] font-black">{item.title}</span>
+                    <span className="mt-1 block truncate text-[9px] text-[#888]">{item.detail}</span>
                   </span>
                 </button>
               );
             })}
           </nav>
-        </section>
+        </section>}
+        {activeSection !== "overview" && (
+          <button type="button" onClick={() => openWorkspaceSection("overview")} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#383838] bg-[#101010] px-3.5 text-[10px] font-bold text-[#e5e5e5] transition hover:border-[#b69b61] hover:bg-[#17140e]">
+            <span aria-hidden="true">←</span> Return to workspace
+          </button>
+        )}
 
         {error && <p role="alert" className="mt-3 rounded-xl border border-[#713b3b] bg-[#190b0b] px-3 py-2.5 text-[11px] leading-5 text-[#ffcaca]">{error}</p>}
         {notice && <p role="status" className="mt-3 rounded-xl border border-[#315a3d] bg-[#0b170e] px-3 py-2.5 text-[11px] leading-5 text-[#d5f0da]">{notice}</p>}
