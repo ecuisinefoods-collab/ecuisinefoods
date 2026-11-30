@@ -1,0 +1,75 @@
+import { createHash, randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+
+export const runtime = "nodejs";
+
+export async function POST(request: NextRequest) {
+  try {
+    const authorization = request.headers.get("authorization") || "";
+    const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    if (!accessToken) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !publishableKey || !serviceKey) return NextResponse.json({ error: "Server authentication is not configured. Please contact the site administrator." }, { status: 503 });
+
+    const publicClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
+    if (authError || !authData.user) return NextResponse.json({ error: "Your administrator session has expired. Please sign in again." }, { status: 401 });
+
+    const { data: profile } = await adminClient.from("admin_profiles").select("role,is_active").eq("user_id", authData.user.id).maybeSingle();
+    if (!profile?.is_active || profile.role !== "owner") return NextResponse.json({ error: "Only the active account owner can verify affiliate applicants." }, { status: 403 });
+
+    const body = await request.json();
+    const applicationId = String(body.applicationId || "");
+    const method = body.method === "phone" ? "phone" : body.method === "whatsapp" ? "whatsapp" : "";
+    const note = String(body.note || "").trim().slice(0, 1000);
+    if (!/^[0-9a-f-]{36}$/i.test(applicationId) || !method) return NextResponse.json({ error: "Select a valid application and verification method." }, { status: 400 });
+
+    const { data: application, error: applicationError } = await adminClient
+      .from("affiliate_program_applications")
+      .select("id,full_name,email,status,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at")
+      .eq("id", applicationId).maybeSingle();
+    if (applicationError || !application) return NextResponse.json({ error: "The application could not be found." }, { status: 404 });
+    if (!application.responsibilities_accepted || !application.responsibilities_version || !application.responsibilities_accepted_at) {
+      return NextResponse.json({ error: "The applicant must first accept the Affiliate Responsibilities & Commitment." }, { status: 409 });
+    }
+    if (["rejected", "withdrawn"].includes(application.status)) return NextResponse.json({ error: "This application is closed and cannot be activated." }, { status: 409 });
+
+    const rawToken = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+    const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+
+    const { error: updateError } = await adminClient.from("affiliate_program_applications").update({
+      status: "approved",
+      reviewed_by: authData.user.id,
+      reviewed_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      contact_verified_at: new Date().toISOString(),
+      contact_verified_by: authData.user.id,
+      contact_verification_method: method,
+      contact_verification_note: note || null
+    }).eq("id", applicationId);
+    if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
+
+    const { error: tokenError } = await adminClient.from("affiliate_program_activation_tokens").insert({
+      application_id: applicationId,
+      token_hash: tokenHash,
+      issued_by: authData.user.id,
+      expires_at: expiresAt
+    });
+    if (tokenError) return NextResponse.json({ error: "Contact verification was recorded, but the activation link could not be generated. Please try again." }, { status: 500 });
+
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+    return NextResponse.json({
+      activationUrl: origin.replace(/\/$/, "") + "/affiliates/activate?token=" + encodeURIComponent(rawToken),
+      expiresAt,
+      applicantName: application.full_name
+    });
+  } catch {
+    return NextResponse.json({ error: "We could not process this verification. Please try again." }, { status: 500 });
+  }
+}
