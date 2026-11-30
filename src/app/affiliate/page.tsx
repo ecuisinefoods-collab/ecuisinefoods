@@ -405,6 +405,23 @@ export default function AffiliatePortalPage() {
       const monthEnd = Date.UTC(year, month, 1) - 60 * 60 * 1000 - 1;
       const remaining = Math.max(0, monthEnd - Date.now());
       const totalSeconds = Math.floor(remaining / 1000);
+      if (countdownSoundEnabled && totalSeconds > 0 && totalSeconds <= 60 && lastCountdownBeepRef.current !== totalSeconds) {
+        lastCountdownBeepRef.current = totalSeconds;
+        const audio = countdownAudioRef.current;
+        if (audio && audio.state === "running") {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = 880;
+          gain.gain.setValueAtTime(0.0001, audio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.13);
+          oscillator.connect(gain);
+          gain.connect(audio.destination);
+          oscillator.start();
+          oscillator.stop(audio.currentTime + 0.14);
+        }
+      }
       setMonthCountdown({
         days: Math.floor(totalSeconds / 86400),
         hours: Math.floor((totalSeconds % 86400) / 3600),
@@ -415,6 +432,17 @@ export default function AffiliatePortalPage() {
     updateCountdown();
     const interval = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(interval);
+  }, [countdownSoundEnabled]);
+
+  useEffect(() => {
+    const syncSectionFromUrl = () => {
+      const requested = new URLSearchParams(window.location.search).get("view");
+      const allowed: WorkspaceSection[] = ["overview", "sales", "referrals", "recruit", "community", "payout", "guidelines", "account"];
+      setActiveSection(allowed.includes(requested as WorkspaceSection) ? requested as WorkspaceSection : "overview");
+    };
+    syncSectionFromUrl();
+    window.addEventListener("popstate", syncSectionFromUrl);
+    return () => window.removeEventListener("popstate", syncSectionFromUrl);
   }, []);
 
   useEffect(() => {
