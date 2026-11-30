@@ -17,14 +17,18 @@ type Scorecard = {id:string;period_month:string;verified_group_sales_amount:numb
 type Participation = {id:string;member_id:string;activity_type:string;activity_date:string;participation_status:string;manager_note:string|null;evidence_reference:string|null;created_at:string};
 type ComplianceAction = {id:string;member_id:string;action_type:string;action_note:string;created_at:string};
 type PointsRow = {rank_position:number;member_id:string;affiliate_code:string;display_name:string;member_status:string;activity_count:number;referral_count:number;approved_sales_count:number;points_total:number};
-const monthStart=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit"}).format(new Date())+"-01";
+type BenchmarkPeriod={start_date:string;end_date:string;created_at:string};
+type PointsView="monthly"|"quarterly"|"all_time";
+const currentDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const monthStart=()=>currentDate().slice(0,7)+"-01";
+const periodDateLabel=(value:string)=>new Date(value+"T12:00:00").toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});
 const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n);
 const label=(v:string)=>v.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const statuses=["not_contacted","contacted","interested","onboarding","not_interested","closed"];
 
 export default function AffiliateManagerDashboard(){
  const [rows,setRows]=useState<RosterRow[]>([]);const [followups,setFollowups]=useState<Record<string,Followup>>({});
- const [scorecards,setScorecards]=useState<Scorecard[]>([]);const [participation,setParticipation]=useState<Participation[]>([]);const [complianceActions,setComplianceActions]=useState<ComplianceAction[]>([]);const [pointsRows,setPointsRows]=useState<PointsRow[]>([]);const [adminRole,setAdminRole]=useState("");const [month,setMonth]=useState(monthStart());
+ const [scorecards,setScorecards]=useState<Scorecard[]>([]);const [participation,setParticipation]=useState<Participation[]>([]);const [complianceActions,setComplianceActions]=useState<ComplianceAction[]>([]);const [pointsRows,setPointsRows]=useState<PointsRow[]>([]);const [pointsView,setPointsView]=useState<PointsView>("monthly");const [benchmarkPeriod,setBenchmarkPeriod]=useState<BenchmarkPeriod|null>(null);const [adminRole,setAdminRole]=useState("");const [month,setMonth]=useState(monthStart());
  const [complianceForm,setComplianceForm]=useState({member_id:"",action_type:"reminder",action_note:""});
  const [restrictionDurationDays,setRestrictionDurationDays]=useState("7");
  const [activityForm,setActivityForm]=useState({member_id:"",activity_type:"social_media_engagement",activity_date:new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Lagos"}),participation_status:"completed",evidence_reference:"",manager_note:""});
@@ -38,25 +42,38 @@ export default function AffiliateManagerDashboard(){
   const {data:admin,error:adminError}=await supabase.from("admin_profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
   if(adminError||!admin?.is_active||!["owner","affiliate_manager"].includes(admin.role)){setError("This workspace is restricted to the owner and assigned Affiliate Sales & Growth Manager.");setLoading(false);return;}
   setAdminRole(admin.role);
-  const [roster,notes,cards,activityRows,actionRows,monthlyPoints]=await Promise.all([
+  const [roster,notes,cards,activityRows,actionRows,benchmarkResult]=await Promise.all([
    supabase.rpc("get_affiliate_program_manager_roster",{p_period_month:month}),
    supabase.from("affiliate_program_manager_followups").select("member_id,contact_status,followup_note,contacted_at,next_followup_at"),
    supabase.rpc("get_affiliate_program_manager_scorecards"),
    supabase.from("affiliate_program_participation_log").select("id,member_id,activity_type,activity_date,participation_status,manager_note,evidence_reference,created_at").order("created_at",{ascending:false}).limit(200),
    supabase.from("affiliate_program_compliance_actions").select("id,member_id,action_type,action_note,created_at").order("created_at",{ascending:false}).limit(200),
-   supabase.rpc("get_affiliate_program_manager_points_leaderboard",{p_period_month:month})
+   supabase.rpc("get_affiliate_program_current_benchmark")
   ]);
-  if(roster.error||notes.error||cards.error||activityRows.error||actionRows.error||monthlyPoints.error){setError("Manager information could not be loaded. Confirm the affiliate programme database migrations have been installed.");setLoading(false);return;}
+  if(roster.error||notes.error||cards.error||activityRows.error||actionRows.error||benchmarkResult.error){setError("Manager information could not be loaded. Confirm the affiliate programme database migrations have been installed.");setLoading(false);return;}
+  const benchmarkRow=Array.isArray(benchmarkResult.data)?benchmarkResult.data[0]:benchmarkResult.data;
+  const activeBenchmark=benchmarkRow?benchmarkRow as BenchmarkPeriod:null;
+  setBenchmarkPeriod(activeBenchmark);
+  let pointsResult;
+  if(pointsView==="monthly"){
+   pointsResult=await supabase.rpc("get_affiliate_program_manager_points_leaderboard",{p_period_month:month});
+  }else{
+   const periodStart=pointsView==="quarterly"?activeBenchmark?.start_date:"1900-01-01";
+   const periodEnd=pointsView==="quarterly"?(activeBenchmark&&currentDate()<activeBenchmark.end_date?currentDate():activeBenchmark?.end_date):currentDate();
+   if(!periodStart||!periodEnd){setError("The three-month benchmark period could not be loaded. Refresh and try again.");setLoading(false);return;}
+   pointsResult=await supabase.rpc("get_affiliate_program_manager_period_leaderboard",{p_period_start:periodStart,p_period_end:periodEnd});
+  }
+  if(pointsResult.error){setError("The selected affiliate standings could not be loaded. "+pointsResult.error.message);setLoading(false);return;}
   setRows((roster.data||[]) as RosterRow[]);
   setFollowups(Object.fromEntries(((notes.data||[]) as Followup[]).map(n=>[n.member_id,n])));
   setScorecards((cards.data||[]) as Scorecard[]);
   setParticipation((activityRows.data||[]) as Participation[]);
   setComplianceActions((actionRows.data||[]) as ComplianceAction[]);
-  setPointsRows((monthlyPoints.data||[]) as PointsRow[]);
+  setPointsRows((pointsResult.data||[]) as PointsRow[]);
   if(!complianceForm.member_id&&((roster.data||[]) as RosterRow[]).length)setComplianceForm(v=>({...v,member_id:((roster.data||[]) as RosterRow[])[0].member_id}));
   if(!activityForm.member_id&&((roster.data||[]) as RosterRow[]).length)setActivityForm(v=>({...v,member_id:((roster.data||[]) as RosterRow[])[0].member_id}));
   setLoading(false);setError("");
- },[month,activityForm.member_id,complianceForm.member_id]);
+ },[month,pointsView,activityForm.member_id,complianceForm.member_id]);
  useEffect(()=>{void load();},[load]);
  const filtered=useMemo(()=>rows.filter(r=>(filter==="all"||(filter==="inactive"&&r.approved_sales_count===0)||(filter==="active"&&r.approved_sales_count>0)||(filter===r.affiliate_model)||(filter===r.level))&&[r.full_name,r.affiliate_code,r.phone,r.email].join(" ").toLowerCase().includes(search.toLowerCase())),[rows,filter,search]);
  const active=rows.filter(r=>r.approved_sales_count>0).length;
@@ -139,10 +156,42 @@ export default function AffiliateManagerDashboard(){
   <div className="mt-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#9b7835]">Affiliate programme operations</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Sales & Growth Manager</h1><p className="mt-2 text-sm text-[#758276]">A practical view of verified team performance, follow-ups and monthly reporting.</p></div><div className="flex flex-wrap items-center gap-2"><input aria-label="Performance month" type="month" value={month.slice(0,7)} onChange={e=>setMonth(e.target.value+"-01")} className="rounded-xl border border-[#dce5db] bg-white px-3 py-2.5 text-xs font-bold"/><button onClick={()=>{setLoading(true);void load();}} className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-3 text-xs font-bold"><RefreshCw size={14}/>Refresh</button></div></div>
   {error&&<p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}{notice&&<p role="status" className="mt-5 rounded-xl border border-[#dce9dc] bg-[#edf4e9] p-3 text-sm text-[#315b43]">{notice}</p>}
   <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{[{name:"Programme members",value:rows.length,icon:Users},{name:"With approved sales",value:active,icon:TrendingUp},{name:"Monthly target achievers",value:achieved,icon:Target},{name:"Activated affiliate recruits",value:verifiedReferrals,icon:Users},{name:"Verified group sales",value:money(groupSales),icon:ClipboardList}].map(x=><article key={x.name} className="rounded-2xl border border-white bg-white p-5 shadow-sm"><div className="flex items-center justify-between text-xs font-semibold text-[#819084]">{x.name}<x.icon size={18} className="text-[#477554]"/></div><p className="mt-3 text-2xl font-black">{x.value}</p></article>)}</div>
-  <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-black">Monthly affiliate points</h2><p className="mt-1 text-xs text-[#879487]">Verified leaderboard points for {new Date(month+"T00:00:00").toLocaleDateString("en-NG",{month:"long",year:"numeric"})}. Verified social-media, WhatsApp-status and affiliate-group activities, plus activated affiliate recruitment referrals, earn 1 point each; approved paid product sales earn 3 points per kilogram (500g = 1.5 points).</p></div><span className="rounded-full bg-[#edf3e9] px-3 py-1.5 text-[10px] font-black text-[#315b43]">{monthlyPointsTotal} total team points</span></div>
-   <div className="mt-4 hidden overflow-x-auto md:block"><table className="w-full min-w-[680px] text-left text-xs"><thead className="border-b text-[9px] uppercase tracking-wider text-[#89968a]"><tr><th className="px-3 py-3">Rank</th><th className="px-3 py-3">Affiliate</th><th className="px-3 py-3">Activity</th><th className="px-3 py-3">Affiliate recruits</th><th className="px-3 py-3">Sales</th><th className="px-3 py-3 text-right">Points</th></tr></thead><tbody className="divide-y divide-[#edf1e9]">{pointsRows.map(row=><tr key={row.member_id}><td className="px-3 py-3 font-black">#{row.rank_position}</td><td className="px-3 py-3"><b>{row.display_name}</b></td><td className="px-3 py-3">{row.activity_count}</td><td className="px-3 py-3">{row.referral_count}</td><td className="px-3 py-3">{row.approved_sales_count}</td><td className="px-3 py-3 text-right font-black">{row.points_total}</td></tr>)}</tbody></table></div>
-   <div className="mt-4 space-y-2 md:hidden">{pointsRows.map(row=><article key={row.member_id} className="rounded-xl border border-[#e7ece5] p-3"><div className="flex items-center justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-black">{row.display_name}</p><p className="mt-0.5 text-[9px] text-[#879487]">#{row.rank_position}</p></div><p className="shrink-0 text-lg font-black">{row.points_total} <span className="text-[9px] font-bold text-[#879487]">pts</span></p></div><div className="mt-2 grid grid-cols-3 gap-2 text-center">{[{name:"Activity",value:row.activity_count},{name:"Affiliate recruits",value:row.referral_count},{name:"Sales",value:row.approved_sales_count}].map(item=><div key={item.name} className="rounded-lg bg-[#f7f9f5] p-2"><p className="text-[8px] font-bold uppercase text-[#879487]">{item.name}</p><p className="mt-1 text-sm font-black">{item.value}</p></div>)}</div></article>)}</div>
-   {!pointsRows.length&&<p className="mt-4 rounded-lg border border-dashed p-5 text-center text-xs text-[#879487]">No active affiliate points recorded for this month yet.</p>}
+  <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-6">
+   <div className="flex flex-wrap items-start justify-between gap-3">
+    <div>
+     <h2 className="font-black">Affiliate standings</h2>
+     <p className="mt-1 text-xs text-[#879487]">{pointsView==="monthly"?new Date(month+"T00:00:00").toLocaleDateString("en-NG",{month:"long",year:"numeric"}):pointsView==="quarterly"&&benchmarkPeriod?"3-month benchmark · "+periodDateLabel(benchmarkPeriod.start_date)+" – "+periodDateLabel(benchmarkPeriod.end_date):"All-time verified records"} · Points: verified social-media, WhatsApp-status and group activities, activated affiliate recruitment referrals, and approved paid product sales.</p>
+    </div>
+    <span className="rounded-full bg-[#edf3e9] px-3 py-1.5 text-[10px] font-black text-[#315b43]">{monthlyPointsTotal} points in view</span>
+   </div>
+   <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#e4e9e1] bg-[#f7f9f5] p-1">
+    <button type="button" onClick={()=>setPointsView("monthly")} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition "+(pointsView==="monthly"?"bg-[#1b2920] text-white shadow-sm":"text-[#637267] hover:bg-white")}>Monthly</button>
+    <button type="button" onClick={()=>setPointsView("quarterly")} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition "+(pointsView==="quarterly"?"bg-[#1b2920] text-white shadow-sm":"text-[#637267] hover:bg-white")}>Quarterly</button>
+    <button type="button" onClick={()=>setPointsView("all_time")} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition "+(pointsView==="all_time"?"bg-[#1b2920] text-white shadow-sm":"text-[#637267] hover:bg-white")}>All-time</button>
+   </div>
+   <div className="mt-4 overflow-hidden rounded-xl border border-[#e7ece5]">
+    <div className="overflow-x-auto">
+     <table className="w-full table-fixed border-collapse text-left text-xs">
+      <thead className="bg-[#f7f9f5]"><tr className="border-b text-[8px] uppercase tracking-wider text-[#89968a] sm:text-[9px]">
+       <th className="w-[48px] px-2 py-3 sm:w-[64px] sm:px-3">Rank</th>
+       <th className="px-2 py-3 sm:px-3">Affiliate</th>
+       <th className="w-[66px] px-1.5 py-3 text-center sm:w-[90px] sm:px-3">Activity</th>
+       <th className="hidden w-[112px] px-3 py-3 text-center sm:table-cell">New affiliates</th>
+       <th className="hidden w-[96px] px-3 py-3 text-center sm:table-cell">Sales</th>
+       <th className="w-[72px] px-2 py-3 text-right sm:w-[96px] sm:px-3">Points</th>
+      </tr></thead>
+      <tbody className="divide-y divide-[#edf1e9]">{pointsRows.map(row=><tr key={row.member_id}>
+       <td className="px-2 py-3 text-[10px] font-black text-[#315b43] sm:px-3 sm:text-xs">#{row.rank_position}</td>
+       <td className="truncate px-2 py-3 text-[10px] font-bold sm:px-3 sm:text-xs">{row.display_name}</td>
+       <td className="px-1.5 py-3 text-center text-[10px] sm:px-3 sm:text-xs">{row.activity_count}</td>
+       <td className="hidden px-3 py-3 text-center sm:table-cell">{row.referral_count}</td>
+       <td className="hidden px-3 py-3 text-center sm:table-cell">{row.approved_sales_count}</td>
+       <td className="px-2 py-3 text-right text-[10px] font-black tabular-nums sm:px-3 sm:text-xs">{row.points_total}</td>
+      </tr>)}</tbody>
+     </table>
+    </div>
+   </div>
+   {!pointsRows.length&&<p className="mt-4 rounded-lg border border-dashed p-5 text-center text-xs text-[#879487]">No verified records are available for this period yet.</p>}
   </section>
   <section className="mt-6 rounded-2xl border bg-white p-5 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">Affiliate team</h2><p className="mt-1 text-xs text-[#879487]">Only approved, fully paid sales count towards verified performance.</p></div><div className="flex flex-wrap gap-2"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, code or contact" className="rounded-lg border px-3 py-2 text-xs"/><select value={filter} onChange={e=>setFilter(e.target.value)} className="rounded-lg border bg-white px-3 py-2 text-xs"><option value="all">All affiliates</option><option value="active">With approved sales</option><option value="inactive">No approved sales</option><option value="inactive_status">Inactive membership</option><option value="restricted">Temporarily restricted</option><option value="banned">Permanently banned</option><option value="reseller">Reseller model</option><option value="commission">Customer referral model</option><option value="both">Combined model</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div></div>
    <div className="mt-5 space-y-3">{filtered.map(row=>{const f=followups[row.member_id]||{member_id:row.member_id,contact_status:"not_contacted",followup_note:null,contacted_at:null,next_followup_at:null};return <article key={row.member_id} className="rounded-xl border border-[#e7ece5] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap gap-2"><span className="rounded-full bg-[#edf3e9] px-2.5 py-1 text-[9px] font-black uppercase text-[#315b43]">{label(row.affiliate_model)}</span><span className="rounded-full bg-[#f4f6f1] px-2.5 py-1 text-[9px] font-black uppercase text-[#657765]">{label(row.level)}</span><span className={"rounded-full px-2.5 py-1 text-[9px] font-black uppercase "+(row.member_status==="active"?"bg-[#edf3e9] text-[#315b43]":"bg-[#f7eeee] text-[#8a4b4b]")}>{label(row.member_status)}</span><span className="text-[10px] font-bold text-[#849184]">{row.affiliate_code}</span></div><h3 className="mt-2 font-bold">{row.full_name}</h3><p className="mt-1 text-xs text-[#718174]">{row.phone} · {row.email}{row.location?" · "+row.location:""}</p></div><div className="text-right"><p className="text-sm font-black">{money(Number(row.approved_sales_amount))}</p><p className="text-[10px] text-[#8a9787]">{row.approved_units} units · {row.approved_sales_count} approved sales</p></div></div>
