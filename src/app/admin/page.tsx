@@ -285,16 +285,16 @@ export default function AdminPage() {
         </header>
 
         <div className="admin-dashboard-content mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-9">
-          <section className="admin-dashboard-hero mb-7 overflow-hidden rounded-[26px] px-6 py-7 sm:px-8 sm:py-8">
-            <div className="relative z-[1] flex flex-wrap items-end justify-between gap-6">
+          <section className="admin-dashboard-hero mb-5 overflow-hidden rounded-[20px] px-4 py-4 sm:mb-7 sm:rounded-[26px] sm:px-8 sm:py-8">
+            <div className="relative z-[1] flex flex-wrap items-center justify-between gap-3">
               <div className="max-w-2xl">
-                <span className="admin-dashboard-hero-eyebrow"><span/> BUSINESS OVERVIEW</span>
-                <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">Welcome back, {firstName}.</h2>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-[#e2eee3]">Your key figures and most-used business tools, together in one clear workspace.</p>
+                <span className="admin-dashboard-hero-eyebrow hidden sm:inline-flex"><span/> BUSINESS OVERVIEW</span>
+                <h2 className="mt-0 text-xl font-bold leading-tight tracking-tight text-white sm:mt-4 sm:text-4xl">Welcome back, {firstName}.</h2>
+                <p className="mt-1 max-w-xl text-xs leading-5 text-[#e2eee3] sm:mt-3 sm:text-sm sm:leading-6">Your key figures and most-used business tools, together in one clear workspace.</p>
               </div>
               <span className="admin-dashboard-hero-access">{profile.role === "owner" ? "Owner access" : profile.role.replaceAll("_", " ") + " access"}</span>
             </div>
-            <div className="admin-dashboard-hero-foot">
+            <div className="admin-dashboard-hero-foot hidden sm:flex">
               <span><Activity size={13}/> Connected workspace</span>
               <span className="admin-dashboard-hero-foot-divider"/>
               <span>{profile.role === "owner" ? "Owner access" : profile.role.replaceAll("_", " ") + " access"}</span>
@@ -340,6 +340,19 @@ export default function AdminPage() {
             )}
           </section>
 
+          {canViewOrders && <section className="mt-6" aria-labelledby="recent-orders-title">
+            <div className="admin-dashboard-section-heading">
+              <div><p className="admin-dashboard-section-eyebrow">LATEST ACTIVITY</p><h2 id="recent-orders-title">Recent orders</h2><p>The latest customer orders recorded in your store.</p></div>
+              <Link href="/admin/orders" className="admin-dashboard-view-all">View all orders <ChevronRight size={15}/></Link>
+            </div>
+            <section className="admin-dashboard-orders overflow-hidden rounded-2xl border">
+              {orders.length ? <div className="divide-y divide-[#edf1e9]">{orders.map(order => <div key={order.id} className="admin-dashboard-order-row flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+                <div className="flex min-w-0 items-center gap-3"><span className="admin-dashboard-order-icon"><ShoppingBag size={16}/></span><div className="min-w-0"><p className="truncate text-xs font-bold text-[#304936]">#{order.order_number} · {order.customer_name}</p><p className="mt-1 text-[10px] text-[#929d90]">{new Date(order.created_at).toLocaleString("en-NG")}</p></div></div>
+                <div className="ml-auto text-right"><p className="text-xs font-bold text-[#304936]">{money(Number(order.total))}</p><span className="mt-1 inline-flex rounded-full bg-[#f1f5ee] px-2.5 py-1 text-[9px] font-bold text-[#5e795f]">{order.status}</span></div>
+              </div>)}</div> : <div className="px-5 py-12 text-center"><ShoppingBag className="mx-auto text-[#b5c1b1]" size={28}/><p className="mt-3 text-xs font-semibold text-[#687968]">No orders yet</p><p className="mt-1 text-[10px] text-[#9aa497]">New customer orders will appear here.</p></div>}
+            </section>
+          </section>}
+
           <section className="mt-8" aria-labelledby="dashboard-workspaces-title">
             <div className="admin-dashboard-section-heading">
               <div><p className="admin-dashboard-section-eyebrow">WORKSPACE DIRECTORY</p><h2 id="dashboard-workspaces-title">Business workspaces</h2><p>Open a department to continue its work.</p></div>
@@ -354,18 +367,7 @@ export default function AdminPage() {
             </div>
           </section>
 
-          {canViewOrders && <section className="mt-8" aria-labelledby="recent-orders-title">
-            <div className="admin-dashboard-section-heading">
-              <div><p className="admin-dashboard-section-eyebrow">LATEST ACTIVITY</p><h2 id="recent-orders-title">Recent orders</h2><p>The latest customer orders recorded in your store.</p></div>
-              <Link href="/admin/orders" className="admin-dashboard-view-all">View all orders <ChevronRight size={15}/></Link>
-            </div>
-            <section className="admin-dashboard-orders overflow-hidden rounded-2xl border">
-              {orders.length ? <div className="divide-y divide-[#edf1e9]">{orders.map(order => <div key={order.id} className="admin-dashboard-order-row flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
-                <div className="flex min-w-0 items-center gap-3"><span className="admin-dashboard-order-icon"><ShoppingBag size={16}/></span><div className="min-w-0"><p className="truncate text-xs font-bold text-[#304936]">#{order.order_number} · {order.customer_name}</p><p className="mt-1 text-[10px] text-[#929d90]">{new Date(order.created_at).toLocaleString("en-NG")}</p></div></div>
-                <div className="ml-auto text-right"><p className="text-xs font-bold text-[#304936]">{money(Number(order.total))}</p><span className="mt-1 inline-flex rounded-full bg-[#f1f5ee] px-2.5 py-1 text-[9px] font-bold text-[#5e795f]">{order.status}</span></div>
-              </div>)}</div> : <div className="px-5 py-12 text-center"><ShoppingBag className="mx-auto text-[#b5c1b1]" size={28}/><p className="mt-3 text-xs font-semibold text-[#687968]">No orders yet</p><p className="mt-1 text-[10px] text-[#9aa497]">New customer orders will appear here.</p></div>}
-            </section>
-          </section>}
+
 
           <p className="admin-dashboard-footnote mt-7 flex items-start gap-2 text-[10px] leading-5"><ShieldCheck size={13} className="mt-0.5 shrink-0"/> Fulfilled order value reflects orders marked Completed; it is not a payment-received figure. Finance totals include posted ledger entries only and use the selected transaction-date range.</p>
         </div>
