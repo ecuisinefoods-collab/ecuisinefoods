@@ -83,7 +83,7 @@ export function AffiliateProgrammeApplicationForm() {
 
   return (
     <form id="affiliate-registration-form" onSubmit={submit} className="affiliate-form-card rounded-2xl border border-[#303030] bg-black p-3.5 shadow-[0_24px_70px_rgba(0,0,0,.42)] sm:p-6">
-      <div className="affiliate-form-details-heading mt-4 rounded-lg border border-[#444] bg-black px-3.5 py-2.5">
+      <div className="affiliate-form-details-heading mt-4 rounded-lg border border-[#444] bg-black px-3.5 py-2.5" style={{ backgroundColor: "#000", borderColor: "#444", color: "#fff" }}>
         <h2 className="text-base font-extrabold text-white sm:text-xl">Your details</h2>
         <p className="mt-1 text-[10px] leading-5 text-[#aaa]">Complete this application first. You will create your sign-in password only after your contact details have been verified and your application approved.</p>
       </div>
