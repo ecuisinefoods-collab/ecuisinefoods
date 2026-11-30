@@ -77,6 +77,7 @@ as $
 declare
   v_application public.affiliate_program_applications%rowtype;
   v_account_email text;
+  v_email_confirmed_at timestamptz;
 begin
   if new.application_id is null then
     return new;
@@ -107,12 +108,15 @@ begin
     raise exception 'The affiliate sign-in account does not match the account linked to this application.';
   end if;
 
-  select lower(u.email) into v_account_email
+  select lower(u.email), u.email_confirmed_at into v_account_email, v_email_confirmed_at
   from auth.users u
   where u.id = new.user_id;
 
   if v_account_email is null or v_account_email <> lower(v_application.email) then
     raise exception 'The affiliate sign-in email must match the verified application email.';
+  end if;
+  if v_email_confirmed_at is null then
+    raise exception 'The affiliate sign-in account must complete secure activation before membership can be created.';
   end if;
 
   return new;
