@@ -71,6 +71,7 @@ type LeaderboardRow = {
   referral_points: number;
   recruitment_referrals: number;
   sale_points: number;
+  activity_count: number;
 };
 type CommunityLink = { id: string; platform: string; label: string; url: string };
 type ComplianceAction = {
@@ -1009,14 +1010,13 @@ export default function AffiliatePortalPage() {
                 <div className="mt-3 space-y-2 sm:hidden">
                   {leaderboard.map(row => {
                     const isYou = row.affiliate_code === member.affiliate_code;
-                    const engagements = row.social_points + row.whatsapp_points + row.community_points;
+                    const activity = row.activity_count;
                     return (
                       <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#76613b] bg-[#17130b]" : "border-[#303030] bg-[#0b0b0b]")}>
                         <div className="flex items-center gap-3">
                           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#1b1a16] text-sm font-black text-[#e1c477]">#{row.rank_position}</span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[11px] font-black text-white">{row.display_name}{isYou ? " · You" : ""}</p>
-                            <p className="mt-0.5 text-[9px] text-[#858585]">{row.affiliate_code}</p>
                           </div>
                           <div className="text-right">
                             <p className="text-lg font-black tabular-nums text-[#e3c477]">{row.points_total}</p>
@@ -1024,7 +1024,7 @@ export default function AffiliatePortalPage() {
                           </div>
                         </div>
                         <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#292929] pt-2.5 text-center">
-                          <div><p className="text-sm font-bold text-white">{engagements}</p><p className="text-[8px] text-[#888]">Engagements</p></div>
+                          <div><p className="text-sm font-bold text-white">{activity}</p><p className="text-[8px] text-[#888]">Activity</p></div>
                           <div><p className="text-sm font-bold text-white">{row.recruitment_referrals}</p><p className="text-[8px] text-[#888]">New affiliates</p></div>
                           <div><p className="text-sm font-bold text-white">{row.approved_units}</p><p className="text-[8px] text-[#888]">Pack units</p></div>
                         </div>
@@ -1036,18 +1036,18 @@ export default function AffiliatePortalPage() {
                   <table className="w-full min-w-[620px] border-collapse text-left">
                     <thead className="bg-[#171717]">
                       <tr className="text-[9px] font-black uppercase tracking-[.1em] text-[#aaa]">
-                        <th className="px-3 py-3">Rank</th><th className="px-3 py-3">Affiliate</th><th className="px-3 py-3 text-center">Engagements</th><th className="px-3 py-3 text-center">New affiliates</th><th className="px-3 py-3 text-center">Pack units</th><th className="px-3 py-3 text-right">Points</th>
+                        <th className="px-3 py-3">Rank</th><th className="px-3 py-3">Affiliate</th><th className="px-3 py-3 text-center">Activity</th><th className="px-3 py-3 text-center">New affiliates</th><th className="px-3 py-3 text-center">Pack units</th><th className="px-3 py-3 text-right">Points</th>
                       </tr>
                     </thead>
                     <tbody>
                       {leaderboard.map(row => {
                         const isYou = row.affiliate_code === member.affiliate_code;
-                        const engagements = row.social_points + row.whatsapp_points + row.community_points;
+                        const activity = row.activity_count;
                         return (
                           <tr key={row.affiliate_code} className={"border-t border-[#292929] transition-colors " + (isYou ? "bg-[#19150c]" : "hover:bg-[#111]")}>
                             <td className="px-3 py-3 text-xs font-black text-[#d9bd78]">#{row.rank_position}</td>
-                            <td className="max-w-[220px] px-3 py-3"><span className="block truncate text-[11px] font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span><span className="mt-0.5 block text-[9px] text-[#858585]">{row.affiliate_code}</span></td>
-                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{engagements}</td>
+                            <td className="max-w-[220px] px-3 py-3"><span className="block truncate text-[11px] font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span></td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{activity}</td>
                             <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.recruitment_referrals}</td>
                             <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.approved_units}</td>
                             <td className="px-3 py-3 text-right text-sm font-black tabular-nums text-[#e3c477]">{row.points_total}</td>
@@ -1068,7 +1068,7 @@ export default function AffiliatePortalPage() {
                 <div>
                   <p className="text-[8px] font-black uppercase tracking-[.18em] text-[#c9ad6d]">Current monthly leader</p>
                   <p className="mt-1 text-base font-black text-white">{leaderboard[0].display_name}</p>
-                  <p className="mt-0.5 text-[9px] text-[#999]">{leaderboard[0].affiliate_code} · provisional lead · {leaderboard[0].approved_units} product units sold</p>
+                  <p className="mt-0.5 text-[9px] text-[#999]">Provisional lead · {leaderboard[0].approved_units} product units sold</p>
                 </div>
                 <p className="mt-2 text-2xl font-black tabular-nums text-[#e2c477] sm:mt-0">{leaderboard[0].points_total}<span className="ml-1 text-[10px] font-bold text-[#aaa]">pts</span></p>
               </article>
@@ -1078,11 +1078,11 @@ export default function AffiliatePortalPage() {
             <div className="mt-3 rounded-xl border border-[#303030] bg-[#0a0a0a] p-3">
               <p className="text-[10px] font-black text-white">How the monthly points work</p>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per engagement</p></div>
+                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per verified activity</p></div>
                 <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per activated recruit</p></div>
                 <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">3</p><p className="text-[8px] text-[#999]">per 1kg sold</p></div>
               </div>
-              <p className="mt-2 text-[9px] leading-5 text-[#999]">Engagements must be verified. Recruitment referrals count only after the new affiliate is approved and activated. Approved, paid product sales earn 3 points per kilogram sold (500g = 1.5 points). The highest score at month-end will be named monthly winner and recognised by the programme team; any reward is subject to official announcement.</p>
+              <p className="mt-2 text-[9px] leading-5 text-[#999]">Activity records must be completed. Points are awarded for verified social-media, WhatsApp-status and affiliate-group participation. Recruitment referrals count only after the new affiliate is approved and activated. Approved, paid product sales earn 3 points per kilogram sold (500g = 1.5 points). The highest score at month-end will be named monthly winner and recognised by the programme team; any reward is subject to official announcement.</p>
             </div>
           </section>
         )}
