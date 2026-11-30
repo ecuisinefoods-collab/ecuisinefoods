@@ -585,8 +585,30 @@ export default function AffiliatePortalPage() {
     if (receiptInputRef.current) receiptInputRef.current.value = "";
     await load();
     setNotice("Your product sale has been submitted for management verification.");
-    setActiveSection("sales");
+    openWorkspaceSection("sales");
     setBusy(false);
+  }
+
+  function openWorkspaceSection(section: WorkspaceSection) {
+    window.history.pushState({}, "", section === "overview" ? "/affiliate" : "/affiliate?view=" + section);
+    setActiveSection(section);
+    setError("");
+    setNotice("");
+    setShowDeactivateConfirmation(false);
+    setShowReactivateConfirmation(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggleCountdownSound() {
+    if (!countdownSoundEnabled) {
+      const AudioContextConstructor = window.AudioContext;
+      if (AudioContextConstructor) {
+        countdownAudioRef.current = countdownAudioRef.current || new AudioContextConstructor();
+        void countdownAudioRef.current.resume();
+      }
+      lastCountdownBeepRef.current = null;
+    }
+    setCountdownSoundEnabled(value => !value);
   }
 
   async function signOut() {
@@ -594,6 +616,8 @@ export default function AffiliatePortalPage() {
     signInAttemptedRef.current = false;
     setMember(null);
     setApplicant(null);
+    window.history.replaceState({}, "", "/affiliate");
+    setActiveSection("overview");
     setSales([]);
     setLeaderboard([]);
     setNotice("You have signed out.");
