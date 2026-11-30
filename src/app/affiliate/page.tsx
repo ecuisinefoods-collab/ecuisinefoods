@@ -73,6 +73,8 @@ type LeaderboardRow = {
   sale_points: number;
   activity_count: number;
 };
+type BenchmarkPeriod = { start_date: string; end_date: string; created_at: string };
+type LeaderboardView = "monthly" | "quarterly" | "all_time";
 type CommunityLink = { id: string; platform: string; label: string; url: string };
 type ComplianceAction = {
   id: string;
@@ -104,6 +106,8 @@ const today = () =>
 const monthStart = () => today().slice(0, 7) + "-01";
 const monthLabel = () =>
   new Date(monthStart() + "T12:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+const periodDateLabel = (value: string) =>
+  new Date(value + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 const saleItemsText = (sale: Sale) =>
   sale.affiliate_program_sale_items?.map(item =>
     (item.products?.[0]?.name || "Product") + " · " +
@@ -123,12 +127,11 @@ export default function AffiliatePortalPage() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
+  const [leaderboardView, setLeaderboardView] = useState<LeaderboardView>("monthly");
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [benchmarkPeriod, setBenchmarkPeriod] = useState<BenchmarkPeriod | null>(null);
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
   const [affiliateMaintenance, setAffiliateMaintenance] = useState<{ enabled: boolean; message: string }>({ enabled: false, message: "The affiliate portal is temporarily under maintenance. Please check back soon." });
-  const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [countdownSoundEnabled, setCountdownSoundEnabled] = useState(false);
-  const countdownAudioRef = useRef<AudioContext | null>(null);
-  const lastCountdownBeepRef = useRef<number | null>(null);
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
   const [recruitmentReferralCount, setRecruitmentReferralCount] = useState(0);
@@ -190,8 +193,45 @@ export default function AffiliatePortalPage() {
     else if (stockSource && !stockSources.some(source => source.key === stockSource)) setStockSource("");
   }, [stockSources, stockSource]);
   const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
+  const benchmarkEffectiveEnd = benchmarkPeriod && today() < benchmarkPeriod.end_date ? today() : benchmarkPeriod?.end_date || today();
+  const leaderboardSubtitle = leaderboardView === "monthly"
+    ? monthLabel()
+    : leaderboardView === "quarterly" && benchmarkPeriod
+      ? `3-month benchmark · ${periodDateLabel(benchmarkPeriod.start_date)} – ${periodDateLabel(benchmarkEffectiveEnd)}`
+      : "All-time verified records";
   const pendingSales = sales.filter(sale => sale.status === "pending_verification").length;
   const approvedSales = sales.filter(sale => sale.status === "approved").length;
+
+  const loadLeaderboardView = useCallback(async (view: LeaderboardView, benchmark: BenchmarkPeriod | null) => {
+    if (!supabase) return;
+    setLeaderboardLoading(true);
+    setError("");
+    let result;
+    if (view === "monthly") {
+      result = await supabase.rpc("get_affiliate_program_points_leaderboard", { p_period_month: monthStart() });
+    } else {
+      const start = view === "quarterly" ? benchmark?.start_date : "1900-01-01";
+      const end = view === "quarterly"
+        ? (benchmark && today() < benchmark.end_date ? today() : benchmark?.end_date)
+        : today();
+      if (!start || !end) {
+        setError("The three-month benchmark period could not be loaded. Refresh and try again.");
+        setLeaderboardLoading(false);
+        return;
+      }
+      result = await supabase.rpc("get_affiliate_program_period_leaderboard", {
+        p_period_start: start,
+        p_period_end: end,
+      });
+    }
+    if (result.error) {
+      setError("The selected leaderboard could not be loaded. Please refresh and try again.");
+    } else {
+      setLeaderboard(result.data || []);
+      setLeaderboardView(view);
+    }
+    setLeaderboardLoading(false);
+  }, []);
 
   const load = useCallback(async () => {
     if (!supabase) {
@@ -291,7 +331,7 @@ export default function AffiliatePortalPage() {
     setProfileName(ownName);
     setProfileNameDraft(ownName);
 
-    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult, recruitmentResult] = await Promise.all([
+    const [saleResult, transferResult, productResult, leaderboardResult, actionsResult, payoutResult, settingsResult, recruitmentResult, benchmarkResult] = await Promise.all([
       supabase.from("affiliate_program_sales")
         .select("id,sale_number,sale_date,payment_status,status,review_note,affiliate_program_sale_items(id,quantity,products(name),product_variants(pack_size))")
         .eq("member_id", currentMember.id)
@@ -315,15 +355,18 @@ export default function AffiliatePortalPage() {
       supabase.rpc("get_affiliate_program_own_payout_details"),
       supabase.from("affiliate_program_portal_settings").select("community_links,maintenance_mode,maintenance_message").eq("id", "default").maybeSingle(),
       supabase.rpc("get_affiliate_program_own_recruitment_referrals"),
+      supabase.rpc("get_affiliate_program_current_benchmark"),
     ]);
 
-    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error || settingsResult.error) {
+    if (saleResult.error || transferResult.error || productResult.error || leaderboardResult.error || actionsResult.error || settingsResult.error || benchmarkResult.error) {
       setError("Some dashboard information could not be loaded. Refresh or contact the programme team.");
     }
 
     setSales((saleResult.data || []) as unknown as Sale[]);
     setTransfers((transferResult.data || []) as Transfer[]);
     setLeaderboard((leaderboardResult.data || []) as LeaderboardRow[]);
+    const benchmarkRow = Array.isArray(benchmarkResult.data) ? benchmarkResult.data[0] : benchmarkResult.data;
+    setBenchmarkPeriod(benchmarkRow ? benchmarkRow as BenchmarkPeriod : null);
     const recruitmentRow = Array.isArray(recruitmentResult.data) ? recruitmentResult.data[0] : recruitmentResult.data;
     setRecruitmentReferralCount(Number(recruitmentRow?.referral_count || 0));
     setCommunityLinks(Array.isArray(settingsResult.data?.community_links) ? settingsResult.data.community_links as CommunityLink[] : []);
@@ -373,6 +416,21 @@ export default function AffiliatePortalPage() {
     void load();
   }, [load]);
 
+  async function refreshDashboard() {
+    setLoading(true);
+    await load();
+    if (!supabase) return;
+    const { data, error: benchmarkError } = await supabase.rpc("get_affiliate_program_current_benchmark");
+    if (benchmarkError) {
+      setError("The current reporting period could not be refreshed.");
+      return;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    const current = row ? row as BenchmarkPeriod : null;
+    setBenchmarkPeriod(current);
+    await loadLeaderboardView(leaderboardView, current);
+  }
+
   // Check the signed-in member's own status periodically so an owner restriction
   // is reflected in an already-open dashboard without requiring a manual refresh.
   useEffect(() => {
@@ -397,43 +455,6 @@ export default function AffiliatePortalPage() {
     return () => window.clearTimeout(timer);
   }, [member?.status, member?.restricted_until, load]);
 
-  useEffect(() => {
-    const updateCountdown = () => {
-      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Lagos", year: "numeric", month: "numeric" }).formatToParts(new Date());
-      const year = Number(parts.find(part => part.type === "year")?.value);
-      const month = Number(parts.find(part => part.type === "month")?.value);
-      // Africa/Lagos is UTC+1 year-round. Keep the competition open through 23:59:59 WAT on the final calendar day.
-      const monthEnd = Date.UTC(year, month, 1) - 60 * 60 * 1000 - 1;
-      const remaining = Math.max(0, monthEnd - Date.now());
-      const totalSeconds = Math.floor(remaining / 1000);
-      if (countdownSoundEnabled && totalSeconds > 0 && totalSeconds <= 60 && lastCountdownBeepRef.current !== totalSeconds) {
-        lastCountdownBeepRef.current = totalSeconds;
-        const audio = countdownAudioRef.current;
-        if (audio && audio.state === "running") {
-          const oscillator = audio.createOscillator();
-          const gain = audio.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.value = 880;
-          gain.gain.setValueAtTime(0.0001, audio.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.13);
-          oscillator.connect(gain);
-          gain.connect(audio.destination);
-          oscillator.start();
-          oscillator.stop(audio.currentTime + 0.14);
-        }
-      }
-      setMonthCountdown({
-        days: Math.floor(totalSeconds / 86400),
-        hours: Math.floor((totalSeconds % 86400) / 3600),
-        minutes: Math.floor((totalSeconds % 3600) / 60),
-        seconds: totalSeconds % 60,
-      });
-    };
-    updateCountdown();
-    const interval = window.setInterval(updateCountdown, 1000);
-    return () => window.clearInterval(interval);
-  }, [countdownSoundEnabled]);
 
   useEffect(() => {
     const syncSectionFromUrl = () => {
@@ -605,18 +626,6 @@ export default function AffiliatePortalPage() {
     setShowDeactivateConfirmation(false);
     setShowReactivateConfirmation(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function toggleCountdownSound() {
-    if (!countdownSoundEnabled) {
-      const AudioContextConstructor = window.AudioContext;
-      if (AudioContextConstructor) {
-        countdownAudioRef.current = countdownAudioRef.current || new AudioContextConstructor();
-        void countdownAudioRef.current.resume();
-      }
-      lastCountdownBeepRef.current = null;
-    }
-    setCountdownSoundEnabled(value => !value);
   }
 
   async function signOut() {
@@ -924,7 +933,7 @@ export default function AffiliatePortalPage() {
             <p className="mt-1 text-[8px] font-bold uppercase tracking-[.2em] text-[#c7ad70]">Affiliate dashboard</p>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <button type="button" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh dashboard" title="Refresh" className="grid h-9 w-9 place-items-center rounded-lg border border-[#373737] bg-[#101010] text-[#ddd] hover:bg-[#1a1a1a]">
+            <button type="button" onClick={() => { void refreshDashboard(); }} aria-label="Refresh dashboard" title="Refresh" className="grid h-9 w-9 place-items-center rounded-lg border border-[#373737] bg-[#101010] text-[#ddd] hover:bg-[#1a1a1a]">
               <RefreshCw size={14}/>
             </button>
             <button type="button" onClick={() => void signOut()} aria-label="Sign out" title="Sign out" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#373737] bg-[#101010] px-2.5 text-[10px] font-bold text-[#ddd] hover:bg-[#1a1a1a]">
@@ -934,8 +943,8 @@ export default function AffiliatePortalPage() {
         </header>
 
         {activeSection === "overview" && (
-          <section className="mt-3 rounded-xl border border-[#292929] bg-[#090909] p-3" aria-label="Affiliate workspace navigation">
-            <label htmlFor="affiliate-workspace-select" className="mb-1.5 block text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Go to workspace</label>
+          <section className="mt-3 rounded-xl border border-[#343434] bg-[#070707] p-3" aria-label="Affiliate workspace navigation">
+            <label htmlFor="affiliate-workspace-select" className="mb-2 block text-[9px] font-black uppercase tracking-[.16em] text-[#b69b61]">Go to workspace</label>
             <select
               id="affiliate-workspace-select"
               value="overview"
@@ -943,16 +952,24 @@ export default function AffiliatePortalPage() {
                 const destination = event.target.value as WorkspaceSection;
                 if (destination !== "overview") openWorkspaceSection(destination);
               }}
-              className="min-h-11 w-full rounded-lg border border-[#393939] bg-[#141414] px-3 text-xs font-bold text-white outline-none focus:border-[#b69b61]"
+              className="min-h-12 w-full appearance-none rounded-lg border border-[#4a4a4a] bg-[#050505] px-3.5 text-xs font-bold text-white shadow-inner outline-none transition focus:border-[#b69b61] focus:ring-1 focus:ring-[#6a5736]"
             >
-              <option value="overview">Overview · Monthly standings</option>
-              <option value="sales">Record a sale</option>
-              <option value="referrals">Customer sales link</option>
-              <option value="recruit">Refer other affiliates</option>
-              <option value="community">WhatsApp & community</option>
-              <option value="payout">Payout details</option>
-              <option value="guidelines">Programme guide</option>
-              <option value="account">Account settings</option>
+              <optgroup label="DASHBOARD">
+                <option value="overview">Overview & standings</option>
+              </optgroup>
+              <optgroup label="SALES & REFERRALS">
+                <option value="sales">Record a sale</option>
+                <option value="referrals">Customer sales link</option>
+              </optgroup>
+              <optgroup label="GROWTH & COMMUNITY">
+                <option value="recruit">Refer other affiliates</option>
+                <option value="community">WhatsApp & community</option>
+                <option value="guidelines">Programme guide</option>
+              </optgroup>
+              <optgroup label="ACCOUNT">
+                <option value="payout">Payout details</option>
+                <option value="account">Account settings</option>
+              </optgroup>
             </select>
           </section>
         )}
@@ -969,16 +986,9 @@ export default function AffiliatePortalPage() {
           <section className="mt-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#b69b61]">Monthly competition</p>
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#b69b61]">Affiliate programme</p>
                 <h1 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">Affiliate leaderboard</h1>
-                <p className="mt-1 text-[10px] text-[#999]">{monthLabel()} · Highest points at month-end leads the ranking.</p>
-              </div>
-              <div className="rounded-xl border border-[#413724] bg-[#100e09] px-3 py-2.5 text-right">
-                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Competition closes · 11:59:59 PM WAT</p>
-                <p className="mt-1 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m {monthCountdown.seconds}s</p>
-                <button type="button" onClick={toggleCountdownSound} aria-pressed={countdownSoundEnabled} className="mt-2 inline-flex min-h-8 items-center justify-center rounded-full border border-[#55482e] px-3 text-[9px] font-bold text-[#e1c477] transition hover:bg-[#211b10]">
-                  {countdownSoundEnabled ? "Sound on · final-minute beeps" : "Enable final-minute beeps"}
-                </button>
+                <p className="mt-1 text-[10px] text-[#999]">{leaderboardSubtitle} · Ranked by verified points.</p>
               </div>
             </div>
 
@@ -997,93 +1007,61 @@ export default function AffiliatePortalPage() {
               </article>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-2 border-b border-[#303030] pb-2">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#303030] pb-3">
               <div>
-                <h2 className="text-xs font-black text-white">Monthly standings</h2>
-                <p className="mt-0.5 text-[9px] text-[#888]">All active affiliates · ranked by points</p>
+                <h2 className="text-xs font-black text-white">
+                  {leaderboardView === "monthly" ? "Monthly standings" : leaderboardView === "quarterly" ? "Three-month standings" : "All-time records"}
+                </h2>
+                <p className="mt-1 text-[9px] text-[#888]">All active affiliates · ranked by points</p>
               </div>
-              <span className="text-[9px] font-bold text-[#999]">{leaderboard.length} members</span>
+              <span className="text-[9px] font-bold text-[#999]">{leaderboard.length} affiliates</span>
             </div>
 
-            {leaderboard.length ? (
-              <>
-                <div className="mt-3 space-y-2 sm:hidden">
-                  {leaderboard.map(row => {
-                    const isYou = row.affiliate_code === member.affiliate_code;
-                    const activity = row.activity_count;
-                    return (
-                      <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#76613b] bg-[#17130b]" : "border-[#303030] bg-[#0b0b0b]")}>
-                        <div className="flex items-center gap-3">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#1b1a16] text-sm font-black text-[#e1c477]">#{row.rank_position}</span>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11px] font-black text-white">{row.display_name}{isYou ? " · You" : ""}</p>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-lg font-black tabular-nums text-[#e3c477]">{row.points_total}</p>
-                            <p className="text-[8px] font-bold uppercase tracking-wide text-[#888]">Points</p>
-                          </div>
-                        </div>
-                        <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#292929] pt-2.5 text-center">
-                          <div><p className="text-sm font-bold text-white">{activity}</p><p className="text-[8px] text-[#888]">Activity</p></div>
-                          <div><p className="text-sm font-bold text-white">{row.recruitment_referrals}</p><p className="text-[8px] text-[#888]">New affiliates</p></div>
-                          <div><p className="text-sm font-bold text-white">{row.approved_units}</p><p className="text-[8px] text-[#888]">Pack units</p></div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 hidden overflow-x-auto rounded-xl border border-[#343434] bg-[#090909] sm:block">
-                  <table className="w-full min-w-[620px] border-collapse text-left">
+            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl border border-[#303030] bg-[#080808] p-1">
+              <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition " + (leaderboardView === "monthly" ? "bg-[#e7d4a2] text-[#17130a]" : "bg-transparent text-[#bdbdbd] hover:bg-[#171717]")}>Monthly</button>
+              <button type="button" onClick={() => { setLeaderboardView("quarterly"); void loadLeaderboardView("quarterly", benchmarkPeriod); }} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition " + (leaderboardView === "quarterly" ? "bg-[#e7d4a2] text-[#17130a]" : "bg-transparent text-[#bdbdbd] hover:bg-[#171717]")}>Quarterly</button>
+              <button type="button" onClick={() => { setLeaderboardView("all_time"); void loadLeaderboardView("all_time", benchmarkPeriod); }} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition " + (leaderboardView === "all_time" ? "bg-[#e7d4a2] text-[#17130a]" : "bg-transparent text-[#bdbdbd] hover:bg-[#171717]")}>All-time</button>
+            </div>
+
+            {leaderboardLoading ? (
+              <div className="mt-3 flex min-h-28 items-center justify-center gap-2 rounded-xl border border-[#303030] bg-[#090909] text-[10px] text-[#999]"><LoaderCircle size={14} className="animate-spin"/>Loading standings…</div>
+            ) : leaderboard.length ? (
+              <div className="mt-3 overflow-hidden rounded-xl border border-[#343434] bg-[#090909]">
+                <div className="overflow-x-auto">
+                  <table className="w-full table-fixed border-collapse text-left">
                     <thead className="bg-[#171717]">
-                      <tr className="text-[9px] font-black uppercase tracking-[.1em] text-[#aaa]">
-                        <th className="px-3 py-3">Rank</th><th className="px-3 py-3">Affiliate</th><th className="px-3 py-3 text-center">Activity</th><th className="px-3 py-3 text-center">New affiliates</th><th className="px-3 py-3 text-center">Pack units</th><th className="px-3 py-3 text-right">Points</th>
+                      <tr className="text-[8px] font-black uppercase tracking-[.08em] text-[#aaa] sm:text-[9px]">
+                        <th className="w-[48px] px-2 py-3 sm:w-[64px] sm:px-3">Rank</th>
+                        <th className="px-2 py-3 sm:px-3">Affiliate</th>
+                        <th className="w-[66px] px-1.5 py-3 text-center sm:w-[92px] sm:px-3">Activity</th>
+                        <th className="hidden w-[112px] px-3 py-3 text-center sm:table-cell">New affiliates</th>
+                        <th className="hidden w-[100px] px-3 py-3 text-center sm:table-cell">Pack units</th>
+                        <th className="w-[68px] px-2 py-3 text-right sm:w-[94px] sm:px-3">Points</th>
                       </tr>
                     </thead>
                     <tbody>
                       {leaderboard.map(row => {
                         const isYou = row.affiliate_code === member.affiliate_code;
-                        const activity = row.activity_count;
                         return (
                           <tr key={row.affiliate_code} className={"border-t border-[#292929] transition-colors " + (isYou ? "bg-[#19150c]" : "hover:bg-[#111]")}>
-                            <td className="px-3 py-3 text-xs font-black text-[#d9bd78]">#{row.rank_position}</td>
-                            <td className="max-w-[220px] px-3 py-3"><span className="block truncate text-[11px] font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span></td>
-                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{activity}</td>
-                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.recruitment_referrals}</td>
-                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.approved_units}</td>
-                            <td className="px-3 py-3 text-right text-sm font-black tabular-nums text-[#e3c477]">{row.points_total}</td>
+                            <td className="px-2 py-3 text-[10px] font-black text-[#d9bd78] sm:px-3 sm:text-xs">#{row.rank_position}</td>
+                            <td className="truncate px-2 py-3 text-[10px] font-bold text-white sm:px-3 sm:text-[11px]">{row.display_name}{isYou ? " · You" : ""}</td>
+                            <td className="px-1.5 py-3 text-center text-[10px] font-semibold text-[#ddd] sm:px-3 sm:text-xs">{row.activity_count}</td>
+                            <td className="hidden px-3 py-3 text-center text-xs font-semibold text-[#ddd] sm:table-cell">{row.recruitment_referrals}</td>
+                            <td className="hidden px-3 py-3 text-center text-xs font-semibold text-[#ddd] sm:table-cell">{row.approved_units}</td>
+                            <td className="px-2 py-3 text-right text-[10px] font-black tabular-nums text-[#e3c477] sm:px-3 sm:text-sm">{row.points_total}</td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-2 hidden text-right text-[9px] text-[#777] sm:block">Swipe horizontally to view all columns on smaller screens.</p>
-              </>
-            ) : (
-              <p className="mt-3 rounded-xl border border-dashed border-[#343434] p-5 text-center text-[10px] text-[#999]">No qualifying activity has been recorded for this month yet.</p>
-            )}
-
-            {leaderboard[0] && (
-              <article className="mt-3 rounded-xl border border-[#4b402b] bg-[#11100c] p-3 sm:flex sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-[8px] font-black uppercase tracking-[.18em] text-[#c9ad6d]">Current monthly leader</p>
-                  <p className="mt-1 text-base font-black text-white">{leaderboard[0].display_name}</p>
-                  <p className="mt-0.5 text-[9px] text-[#999]">Provisional lead · {leaderboard[0].approved_units} product units sold</p>
-                </div>
-                <p className="mt-2 text-2xl font-black tabular-nums text-[#e2c477] sm:mt-0">{leaderboard[0].points_total}<span className="ml-1 text-[10px] font-bold text-[#aaa]">pts</span></p>
-              </article>
-            )}
-            <p className="mt-2 text-[9px] leading-5 text-[#888]">These are provisional monthly standings. No winner is confirmed until after 11:59:59 PM WAT on the final calendar day of the month.</p>
-
-            <div className="mt-3 rounded-xl border border-[#303030] bg-[#0a0a0a] p-3">
-              <p className="text-[10px] font-black text-white">How the monthly points work</p>
-              <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per verified activity</p></div>
-                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">1</p><p className="text-[8px] text-[#999]">per activated recruit</p></div>
-                <div className="rounded-lg bg-[#151515] p-2"><p className="text-base font-black text-white">3</p><p className="text-[8px] text-[#999]">per 1kg sold</p></div>
               </div>
-              <p className="mt-2 text-[9px] leading-5 text-[#999]">Activity records must be completed. Points are awarded for verified social-media, WhatsApp-status and affiliate-group participation. Recruitment referrals count only after the new affiliate is approved and activated. Approved, paid product sales earn 3 points per kilogram sold (500g = 1.5 points). The highest score at month-end will be named monthly winner and recognised by the programme team; any reward is subject to official announcement.</p>
-            </div>
+            ) : (
+              <p className="mt-3 rounded-xl border border-dashed border-[#343434] p-5 text-center text-[10px] text-[#999]">
+                {leaderboardView === "all_time" ? "No all-time records are available yet." : "No qualifying activity has been recorded for this period yet."}
+              </p>
+            )}
           </section>
         )}
 
