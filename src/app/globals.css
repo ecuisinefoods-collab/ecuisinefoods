@@ -4362,3 +4362,121 @@ html, body {
   .admin-more-drawer-group-links .admin-global-link span { min-width: 0 !important; overflow-wrap: anywhere !important; }
   .admin-more-drawer-footer { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+
+/* 2026-11 admin workspace responsive foundation — final cascade layer.
+   Keep the desktop sidebar layout, but make the content canvas fluid on tablets
+   and phones. Avoid transformed/rotated page shells and horizontal drift. */
+.admin-premium-shell,
+.admin-workspace,
+.admin-shell-has-sidebar,
+.admin-layout-content {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-workspace,
+.admin-layout-content {
+  transform: none;
+  perspective: none;
+}
+.admin-layout-content {
+  width: 100%;
+  margin-inline: 0;
+}
+.admin-layout-content > main {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.admin-layout-content main :is(section,article,header,footer,form,fieldset,div) {
+  min-width: 0;
+}
+.admin-layout-content :is(img,video,canvas,svg) {
+  max-width: 100%;
+}
+.admin-layout-content :is(input,select,textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-layout-content .overflow-x-auto,
+.admin-layout-content .overflow-x-scroll {
+  width: 100%;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-layout-content table {
+  max-width: 100%;
+}
+@media (min-width: 1024px) {
+  .admin-shell-has-sidebar .admin-layout-content {
+    width: 100%;
+    max-width: none;
+    padding-left: 264px;
+  }
+  .admin-global-sidebar {
+    width: 264px;
+    max-width: 264px;
+    height: 100vh;
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1023px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .admin-premium-shell,
+  .admin-workspace,
+  .admin-shell-has-sidebar,
+  .admin-layout-content {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    transform: none;
+  }
+  .admin-layout-content {
+    overflow-x: clip;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+  .admin-layout-content > main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+  }
+  .admin-global-mobile-nav {
+    width: 100%;
+    max-width: 100%;
+  }
+  .admin-mobile-bottom-nav {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .admin-layout-content main :is(h1,h2,h3,h4,p,small,strong,label,button,a) {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 639px) {
+  .admin-layout-content main :is(.max-w-7xl,.max-w-6xl,.max-w-5xl,.max-w-4xl,.max-w-3xl) {
+    max-width: 100%;
+  }
+  .admin-layout-content main :is(button,a,[role="button"]) {
+    touch-action: manipulation;
+  }
+  .admin-layout-content main :is(input,select,textarea) {
+    font-size: 16px;
+  }
+}
