@@ -210,7 +210,8 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(href + "/");
-  const moreIsActive = !isActive("/admin") && !isActive("/admin/orders") && !isActive("/admin/products");
+  const primaryMobilePaths = ["/admin", "/admin/orders", "/admin/products", "/admin/inventory", "/admin/finance", "/admin/manual-sales", "/admin/promotions", "/admin/affiliate-manager", "/admin/activities"];
+  const moreIsActive = !primaryMobilePaths.some(isActive);
 
   const openMobileMenu = () => {
     setMenuSearch("");
@@ -272,7 +273,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                   <button type="button" className={expanded ? "admin-global-group-toggle is-expanded" : "admin-global-group-toggle"}
                     aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
                     <span className="admin-global-group-icon"><group.icon size={16}/></span>
-                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>{group.items.length + (group.items.length === 1 ? " section" : " sections")}</small></span>
+                    <span className="admin-global-group-copy"><strong>{group.label}</strong><small>{group.items.length} {group.items.length === 1 ? "tool" : "tools"}</small></span>
                     <ChevronDown size={16} className="admin-global-group-chevron"/>
                   </button>
                   {expanded && renderGroupLinks(group)}
