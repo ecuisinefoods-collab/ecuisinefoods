@@ -4,9 +4,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import {
-  Activity, BarChart3, ChevronRight, CircleDollarSign,
-  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Truck, Users, Wallet,
-  Receipt, TicketPercent, Handshake,
+  Activity, ChevronRight, CircleDollarSign,
+  LogOut, Megaphone, Package, ShieldCheck, ShoppingBag, Users, Wallet, Receipt,
 } from "lucide-react";
 
 type AdminProfile = {
@@ -77,7 +76,9 @@ export default function AdminPage() {
       if (period === "30d") { since.setDate(since.getDate() - 29); since.setHours(0, 0, 0, 0); }
     }
     const orderSince = since?.toISOString() ?? null;
-    const financeSince = since?.toISOString().slice(0, 10) ?? null;
+    const financeSince = since
+      ? [since.getFullYear(), String(since.getMonth() + 1).padStart(2, "0"), String(since.getDate()).padStart(2, "0")].join("-")
+      : null;
 
     const productPromise = supabase.from("products").select("id", { count: "exact", head: true });
     const orderPromise = canViewOrders ? (async () => {
@@ -87,7 +88,7 @@ export default function AdminPage() {
       if (orderSince) {
         recentQuery = recentQuery.gte("created_at", orderSince);
         countQuery = countQuery.gte("created_at", orderSince);
-        completedQuery = completedQuery.gte("created_at", orderSince);
+        completedQuery = completedQuery.gte("updated_at", orderSince);
       }
       const [recent, count, completed, newCount] = await Promise.all([
         recentQuery,
@@ -104,7 +105,12 @@ export default function AdminPage() {
     })() : Promise.resolve({ orders: [] as Order[], count: 0, fulfilledValue: 0, newOrders: 0 });
     const financePromise = canViewFinance ? (async () => {
       let financeQuery = supabase.from("financial_transactions").select("transaction_type,amount").eq("status", "posted").limit(5000);
-      if (financeSince) financeQuery = financeQuery.gte("transaction_date", financeSince);
+      if (financeSince) {
+        financeQuery = financeQuery.gte("transaction_date", financeSince);
+        const today = new Date();
+        const todayDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+        financeQuery = financeQuery.lte("transaction_date", todayDate);
+      }
       const [posted, pending] = await Promise.all([
         financeQuery,
         admin.role === "owner"
@@ -234,8 +240,8 @@ export default function AdminPage() {
 
   const workspaceCards = [
     { label: "Sales & fulfilment", description: "Orders, offline sales, delivery, pickup and checkout.", href: "/admin/orders", icon: ShoppingBag, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
-    { label: "Products & supply", description: "Product catalogue, pack sizes, inventory and production.", href: "/admin/products", icon: Package, roles: ["owner", "store_manager", "analyst"] },
-    { label: "Growth & brand", description: "Campaigns, storefront presentation and the affiliate programme.", href: "/admin/promotions", icon: Megaphone, roles: ["owner", "store_manager", "marketing_manager"] },
+    { label: "Products & supply", description: "Product catalogue, pack sizes, inventory and production.", href: profile.role === "analyst" ? "/admin/inventory" : "/admin/products", icon: Package, roles: ["owner", "store_manager", "analyst"] },
+    { label: "Growth & brand", description: "Campaigns, storefront presentation and the affiliate programme.", href: profile.role === "store_manager" ? "/admin/storefront" : "/admin/promotions", icon: Megaphone, roles: ["owner", "store_manager", "marketing_manager"] },
     { label: "Finance & insights", description: "Financial records, performance reporting and business controls.", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },
     { label: "People & system", description: "Staff activity, permissions and business support tools.", href: "/admin/activities", icon: Users, roles: ["owner", "store_manager", "finance_officer", "marketing_manager", "order_officer", "analyst", "affiliate_manager"] },
   ];
