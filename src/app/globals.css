@@ -3459,3 +3459,32 @@ html, body {
   outline: none !important;
   box-shadow: none !important;
 }
+
+
+/* Affiliate registration form: keep the applicant details panel consistently charcoal/black. */
+.affiliate-registration-page .affiliate-form-card,
+.affiliate-registration-page .affiliate-form-card .affiliate-form-details-heading,
+.affiliate-registration-page .affiliate-form-card input,
+.affiliate-registration-page .affiliate-form-card select,
+.affiliate-registration-page .affiliate-form-card textarea {
+  background-color: #000 !important;
+  color: #fff !important;
+  color-scheme: dark;
+}
+.affiliate-registration-page .affiliate-form-card {
+  border-color: #343434 !important;
+}
+.affiliate-registration-page .affiliate-form-card label {
+  color: #f2f2f2 !important;
+}
+.affiliate-registration-page .affiliate-form-card input::placeholder,
+.affiliate-registration-page .affiliate-form-card textarea::placeholder {
+  color: #a8a8a8 !important;
+  opacity: 1 !important;
+}
+.affiliate-registration-page .affiliate-form-card input:focus,
+.affiliate-registration-page .affiliate-form-card select:focus,
+.affiliate-registration-page .affiliate-form-card textarea:focus {
+  border-color: #a0a0a0 !important;
+  outline: none !important;
+}
