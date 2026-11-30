@@ -173,21 +173,24 @@ export default function AffiliateManagerDashboard(){
     <div className="overflow-x-auto">
      <table className="w-full table-fixed border-collapse text-left text-xs">
       <thead className="bg-[#f7f9f5]"><tr className="border-b text-[8px] uppercase tracking-wider text-[#89968a] sm:text-[9px]">
-       <th className="w-[48px] px-2 py-3 sm:w-[64px] sm:px-3">Rank</th>
-       <th className="px-2 py-3 sm:px-3">Affiliate</th>
-       <th className="w-[66px] px-1.5 py-3 text-center sm:w-[90px] sm:px-3">Activity</th>
+       <th className="w-[42px] px-1.5 py-3 sm:w-[64px] sm:px-3">Rank</th>
+       <th className="px-1.5 py-3 sm:px-3">Affiliate</th>
+       <th className="w-[54px] px-1 py-3 text-center sm:w-[90px] sm:px-3">Activity</th>
+       <th className="w-[58px] px-1 py-3 text-center sm:w-[96px] sm:px-3">Sales</th>
        <th className="hidden w-[112px] px-3 py-3 text-center sm:table-cell">New affiliates</th>
-       <th className="hidden w-[96px] px-3 py-3 text-center sm:table-cell">Sales</th>
-       <th className="w-[72px] px-2 py-3 text-right sm:w-[96px] sm:px-3">Points</th>
+       <th className="w-[70px] px-1.5 py-3 text-right sm:w-[96px] sm:px-3">Total points</th>
       </tr></thead>
-      <tbody className="divide-y divide-[#edf1e9]">{pointsRows.map(row=><tr key={row.member_id}>
-       <td className="px-2 py-3 text-[10px] font-black text-[#315b43] sm:px-3 sm:text-xs">#{row.rank_position}</td>
-       <td className="truncate px-2 py-3 text-[10px] font-bold sm:px-3 sm:text-xs">{row.display_name}</td>
-       <td className="px-1.5 py-3 text-center text-[10px] sm:px-3 sm:text-xs">{row.activity_count}</td>
+      <tbody className="divide-y divide-[#edf1e9]">{pointsRows.map(row=>{
+       const rankMedal=row.rank_position===1?"🥇":row.rank_position===2?"🥈":row.rank_position===3?"🥉":null;
+       return <tr key={row.member_id}>
+       <td className="px-1.5 py-3 text-center text-[10px] font-black text-[#315b43] sm:px-3 sm:text-xs">{rankMedal?<span role="img" aria-label={row.rank_position===1?"Gold medal, first place":row.rank_position===2?"Silver medal, second place":"Bronze medal, third place"} title={row.rank_position===1?"1st place":row.rank_position===2?"2nd place":"3rd place"} className="text-base">{rankMedal}</span>:"#"+row.rank_position}</td>
+       <td className="truncate px-1.5 py-3 text-[9px] font-bold sm:px-3 sm:text-xs">{row.display_name}</td>
+       <td className="px-1 py-3 text-center text-[9px] sm:px-3 sm:text-xs">{row.activity_count}</td>
+       <td className="px-1 py-3 text-center text-[9px] font-semibold sm:px-3 sm:text-xs">{row.approved_sales_count}</td>
        <td className="hidden px-3 py-3 text-center sm:table-cell">{row.referral_count}</td>
-       <td className="hidden px-3 py-3 text-center sm:table-cell">{row.approved_sales_count}</td>
-       <td className="px-2 py-3 text-right text-[10px] font-black tabular-nums sm:px-3 sm:text-xs">{row.points_total}</td>
-      </tr>)}</tbody>
+       <td className="px-1.5 py-3 text-right text-[9px] font-black tabular-nums sm:px-3 sm:text-xs">{row.points_total}</td>
+      </tr>;
+      })}</tbody>
      </table>
     </div>
    </div>
