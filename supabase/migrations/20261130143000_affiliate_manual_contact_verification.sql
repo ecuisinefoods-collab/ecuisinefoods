@@ -97,6 +97,7 @@ begin
     or v_application.status <> 'approved'
     or v_application.contact_verified_at is null
     or v_application.contact_verified_by is null
+    or v_application.contact_verification_method is null
     or v_application.contact_verification_method not in ('phone','whatsapp')
     or v_application.responsibilities_accepted is distinct from true
     or v_application.responsibilities_version is null
