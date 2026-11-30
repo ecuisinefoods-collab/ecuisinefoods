@@ -56,7 +56,7 @@ declare
 begin
   insert into auth.users(id,email,email_confirmed_at) values
     (v_owner,'manual-onboarding-owner@example.invalid',now()),
-    (v_applicant,'manual-onboarding-applicant@example.invalid',now());
+    (v_applicant,'manual-onboarding-applicant@example.invalid',null);
 
   insert into public.admin_profiles(user_id,role,is_active)
   values(v_owner,'owner',true);
@@ -88,6 +88,23 @@ begin
       contact_verified_by=v_owner,
       contact_verification_method='whatsapp'
   where id=v_application;
+
+  begin
+    insert into public.affiliate_program_members(
+      user_id,application_id,affiliate_code,affiliate_model,level,status,programme_start_date,created_by
+    ) values (
+      v_applicant,v_application,'ECF-MANUAL-UNCONFIRMED','both','beginner','active',current_date,v_owner
+    );
+  exception when others then
+    v_error := null;
+    get stacked diagnostics v_error = message_text;
+  end;
+
+  if coalesce(v_error,'') not like 'The affiliate sign-in account must complete secure activation%' then
+    raise exception 'An unconfirmed Auth account was allowed to receive affiliate membership. Error: %',v_error;
+  end if;
+
+  update auth.users set email_confirmed_at=now() where id=v_applicant;
 
   insert into public.affiliate_program_members(
     user_id,application_id,affiliate_code,affiliate_model,level,status,programme_start_date,created_by
