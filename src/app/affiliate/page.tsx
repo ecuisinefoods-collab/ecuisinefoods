@@ -85,6 +85,7 @@ type Payout = {
   account_number: string;
   updated_at: string;
 } | null;
+type WorkspaceSection = "overview" | "sales" | "referrals" | "recruit" | "community" | "payout" | "guidelines" | "account";
 type ReferralSummary = {
   referral_clicks: number;
   attributed_customers: number;
@@ -124,6 +125,9 @@ export default function AffiliatePortalPage() {
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
   const [affiliateMaintenance, setAffiliateMaintenance] = useState<{ enabled: boolean; message: string }>({ enabled: false, message: "The affiliate portal is temporarily under maintenance. Please check back soon." });
   const [monthCountdown, setMonthCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [countdownSoundEnabled, setCountdownSoundEnabled] = useState(false);
+  const countdownAudioRef = useRef<AudioContext | null>(null);
+  const lastCountdownBeepRef = useRef<number | null>(null);
   const [complianceActions, setComplianceActions] = useState<ComplianceAction[]>([]);
   const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
   const [recruitmentReferralCount, setRecruitmentReferralCount] = useState(0);
@@ -136,7 +140,7 @@ export default function AffiliatePortalPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "sales" | "referrals" | "recruit" | "community" | "payout" | "guidelines" | "account">("overview");
+  const [activeSection, setActiveSection] = useState<WorkspaceSection>("overview");
   const [showDeactivateConfirmation, setShowDeactivateConfirmation] = useState(false);
   const [showReactivateConfirmation, setShowReactivateConfirmation] = useState(false);
 
@@ -401,6 +405,23 @@ export default function AffiliatePortalPage() {
       const monthEnd = Date.UTC(year, month, 1) - 60 * 60 * 1000 - 1;
       const remaining = Math.max(0, monthEnd - Date.now());
       const totalSeconds = Math.floor(remaining / 1000);
+      if (countdownSoundEnabled && totalSeconds > 0 && totalSeconds <= 60 && lastCountdownBeepRef.current !== totalSeconds) {
+        lastCountdownBeepRef.current = totalSeconds;
+        const audio = countdownAudioRef.current;
+        if (audio && audio.state === "running") {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = 880;
+          gain.gain.setValueAtTime(0.0001, audio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.13);
+          oscillator.connect(gain);
+          gain.connect(audio.destination);
+          oscillator.start();
+          oscillator.stop(audio.currentTime + 0.14);
+        }
+      }
       setMonthCountdown({
         days: Math.floor(totalSeconds / 86400),
         hours: Math.floor((totalSeconds % 86400) / 3600),
@@ -411,6 +432,17 @@ export default function AffiliatePortalPage() {
     updateCountdown();
     const interval = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(interval);
+  }, [countdownSoundEnabled]);
+
+  useEffect(() => {
+    const syncSectionFromUrl = () => {
+      const requested = new URLSearchParams(window.location.search).get("view");
+      const allowed: WorkspaceSection[] = ["overview", "sales", "referrals", "recruit", "community", "payout", "guidelines", "account"];
+      setActiveSection(allowed.includes(requested as WorkspaceSection) ? requested as WorkspaceSection : "overview");
+    };
+    syncSectionFromUrl();
+    window.addEventListener("popstate", syncSectionFromUrl);
+    return () => window.removeEventListener("popstate", syncSectionFromUrl);
   }, []);
 
   useEffect(() => {
@@ -498,6 +530,13 @@ export default function AffiliatePortalPage() {
       setError("Choose a confirmed stock source and upload the customer payment receipt.");
       return;
     }
+    const receiptExtension = receiptFile.name.split(".").pop()?.toLowerCase() || "";
+    const isSupportedReceipt = receiptFile.type.startsWith("image/") || receiptFile.type === "application/pdf" ||
+      ["jpg", "jpeg", "png", "webp", "heic", "heif", "avif", "gif", "pdf"].includes(receiptExtension);
+    if (!isSupportedReceipt) {
+      setError("Upload a screenshot, image or PDF receipt.");
+      return;
+    }
     if (receiptFile.size > 10 * 1024 * 1024) {
       setError("The payment receipt must be 10 MB or smaller.");
       return;
@@ -516,10 +555,10 @@ export default function AffiliatePortalPage() {
     const evidencePath = session.user.id + "/" + Date.now() + "-" + safeName;
     const { error: uploadError } = await supabase.storage
       .from("affiliate-sale-evidence")
-      .upload(evidencePath, receiptFile, { upsert: false, contentType: receiptFile.type });
+      .upload(evidencePath, receiptFile, { upsert: false, contentType: receiptFile.type || "application/octet-stream" });
 
     if (uploadError) {
-      setError("Receipt upload failed. Use a JPG, PNG, WEBP or PDF file up to 10 MB.");
+      setError("Receipt upload failed: " + uploadError.message + ". Please try again with an image or PDF under 10 MB.");
       setBusy(false);
       return;
     }
@@ -553,8 +592,30 @@ export default function AffiliatePortalPage() {
     if (receiptInputRef.current) receiptInputRef.current.value = "";
     await load();
     setNotice("Your product sale has been submitted for management verification.");
-    setActiveSection("sales");
+    openWorkspaceSection("sales");
     setBusy(false);
+  }
+
+  function openWorkspaceSection(section: WorkspaceSection) {
+    window.history.pushState({}, "", section === "overview" ? "/affiliate" : "/affiliate?view=" + section);
+    setActiveSection(section);
+    setError("");
+    setNotice("");
+    setShowDeactivateConfirmation(false);
+    setShowReactivateConfirmation(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggleCountdownSound() {
+    if (!countdownSoundEnabled) {
+      const AudioContextConstructor = window.AudioContext;
+      if (AudioContextConstructor) {
+        countdownAudioRef.current = countdownAudioRef.current || new AudioContextConstructor();
+        void countdownAudioRef.current.resume();
+      }
+      lastCountdownBeepRef.current = null;
+    }
+    setCountdownSoundEnabled(value => !value);
   }
 
   async function signOut() {
@@ -562,6 +623,8 @@ export default function AffiliatePortalPage() {
     signInAttemptedRef.current = false;
     setMember(null);
     setApplicant(null);
+    window.history.replaceState({}, "", "/affiliate");
+    setActiveSection("overview");
     setSales([]);
     setLeaderboard([]);
     setNotice("You have signed out.");
@@ -869,15 +932,15 @@ export default function AffiliatePortalPage() {
           </div>
         </header>
 
-        <section className="mt-4 rounded-2xl border border-[#292929] bg-[#090909] p-3 sm:p-4" aria-label="Affiliate dashboard sections">
+        {activeSection === "overview" && <section className="mt-4 rounded-2xl border border-[#292929] bg-[#090909] p-3 sm:p-5" aria-label="Affiliate workspace sections">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
               <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Your workspace</p>
-              <p className="mt-1 text-[10px] text-[#888]">Choose a section to continue.</p>
+              <p className="mt-1 text-[10px] leading-5 text-[#888]">Open a workspace area. Each section has its own focused page.</p>
             </div>
             <span className="rounded-full border border-[#333] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider text-[#aaa]">Member portal</span>
           </div>
-          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          <nav className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {([
               { id: "overview", title: "Overview", detail: "Points & leaderboard", icon: LayoutDashboard },
               { id: "sales", title: "Record a sale", detail: "Submit a paid sale", icon: ClipboardList },
@@ -889,23 +952,25 @@ export default function AffiliatePortalPage() {
               { id: "account", title: "Account settings", detail: "Membership & access", icon: Settings },
             ] as const).map(item => {
               const Icon = item.icon;
-              const selected = activeSection === item.id;
               return (
-                <button key={item.id} type="button" aria-pressed={selected}
-                  onClick={() => { setActiveSection(item.id); setError(""); setNotice(""); setShowDeactivateConfirmation(false); }}
-                  className={"affiliate-section-tile flex min-h-[76px] items-center gap-2.5 rounded-xl border px-3 py-3 text-left transition-colors " + (selected
-                    ? "border-white bg-[#1a1a1a] text-white"
-                    : "border-[#292929] bg-[#101010] text-[#bcbcbc] hover:border-[#555] hover:bg-[#151515]")}>
-                  <span className={"grid h-9 w-9 shrink-0 place-items-center rounded-lg " + (selected ? "bg-white text-black" : "bg-[#202020] text-[#b69b61]")}><Icon size={16}/></span>
+                <button key={item.id} type="button"
+                  onClick={() => openWorkspaceSection(item.id)}
+                  className="affiliate-section-tile group flex min-h-[68px] items-center gap-3 rounded-xl border border-[#292929] bg-[#101010] px-3.5 py-3 text-left transition-colors hover:border-[#76613b] hover:bg-[#15130e]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#202020] text-[#c5aa6d] group-hover:bg-[#c5aa6d] group-hover:text-[#090909]"><Icon size={17}/></span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[10px] font-black">{item.title}</span>
-                    <span className="mt-1 block truncate text-[8px] text-[#888]">{item.detail}</span>
+                    <span className="block truncate text-[11px] font-black">{item.title}</span>
+                    <span className="mt-1 block truncate text-[9px] text-[#888]">{item.detail}</span>
                   </span>
                 </button>
               );
             })}
           </nav>
-        </section>
+        </section>}
+        {activeSection !== "overview" && (
+          <button type="button" onClick={() => openWorkspaceSection("overview")} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#383838] bg-[#101010] px-3.5 text-[10px] font-bold text-[#e5e5e5] transition hover:border-[#b69b61] hover:bg-[#17140e]">
+            <span aria-hidden="true">←</span> Return to workspace
+          </button>
+        )}
 
         {error && <p role="alert" className="mt-3 rounded-xl border border-[#713b3b] bg-[#190b0b] px-3 py-2.5 text-[11px] leading-5 text-[#ffcaca]">{error}</p>}
         {notice && <p role="status" className="mt-3 rounded-xl border border-[#315a3d] bg-[#0b170e] px-3 py-2.5 text-[11px] leading-5 text-[#d5f0da]">{notice}</p>}
@@ -918,9 +983,12 @@ export default function AffiliatePortalPage() {
                 <h1 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">Affiliate leaderboard</h1>
                 <p className="mt-1 text-[10px] text-[#999]">{monthLabel()} · Highest points at month-end leads the ranking.</p>
               </div>
-              <div className="rounded-xl border border-[#413724] bg-[#100e09] px-3 py-2 text-right">
-                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Closes at 11:59:59 PM WAT</p>
-                <p className="mt-0.5 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m {monthCountdown.seconds}s</p>
+              <div className="rounded-xl border border-[#413724] bg-[#100e09] px-3 py-2.5 text-right">
+                <p className="text-[8px] font-black uppercase tracking-[.16em] text-[#c4a86b]">Competition closes · 11:59:59 PM WAT</p>
+                <p className="mt-1 whitespace-nowrap text-base font-black tabular-nums text-white">{monthCountdown.days}d {monthCountdown.hours}h {monthCountdown.minutes}m {monthCountdown.seconds}s</p>
+                <button type="button" onClick={toggleCountdownSound} aria-pressed={countdownSoundEnabled} className="mt-2 inline-flex min-h-8 items-center justify-center rounded-full border border-[#55482e] px-3 text-[9px] font-bold text-[#e1c477] transition hover:bg-[#211b10]">
+                  {countdownSoundEnabled ? "Sound on · final-minute beeps" : "Enable final-minute beeps"}
+                </button>
               </div>
             </div>
 
@@ -965,52 +1033,32 @@ export default function AffiliatePortalPage() {
 
             {leaderboard.length ? (
               <>
-                <div className="mt-2 hidden overflow-hidden rounded-xl border border-[#303030] md:block">
-                  <div className="grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] gap-2 bg-[#151515] px-3 py-3 text-[9px] font-black uppercase tracking-wide text-[#aaa]">
-                    <span>Rank</span><span>Affiliate name</span><span className="text-center">Engagements</span><span className="text-center">Affiliate recruits</span><span className="text-center">Pack units</span><span className="text-right">Total points</span>
-                  </div>
-                  {leaderboard.map(row => {
-                    const isYou = row.affiliate_code === member.affiliate_code;
-                    const engagements = row.social_points + row.whatsapp_points + row.community_points;
-                    const referrals = row.recruitment_referrals;
-                    const saleCount = row.approved_units;
-                    return (
-                      <div key={row.affiliate_code} className={"grid grid-cols-[52px_minmax(0,1.7fr)_110px_100px_85px_105px] items-center gap-2 border-t border-[#252525] px-3 py-3 " + (isYou ? "bg-[#17140c]" : "bg-[#080808]")}>
-                        <span className={"text-xs font-black " + (row.rank_position <= 3 ? "text-[#e4c879]" : "text-[#bbb]")}>#{row.rank_position}</span>
-                        <span className="min-w-0"><span className="block truncate text-xs font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span><span className="mt-0.5 block text-[9px] text-[#888]">{row.affiliate_code}</span></span>
-                        <span className="text-center text-xs font-bold text-[#ddd]">{engagements}</span>
-                        <span className="text-center text-xs font-bold text-[#ddd]">{referrals}</span>
-                        <span className="text-center text-xs font-bold text-[#ddd]">{saleCount}</span>
-                        <span className="text-right text-sm font-black tabular-nums text-[#e3c477]">{row.points_total}</span>
-                      </div>
-                    );
-                  })}
+                <div className="mt-3 overflow-x-auto rounded-xl border border-[#343434] bg-[#090909]">
+                  <table className="w-full min-w-[620px] border-collapse text-left">
+                    <thead className="bg-[#171717]">
+                      <tr className="text-[9px] font-black uppercase tracking-[.1em] text-[#aaa]">
+                        <th className="px-3 py-3">Rank</th><th className="px-3 py-3">Affiliate</th><th className="px-3 py-3 text-center">Engagements</th><th className="px-3 py-3 text-center">New affiliates</th><th className="px-3 py-3 text-center">Pack units</th><th className="px-3 py-3 text-right">Points</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {leaderboard.map(row => {
+                        const isYou = row.affiliate_code === member.affiliate_code;
+                        const engagements = row.social_points + row.whatsapp_points + row.community_points;
+                        return (
+                          <tr key={row.affiliate_code} className={"border-t border-[#292929] transition-colors " + (isYou ? "bg-[#19150c]" : "hover:bg-[#111]")}>
+                            <td className="px-3 py-3 text-xs font-black text-[#d9bd78]">#{row.rank_position}</td>
+                            <td className="max-w-[220px] px-3 py-3"><span className="block truncate text-[11px] font-bold text-white">{row.display_name}{isYou ? " · You" : ""}</span><span className="mt-0.5 block text-[9px] text-[#858585]">{row.affiliate_code}</span></td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{engagements}</td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.recruitment_referrals}</td>
+                            <td className="px-3 py-3 text-center text-xs font-semibold text-[#ddd]">{row.approved_units}</td>
+                            <td className="px-3 py-3 text-right text-sm font-black tabular-nums text-[#e3c477]">{row.points_total}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-
-                <div className="mt-2 space-y-2 md:hidden">
-                  {leaderboard.map(row => {
-                    const isYou = row.affiliate_code === member.affiliate_code;
-                    const engagements = row.social_points + row.whatsapp_points + row.community_points;
-                    const referrals = row.recruitment_referrals;
-                    const saleCount = row.approved_units;
-                    return (
-                      <article key={row.affiliate_code} className={"rounded-xl border p-3 " + (isYou ? "border-[#8a713e] bg-[#11100b]" : "border-[#303030] bg-[#0a0a0a]")}>
-                        <div className="flex min-w-0 items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#202020] text-[10px] font-black text-[#e1c477]">#{row.rank_position}</span>
-                            <div className="min-w-0"><p className="truncate text-[11px] font-black text-white">{row.display_name}{isYou ? " · You" : ""}</p><p className="text-[8px] text-[#888]">{row.affiliate_code}</p></div>
-                          </div>
-                          <p className="shrink-0 text-sm font-black tabular-nums text-[#e3c477]">{row.points_total} <span className="text-[8px] text-[#aaa]">pts</span></p>
-                        </div>
-                        <div className="mt-2 grid grid-cols-3 divide-x divide-[#333] rounded-lg bg-[#111] py-2">
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Engagements</p><p className="mt-0.5 text-xs font-black text-white">{engagements}</p></div>
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Affiliate recruits</p><p className="mt-0.5 text-xs font-black text-white">{referrals}</p></div>
-                          <div className="px-2 text-center"><p className="text-[8px] text-[#888]">Pack units</p><p className="mt-0.5 text-xs font-black text-white">{saleCount}</p></div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+                <p className="mt-2 text-right text-[9px] text-[#777]">Swipe horizontally to view all columns on smaller screens.</p>
               </>
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-[#343434] p-5 text-center text-[10px] text-[#999]">No qualifying activity has been recorded for this month yet.</p>
@@ -1064,8 +1112,8 @@ export default function AffiliatePortalPage() {
               )}
 
               <label className="block text-[10px] font-bold text-[#ddd]">Customer payment receipt
-                <input ref={receiptInputRef} required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#444] bg-black px-2 py-2 text-[10px] text-[#ccc] file:mr-2 file:rounded-md file:border-0 file:bg-[#242424] file:px-2 file:py-1.5 file:text-[10px] file:font-bold file:text-white"/>
-                <span className="mt-1 block text-[9px] font-normal text-[#888]">JPG, PNG, WEBP or PDF · Maximum 10 MB</span>
+                <input ref={receiptInputRef} required type="file" accept="image/*,.pdf,application/pdf" onChange={event => setReceiptFile(event.target.files?.[0] || null)} className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#444] bg-black px-2 py-2 text-[10px] text-[#ccc] file:mr-2 file:rounded-md file:border-0 file:bg-[#242424] file:px-2 file:py-1.5 file:text-[10px] file:font-bold file:text-white"/>
+                <span className="mt-1 block text-[9px] font-normal text-[#888]">Phone screenshots and image files (including HEIC/HEIF) or PDF · Maximum 10 MB</span>
               </label>
               <p className="rounded-lg bg-[#141414] px-3 py-2 text-[9px] leading-5 text-[#aaa]">Your sale will remain pending until the team verifies the receipt and stock source. Approved, paid sales earn 3 points per kilogram sold (500g = 1.5 points).</p>
               <button disabled={busy || !selected || !stockSources.length} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-40">
