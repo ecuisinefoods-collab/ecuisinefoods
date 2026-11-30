@@ -15,18 +15,27 @@ export async function POST(request: NextRequest) {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !publishableKey || !serviceKey) return NextResponse.json({ error: "Server authentication is not configured. Please contact the site administrator." }, { status: 503 });
 
-    const publicClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    // Bind the caller's JWT to this request-scoped client. This makes the
+    // permission lookup run under the same authenticated identity and RLS
+    // context that the admin dashboard uses, instead of depending on the
+    // server-side service key to read the administrator's profile.
+    const requestClient = createClient(url, publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } }
+    });
     const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: authData, error: authError } = await publicClient.auth.getUser(accessToken);
+    const { data: authData, error: authError } = await requestClient.auth.getUser(accessToken);
     if (authError || !authData.user) return NextResponse.json({ error: "Your administrator session has expired. Please sign in again." }, { status: 401 });
 
-    const { data: profile, error: profileError } = await adminClient
+    // This is the same owner-profile check used by /admin/affiliates, now
+    // evaluated with the caller's verified Supabase session.
+    const { data: profile, error: profileError } = await requestClient
       .from("admin_profiles")
       .select("role,is_active")
       .eq("user_id", authData.user.id)
       .maybeSingle();
     if (profileError) {
-      return NextResponse.json({ error: "We could not verify this administrator's permissions. Please refresh the page and try again." }, { status: 503 });
+      return NextResponse.json({ error: "We could not verify your administrator profile with this session. Please sign out, sign back in, and retry." }, { status: 503 });
     }
     if (!profile) {
       const signedInAs = authData.user.email ? " (" + authData.user.email + ")" : "";
