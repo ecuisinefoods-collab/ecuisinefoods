@@ -3488,3 +3488,34 @@ html, body {
   border-color: #a0a0a0 !important;
   outline: none !important;
 }
+
+
+/* Checkout order summary: charcoal panel with high-contrast text, as requested. */
+.ec-checkout-page .ec-checkout-summary {
+  background: #000 !important;
+  border-color: #303030 !important;
+  color: #fff !important;
+}
+.ec-checkout-page .ec-checkout-summary h2,
+.ec-checkout-page .ec-checkout-summary b,
+.ec-checkout-page .ec-checkout-summary strong {
+  color: #fff !important;
+}
+.ec-checkout-page .ec-checkout-summary p,
+.ec-checkout-page .ec-checkout-summary small,
+.ec-checkout-page .ec-checkout-summary span {
+  color: #d0d0d0;
+}
+.ec-checkout-page .ec-checkout-summary > div:first-child span {
+  background: #242424 !important;
+  color: #f0f0f0 !important;
+}
+.ec-checkout-page .ec-checkout-summary .border-t {
+  border-color: #383838 !important;
+}
+.ec-checkout-page .ec-checkout-summary .text-\\[\\#16834a\\] {
+  color: #8ed6a5 !important;
+}
+.ec-checkout-page .ec-checkout-summary .text-\\[\\#245b42\\] {
+  color: #a7d8b4 !important;
+}
