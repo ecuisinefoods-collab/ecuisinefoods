@@ -952,7 +952,6 @@ export default function AffiliatePortalPage() {
               { id: "account", title: "Account settings", detail: "Membership & access", icon: Settings },
             ] as const).map(item => {
               const Icon = item.icon;
-              const selected = activeSection === item.id;
               return (
                 <button key={item.id} type="button" aria-pressed={selected}
                   onClick={() => openWorkspaceSection(item.id)}
