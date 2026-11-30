@@ -93,8 +93,9 @@ export default function AffiliateRegistrationsPage() {
   async function verifyAndIssueLink(item:Application){
     if(!supabase)return;
     setSaving(item.id);setError("");setNotice("");
-    const {data:{session}}=await supabase.auth.getSession();
-    if(!session){setError("Your administrator session has expired. Please sign in again.");setSaving("");return;}
+    const {data:refreshed,error:refreshError}=await supabase.auth.refreshSession();
+    const session=refreshed.session;
+    if(refreshError||!session){setError("Your administrator session could not be refreshed. Please sign out of the admin dashboard, sign in again with ecuisinefoods@gmail.com, and retry.");setSaving("");return;}
     try{
       const response=await fetch("/api/admin/affiliates/verify",{
         method:"POST",
