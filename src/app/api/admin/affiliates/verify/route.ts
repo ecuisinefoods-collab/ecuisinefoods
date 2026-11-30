@@ -64,6 +64,14 @@ export async function POST(request: NextRequest) {
     });
     if (tokenError) return NextResponse.json({ error: "Contact verification was recorded, but the activation link could not be generated. Please try again." }, { status: 500 });
 
+    await adminClient.from("affiliate_program_audit_log").insert({
+      actor_user_id: authData.user.id,
+      entity_type: "affiliate_application",
+      entity_id: applicationId,
+      action: "contact_verified_and_activation_link_issued",
+      after_data: { verification_method: method, verified_at: new Date().toISOString(), activation_expires_at: expiresAt }
+    });
+
     const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
     return NextResponse.json({
       activationUrl: origin.replace(/\/$/, "") + "/affiliates/activate?token=" + encodeURIComponent(rawToken),
