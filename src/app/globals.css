@@ -4255,3 +4255,48 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .admin-order-alert { animation: none !important; }
 }
+
+
+/* Keep working controls and status chips monochrome across every admin module. */
+.admin-workspace .admin-layout-content main [class*="text-[#"]:not([class*="text-white"]) {
+  color: #42484e !important;
+}
+.admin-workspace .admin-layout-content main [class*="border-[#"] {
+  border-color: #dfe2e5 !important;
+}
+.admin-workspace .admin-layout-content main :is(div,article,section,span,p)[class*="bg-[#"] {
+  background-color: #f2f3f5 !important;
+}
+.admin-workspace .admin-layout-content main button[class*="bg-[#"]:not([class*="bg-white"]) {
+  border-color: #111315 !important;
+  background: linear-gradient(135deg,#30353a,#090a0b) !important;
+  color: #fff !important;
+}
+.admin-workspace .admin-layout-content main [class*="bg-[#e"],
+.admin-workspace .admin-layout-content main [class*="bg-[#f"] {
+  border-color: #dfe2e5 !important;
+}
+.admin-workspace .admin-layout-content main [class*="text-[#a"],
+.admin-workspace .admin-layout-content main [class*="text-[#b"],
+.admin-workspace .admin-layout-content main [class*="text-[#c"],
+.admin-workspace .admin-layout-content main [class*="text-[#d"],
+.admin-workspace .admin-layout-content main [class*="text-[#e"] {
+  color: #5b6269 !important;
+}
+.admin-workspace .admin-layout-content main [class*="bg-[#"] [class*="text-[#"] {
+  color: #4b5259 !important;
+}
+.admin-products-page .admin-product-pack-count {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d8dce0;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: #f2f3f5;
+  color: #353a40;
+  font-size: 9px;
+  font-weight: 800;
+}
+@media (max-width: 767px) {
+  .admin-products-mobile-tabs { top: 60px; }
+}
