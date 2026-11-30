@@ -176,6 +176,7 @@ export function AffiliateProgrammeApplicationForm() {
                   <input type="password" autoComplete="current-password" value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-[#414141] !bg-black px-3 py-2.5 text-xs font-normal !text-white outline-none placeholder:!text-[#bdbdbd]" style={{backgroundColor:"#000",color:"#fff",colorScheme:"dark"}} placeholder="Your password"/>
                 </label>
                 <button type="button" onClick={linkExistingAccount} disabled={accountBusy} className="min-h-10 rounded-full border border-[#777] bg-[#222] px-4 text-[11px] font-bold text-white disabled:opacity-50">{accountBusy ? "Signing in…" : "Link account"}</button>
+                <button type="button" onClick={()=>{setShowAccountLink(false);setAccountPassword("");setAccountError("");}} className="min-h-10 rounded-full px-3 text-[10px] font-semibold text-[#aaa] hover:text-white">Cancel</button>
               </div>
             )}
             {accountError ? <p role="alert" className="mt-2 text-[11px] text-red-300">{accountError}</p> : null}
