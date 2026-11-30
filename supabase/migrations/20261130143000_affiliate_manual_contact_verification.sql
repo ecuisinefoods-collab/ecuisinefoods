@@ -58,4 +58,8 @@ revoke all on function private.affiliate_program_validate_application_referral()
 
 grant insert (referred_by_code) on public.affiliate_program_applications to anon, authenticated;
 
+revoke all on function public.affiliate_program_approve_application(uuid) from public, anon, authenticated;
+revoke all on function private.affiliate_program_approve_application(uuid) from public, anon, authenticated;
+revoke all on function public.affiliate_program_activate_application(uuid, text, date) from public, anon, authenticated;
+
 commit;
