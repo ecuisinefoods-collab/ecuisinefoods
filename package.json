@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --no-lint",
-    "start": "next start",
+    "start": "node scripts/start-render.js",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "lint:affiliate": "eslint src/app/affiliates/page.tsx src/app/affiliate/page.tsx src/app/admin/page.tsx src/app/admin/team/page.tsx src/app/admin/affiliates/page.tsx src/components/affiliate-programme-application-form.tsx src/app/admin/affiliate-sales/page.tsx src/app/admin/affiliate-activation/page.tsx src/app/admin/affiliate-stock/page.tsx src/app/admin/affiliate-manager/page.tsx src/app/admin/affiliate-payouts/page.tsx src/app/admin/affiliate-community/page.tsx src/components/checkout-form.tsx src/components/referral-tracker.tsx",
