@@ -6114,3 +6114,59 @@ body:has(.affiliate-registration-page),
   .admin-order-alert { gap: 8px; padding: 10px; }
   .admin-order-alert a { font-size: 9px; }
 }
+
+
+/* Bring every authenticated admin department into the same monochrome design system. */
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) {
+  background: #f3f4f5 !important;
+  color: #17191b !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) h1,
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) h2,
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) h3 {
+  color: #17191b !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) article,
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) section.rounded-2xl,
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) section.rounded-3xl {
+  border-color: #dce1e5 !important;
+  background-color: #fff !important;
+  box-shadow: 0 5px 18px rgba(18,22,26,.045) !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) input:not([type="checkbox"]):not([type="radio"]),
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) select,
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) textarea {
+  border-color: #cfd5da !important;
+  background-color: #fff !important;
+  color: #17191b !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) a[class*="text-[#42694b]"],
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) a[class*="text-[#245b42]"] {
+  color: #353c42 !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) button[class*="bg-[#245b42]"],
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) button[class*="bg-[#1d4b34]"],
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) a[class*="bg-[#245b42]"],
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) a[class*="bg-[#1d4b34]"] {
+  border-color: #17191b !important;
+  background: linear-gradient(145deg,#25292d,#090a0b) !important;
+  color: #fff !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) table thead {
+  background: #f0f2f4 !important;
+  color: #30373d !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) table th,
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) table td {
+  border-color: #e3e7ea !important;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) [role="alert"] {
+  border: 1px solid #e4b6b6;
+  background: #fff5f5;
+  color: #8e2525;
+}
+.admin-shell-has-sidebar .admin-layout-content .admin-glass-shell:not(.admin-dashboard-root) [role="status"] {
+  border: 1px solid #d2d8de;
+  background: #f7f8f9;
+  color: #31383e;
+}
