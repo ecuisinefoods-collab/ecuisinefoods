@@ -51,7 +51,7 @@ export default function AdminPage() {
     if (profileError || !admin || !admin.is_active) {
       await supabase.auth.signOut();
       setProfile(null);
-      setError("This account does not have active eCuisine admin access.");
+      setError("This account does not have active eCuisinefoods admin access.");
       setLoading(false);
       return;
     }
@@ -202,11 +202,11 @@ export default function AdminPage() {
         <section className="w-full max-w-md rounded-[2rem] border border-[#e4e9df] bg-white p-7 shadow-xl shadow-[#1b3825]/5 sm:p-9">
           <div className="mb-8 flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#1d4b34] text-xl font-black text-white">e</div>
-            <div><p className="text-lg font-extrabold tracking-tight text-[#1b3b2a]">eCuisine Foods</p><p className="text-xs text-[#7b887c]">Business control centre</p></div>
+            <div><p className="text-lg font-extrabold tracking-tight text-[#1b3b2a]">eCuisinefoods</p><p className="text-xs text-[#7b887c]">Business control centre</p></div>
           </div>
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#8b9a85]">Secure administrator access</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#193b2a]">{mode === "signup" ? "Set up your owner access." : "Welcome back."}</h1>
-          <p className="mt-2 text-sm leading-6 text-[#738071]">{mode === "signup" ? "Create the first owner login. Your role activates only after the email address is verified." : "Sign in with your approved admin account to manage the eCuisine business."}</p>
+          <p className="mt-2 text-sm leading-6 text-[#738071]">{mode === "signup" ? "Create the first owner login. Your role activates only after the email address is verified." : "Sign in with your approved admin account to manage the eCuisinefoods business."}</p>
           <form onSubmit={signIn} className="mt-7 space-y-4">
             <label className="block text-xs font-bold text-[#405443]">Admin email<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} readOnly={false} className="mt-2 w-full rounded-xl border border-[#dfe6dc] bg-[#fbfcfa] px-4 py-3 text-sm outline-none focus:border-[#4c805b] read-only:text-[#758574]" /></label>
             <label className="block text-xs font-bold text-[#405443]">Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#dfe6dc] bg-[#fbfcfa] px-4 py-3 text-sm outline-none focus:border-[#4c805b]" /></label>
@@ -267,7 +267,7 @@ export default function AdminPage() {
       <section>
         <header className="admin-topbar-premium sticky top-0 z-10 flex items-center justify-between border-b px-5 py-4 backdrop-blur sm:px-8">
           <div>
-            <p className="admin-topbar-kicker admin-workspace-brandline text-[10px] font-bold uppercase tracking-[.18em]">eCuisine Foods · business workspace</p>
+            <p className="admin-topbar-kicker admin-workspace-brandline text-[10px] font-bold uppercase tracking-[.18em]">eCuisinefoods · business workspace</p>
             <h1 className="admin-topbar-title mt-1 text-lg font-bold">{profile.role === "owner" ? "Founder workspace" : "Department workspace"}</h1>
           </div>
           <div className="flex items-center gap-3">

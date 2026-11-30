@@ -4957,3 +4957,117 @@ html, body {
   color: #b28a43 !important;
   text-shadow: 0 0 5px rgba(178,138,67,.25),-38px 11px 0 rgba(49,92,69,.24),-106px -5px 0 rgba(49,92,69,.18) !important;
 }
+
+
+/* eCuisinefoods admin navigation refinement — left menu control, right-side tools drawer. */
+@media (max-width: 1023px) {
+  .admin-workspace .admin-global-mobile-top {
+    position: relative !important;
+    min-height: 60px !important;
+    padding: 8px 58px !important;
+  }
+  .admin-workspace .admin-global-mobile-menu-button {
+    position: absolute !important;
+    top: 50% !important;
+    left: 12px !important;
+    right: auto !important;
+    z-index: 4 !important;
+    display: grid !important;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    transform: translateY(-50%) !important;
+    border: 1px solid #35435c !important;
+    border-radius: 12px !important;
+    background: linear-gradient(145deg,#111b30,#050a16) !important;
+    color: #f5f7fb !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,.24) !important;
+  }
+  .admin-workspace .admin-global-mobile-menu-button:active {
+    transform: translateY(-50%) scale(.96) !important;
+  }
+  .admin-workspace .admin-global-mobile-actions {
+    position: absolute !important;
+    top: 50% !important;
+    right: 12px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+  }
+  .admin-workspace .admin-mobile-drawer-backdrop {
+    justify-content: flex-end !important;
+  }
+  .admin-workspace .admin-mobile-drawer.admin-more-drawer {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    border-right: 0 !important;
+    border-left: 1px solid #26344d !important;
+    border-radius: 18px 0 0 18px !important;
+    box-shadow: -24px 0 60px rgba(0,0,0,.42) !important;
+    animation: ecuisine-admin-drawer-from-right 220ms cubic-bezier(.2,.75,.25,1) both;
+  }
+}
+@keyframes ecuisine-admin-drawer-from-right {
+  from { transform: translateX(100%); opacity: .88; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Midnight Black is reserved for the complete tools navigation, not the workspace canvas. */
+.admin-workspace .admin-global-sidebar,
+.admin-workspace .admin-mobile-drawer.admin-more-drawer,
+.admin-workspace .admin-more-drawer {
+  background: linear-gradient(145deg,#02040b 0%,#070d1c 52%,#030611 100%) !important;
+  border-color: #1d2940 !important;
+  color: #f2f4f8 !important;
+}
+.admin-workspace .admin-global-sidebar .admin-global-group-toggle,
+.admin-workspace .admin-more-drawer .admin-more-drawer-overview,
+.admin-workspace .admin-more-drawer .admin-more-drawer-group,
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-toggle {
+  border-color: #29364e !important;
+  background: rgba(255,255,255,.045) !important;
+  color: #eef2f8 !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-overview.is-active,
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-toggle.is-expanded,
+.admin-workspace .admin-global-sidebar .admin-global-group-toggle.is-expanded {
+  border-color: #657a9b !important;
+  background: linear-gradient(120deg,#18243b,#0a1120) !important;
+  color: #ffffff !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-links,
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-links nav {
+  border-color: #27344b !important;
+  background: rgba(2,5,13,.82) !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-copy strong,
+.admin-workspace .admin-more-drawer .admin-more-drawer-group-toggle strong,
+.admin-workspace .admin-more-drawer .admin-more-drawer-overview strong {
+  color: #f1f4f9 !important;
+}
+.admin-workspace .admin-more-drawer .admin-more-drawer-eyebrow,
+.admin-workspace .admin-more-drawer .admin-more-drawer-brand-copy small {
+  color: #aebbd1 !important;
+}
+.admin-workspace .admin-more-drawer-brand {
+  display: flex !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 0 !important;
+}
+.admin-workspace .admin-more-drawer-brand-copy {
+  display: flex !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+.admin-workspace .admin-more-drawer-brand-copy strong {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: .005em !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace .admin-mobile-drawer.admin-more-drawer {
+    animation: none !important;
+  }
+}

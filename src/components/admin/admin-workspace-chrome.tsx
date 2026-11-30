@@ -262,7 +262,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
         <>
           <aside className="admin-global-sidebar" aria-label="Admin workspace navigation">
             <Link href="/admin" className="admin-global-brand">
-              <span><strong>eCuisine Foods</strong><small>Business workspace</small></span>
+              <span><strong>eCuisinefoods</strong><small>Business workspace</small></span>
             </Link>
             <div className="admin-global-overview">
               <span className="admin-global-section-label">Workspace</span>
@@ -290,27 +290,27 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
             </div>
             <div className="admin-global-sidebar-footer">
               <span className="admin-global-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
-              <span><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
+              <span><strong>{identity?.display_name || "eCuisinefoods Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
             </div>
           </aside>
 
           <div className="admin-global-mobile-nav">
             <div className="admin-global-mobile-top">
               <Link href="/admin" className="admin-global-mobile-brand">
-                <span className="admin-global-mobile-brand-copy"><strong>eCuisine Admin</strong><small>Business workspace</small></span>
+                <span className="admin-global-mobile-brand-copy"><strong>eCuisinefoods</strong><small>Business workspace</small></span>
               </Link>
+              <button
+                type="button"
+                className="admin-global-mobile-menu-button"
+                aria-label={mobileMenuOpen ? "Close admin navigation" : "Open admin navigation"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="admin-mobile-navigation-drawer"
+                onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}
+              >
+                {mobileMenuOpen ? <X size={19}/> : <Menu size={19}/>}
+              </button>
               <div className="admin-global-mobile-actions">
                 <span className="admin-global-mobile-role">{roleName(identity?.role || "admin")}</span>
-                <button
-                  type="button"
-                  className="admin-global-mobile-menu-button"
-                  aria-label={mobileMenuOpen ? "Close admin navigation" : "Open admin navigation"}
-                  aria-expanded={mobileMenuOpen}
-                  aria-controls="admin-mobile-navigation-drawer"
-                  onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}
-                >
-                  {mobileMenuOpen ? <X size={19}/> : <Menu size={19}/>}
-                </button>
               </div>
             </div>
           </div>
@@ -320,14 +320,13 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                           <aside id="admin-mobile-navigation-drawer" className="admin-mobile-drawer admin-more-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
                             <header className="admin-more-drawer-header">
                               <div className="admin-more-drawer-brand">
-                                <span className="admin-more-drawer-mark">e</span>
-                                <span><small>ECUISINEFOODS</small><strong>Business workspace</strong></span>
+                                <span className="admin-more-drawer-brand-copy"><strong>eCuisinefoods</strong><small>Business workspace</small></span>
                               </div>
                               <button type="button" className="admin-more-drawer-close" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={18}/></button>
                             </header>
                             <div className="admin-more-drawer-profile">
                               <span className="admin-more-drawer-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
-                              <span className="admin-more-drawer-profile-copy"><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")} access</small></span>
+                              <span className="admin-more-drawer-profile-copy"><strong>{identity?.display_name || "eCuisinefoods Admin"}</strong><small>{roleName(identity?.role || "admin")} access</small></span>
                               <span className="admin-more-drawer-secure"><ShieldCheck size={13}/> Secure</span>
                             </div>
                             <label className="admin-mobile-menu-search admin-more-drawer-search">
