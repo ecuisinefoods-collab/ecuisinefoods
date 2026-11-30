@@ -4609,3 +4609,107 @@ html, body {
 .admin-workspace .admin-more-drawer .admin-more-drawer-footer {
   border-top: 1px solid #202b40 !important;
 }
+
+
+/* Midnight-black admin workspace refinement */
+.admin-workspace {
+  background: #030817 !important;
+  color-scheme: light;
+}
+.admin-workspace .admin-layout-content {
+  background: linear-gradient(145deg,#030817 0%,#071126 52%,#040a18 100%) !important;
+}
+.admin-workspace .admin-layout-content main.admin-dashboard-page {
+  background: transparent !important;
+}
+.admin-workspace .admin-layout-content main :is(button[class*="bg-[#245b42]"],button[class*="bg-[#1d4b34]"],button[class*="bg-[#0b6849]"],button[class*="bg-[#386344]"],button[class*="bg-[#315b43]"]) {
+  border-color: #263b5d !important;
+  background: linear-gradient(135deg,#14213b 0%,#071126 58%,#030817 100%) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(190,211,255,.08) !important;
+}
+.admin-workspace .admin-dashboard-page {
+  background: transparent !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero {
+  position: relative !important;
+  isolation: isolate !important;
+  border: 1px solid rgba(151,180,231,.24) !important;
+  background:
+    radial-gradient(ellipse at 84% 14%,rgba(104,143,210,.19),transparent 32%),
+    radial-gradient(ellipse at 8% 100%,rgba(66,91,151,.16),transparent 38%),
+    linear-gradient(125deg,#020611 0%,#071126 48%,#0b1730 74%,#030817 100%) !important;
+  box-shadow: 0 22px 54px rgba(0,0,0,.34),inset 0 1px 0 rgba(199,216,255,.09) !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero:before {
+  opacity: .2 !important;
+  background-image:
+    radial-gradient(rgba(220,232,255,.9) .7px,transparent .9px),
+    radial-gradient(rgba(160,190,245,.75) .55px,transparent .8px) !important;
+  background-size: 47px 47px,71px 71px !important;
+  background-position: 0 0,19px 23px !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero h2,
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero p,
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-access {
+  color: #f4f7ff !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-access {
+  border-color: rgba(164,190,239,.38) !important;
+  background: rgba(122,155,215,.12) !important;
+}
+.admin-workspace .admin-dashboard-page .admin-dashboard-hero-foot {
+  border-color: rgba(174,195,235,.18) !important;
+  color: #bdcce8 !important;
+}
+.admin-workspace .admin-topbar-premium {
+  border-color: rgba(137,165,218,.22) !important;
+  background: linear-gradient(100deg,rgba(3,8,23,.98),rgba(7,17,38,.97) 60%,rgba(10,22,46,.97)) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(184,204,245,.06) !important;
+}
+.admin-workspace .admin-topbar-kicker { color: #b7c9ed !important; }
+.admin-workspace .admin-topbar-title { color: #f2f5fc !important; }
+.admin-workspace .admin-role-pill,
+.admin-workspace .admin-signout {
+  border-color: rgba(154,180,226,.28) !important;
+  background: rgba(123,151,205,.1) !important;
+  color: #e4ebfa !important;
+}
+.admin-workspace-brandline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+}
+.admin-workspace-brandline:before,
+.admin-workspace-brandline:after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  color: #d9e7ff;
+  font-size: 8px;
+  line-height: 1;
+  text-shadow: 0 0 5px rgba(185,211,255,.9),0 0 11px rgba(121,164,239,.75);
+  animation: admin-brand-stars-twinkle 3.8s ease-in-out infinite;
+}
+.admin-workspace-brandline:before {
+  content: "✦";
+  top: -7px;
+  right: -12px;
+  text-shadow: 0 0 5px rgba(185,211,255,.95),0 0 11px rgba(121,164,239,.75),-38px 11px 0 rgba(220,232,255,.75),-106px -5px 0 rgba(220,232,255,.65);
+}
+.admin-workspace-brandline:after {
+  content: "✧";
+  bottom: -7px;
+  left: 42%;
+  font-size: 7px;
+  animation-delay: 1.7s;
+  text-shadow: 0 0 5px rgba(185,211,255,.95),0 0 10px rgba(121,164,239,.75),58px -13px 0 rgba(220,232,255,.7),132px 5px 0 rgba(220,232,255,.6);
+}
+@keyframes admin-brand-stars-twinkle {
+  0%,100% { opacity: .35; transform: scale(.78) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.12) rotate(18deg); }
+  70% { opacity: .62; transform: scale(.9) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace-brandline:before,.admin-workspace-brandline:after { animation: none !important; }
+}
