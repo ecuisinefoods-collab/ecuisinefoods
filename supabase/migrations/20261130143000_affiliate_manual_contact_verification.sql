@@ -28,3 +28,29 @@ grant update (contact_verified_at, contact_verified_by, contact_verification_met
   on public.affiliate_program_applications to service_role;
 
 commit;
+
+-- Preserve referral attribution for public applications, but accept only a real affiliate code.
+create or replace function public.affiliate_program_validate_application_referral()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  if nullif(trim(new.referred_by_code), '') is not null then
+    select m.affiliate_code into new.referred_by_code
+    from public.affiliate_program_members m
+    where upper(m.affiliate_code) = upper(trim(new.referred_by_code))
+      and m.status = 'active'
+    limit 1;
+    -- Invalid or inactive codes are not attributed.
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists affiliate_program_validate_application_referral on public.affiliate_program_applications;
+create trigger affiliate_program_validate_application_referral
+before insert or update of referred_by_code on public.affiliate_program_applications
+for each row execute function public.affiliate_program_validate_application_referral();
+
+grant insert (referred_by_code) on public.affiliate_program_applications to anon, authenticated;
