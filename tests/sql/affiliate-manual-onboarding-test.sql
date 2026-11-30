@@ -3,8 +3,6 @@ begin;
 do $test$
 declare
   v_has_rls boolean;
-  v_application_id uuid;
-  v_referral text;
 begin
   if to_regclass('public.affiliate_program_activation_tokens') is null then
     raise exception 'Activation token table was not created.';
@@ -38,20 +36,26 @@ begin
   ) then
     raise exception 'Contact verification audit fields are missing.';
   end if;
+end;
+$test$;
 
-  set role anon;
-  insert into public.affiliate_program_applications (
-    full_name,email,phone,requested_model,referred_by_code,
-    responsibilities_accepted,responsibilities_version,responsibilities_accepted_at
-  ) values (
-    'Manual Onboarding Test','manual-onboarding-test@example.invalid',
-    '+2348000000000','both','NOT-A-REAL-CODE',true,'test-v1',now()
-  ) returning id into v_application_id;
-  reset role;
+set role anon;
+insert into public.affiliate_program_applications (
+  full_name,email,phone,requested_model,referred_by_code,
+  responsibilities_accepted,responsibilities_version,responsibilities_accepted_at
+) values (
+  'Manual Onboarding Test','manual-onboarding-test@example.invalid',
+  '+2348000000000','both','NOT-A-REAL-CODE',true,'test-v1',now()
+);
+reset role;
 
+do $test$
+declare
+  v_referral text;
+begin
   select referred_by_code into v_referral
-  from public.affiliate_program_applications where id=v_application_id;
-
+  from public.affiliate_program_applications
+  where email='manual-onboarding-test@example.invalid';
   if v_referral is not null then
     raise exception 'An invalid affiliate referral code was not discarded.';
   end if;
