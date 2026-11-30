@@ -416,6 +416,21 @@ export default function AffiliatePortalPage() {
     void load();
   }, [load]);
 
+  async function refreshDashboard() {
+    setLoading(true);
+    await load();
+    if (!supabase) return;
+    const { data, error: benchmarkError } = await supabase.rpc("get_affiliate_program_current_benchmark");
+    if (benchmarkError) {
+      setError("The current reporting period could not be refreshed.");
+      return;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    const current = row ? row as BenchmarkPeriod : null;
+    setBenchmarkPeriod(current);
+    await loadLeaderboardView(leaderboardView, current);
+  }
+
   // Check the signed-in member's own status periodically so an owner restriction
   // is reflected in an already-open dashboard without requiring a manual refresh.
   useEffect(() => {
@@ -918,7 +933,7 @@ export default function AffiliatePortalPage() {
             <p className="mt-1 text-[8px] font-bold uppercase tracking-[.2em] text-[#c7ad70]">Affiliate dashboard</p>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <button type="button" onClick={() => { setLoading(true); void load(); }} aria-label="Refresh dashboard" title="Refresh" className="grid h-9 w-9 place-items-center rounded-lg border border-[#373737] bg-[#101010] text-[#ddd] hover:bg-[#1a1a1a]">
+            <button type="button" onClick={() => { void refreshDashboard(); }} aria-label="Refresh dashboard" title="Refresh" className="grid h-9 w-9 place-items-center rounded-lg border border-[#373737] bg-[#101010] text-[#ddd] hover:bg-[#1a1a1a]">
               <RefreshCw size={14}/>
             </button>
             <button type="button" onClick={() => void signOut()} aria-label="Sign out" title="Sign out" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#373737] bg-[#101010] px-2.5 text-[10px] font-bold text-[#ddd] hover:bg-[#1a1a1a]">
