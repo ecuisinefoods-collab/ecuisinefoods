@@ -1039,33 +1039,61 @@ export default function AffiliatePortalPage() {
               </div>
             </div>
 
-            <section className="mt-4 overflow-hidden rounded-2xl border border-[#5b4b2d] bg-[radial-gradient(circle_at_top_right,_rgba(190,158,91,.18),_transparent_55%),#0d0d0d] p-4 sm:p-5" aria-label="Monthly competition tracker">
-              <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
+            <section className="mt-4 overflow-hidden rounded-2xl border border-[#705a32] bg-[radial-gradient(circle_at_top_right,_rgba(190,158,91,.2),_transparent_50%),#0c0c0c] p-4 shadow-[0_16px_50px_rgba(0,0,0,.3)] sm:p-5" aria-label="Monthly competition tracker">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.18em] text-[#d4b975]"><Trophy size={12}/> {monthLabel()} monthly competition</p>
-                  <h2 className="mt-2 max-w-xl text-base font-black leading-6 text-white sm:text-lg">The highest verified points lead the monthly standings at month-end.</h2>
-                  <p className="mt-1.5 text-[10px] leading-5 text-[#aaa]">Tracking runs through the final day of the month. The monthly table closes at 11:59 p.m. Nigeria time.</p>
+                  <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.18em] text-[#dfc27f]"><Trophy size={13}/> {monthLabel()} · Monthly competition</p>
+                  <h2 className="mt-2 text-base font-black leading-6 text-white sm:text-lg">Who will finish the month at the top?</h2>
+                  <p className="mt-1 text-[10px] leading-5 text-[#aaa]">The affiliate with the highest verified points leads when the month closes. The tracker uses Nigeria time.</p>
                 </div>
-                <div className="rounded-xl border border-[#51452e] bg-[#080808]/80 px-3 py-2.5 sm:min-w-[132px] sm:text-right">
-                  <p className="flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-wide text-[#a99b7b] sm:justify-end"><Clock3 size={11}/> Time to close</p>
-                  <p className="mt-1 text-lg font-black tabular-nums text-[#e3c477]">{competitionCountdownLabel}</p>
+                <span className="rounded-full border border-[#5b4b2d] bg-[#17130c] px-3 py-1.5 text-[8px] font-black uppercase tracking-wide text-[#e0c783]">Live monthly tracker</span>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-[#4b402b] bg-[#080808] p-3.5">
+                {competitionClock.closed ? (
+                  <div className="flex items-center gap-2 text-sm font-black text-[#e4c77f]"><Clock3 size={17}/> Competition closed for this month</div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#cbb67e]">Competition closes in</p>
+                      <p className="text-[8px] font-semibold text-[#8f8f8f]">11:59 p.m. · Lagos time</p>
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-3 gap-2">
+                      {[
+                        { value: competitionClock.days, unit: "Days" },
+                        { value: competitionClock.hours, unit: "Hours" },
+                        { value: competitionClock.minutes, unit: "Minutes" },
+                      ].map(item => (
+                        <div key={item.unit} className="rounded-lg border border-[#403724] bg-[#13110c] px-2 py-3 text-center">
+                          <p className="text-2xl font-black tabular-nums leading-none text-[#e6ca84] sm:text-3xl">{String(item.value).padStart(2,"0")}</p>
+                          <p className="mt-1.5 text-[8px] font-bold uppercase tracking-[.14em] text-[#a89a77]">{item.unit}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Current leader</p>
+                    <p className="mt-1 truncate text-sm font-black text-white">{monthlyLeader?.display_name || "No points recorded yet"}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xl font-black tabular-nums text-[#e5c87e]">{monthlyLeader?.points_total ?? 0}</p>
+                    <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Total points</p>
+                  </div>
+                </div>
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Your monthly position</p>
+                    <p className="mt-1 text-sm font-black text-white">{ownMonthlyRow ? "Rank " + ownMonthlyRow.rank_position : "Not ranked yet"}</p>
+                  </div>
+                  <p className="shrink-0 text-lg font-black tabular-nums text-[#e5c87e]">{ownMonthlyRow?.points_total ?? 0} pts</p>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#080808]/75 px-3 py-3">
-                <div className="min-w-0">
-                  <p className="text-[8px] font-bold uppercase tracking-[.12em] text-[#999]">Current monthly leader</p>
-                  <p className="mt-1 truncate text-sm font-black text-white">{monthlyLeader?.display_name || "No points recorded yet"}</p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-xl font-black tabular-nums text-[#e3c477]">{monthlyLeader?.points_total ?? 0}</p>
-                  <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Verified points</p>
-                </div>
-              </div>
-              <p className="mt-2 text-[9px] leading-5 text-[#aaa]">
-                {ownMonthlyRow
-                  ? `Your current position: #${ownMonthlyRow.rank_position} · ${ownMonthlyRow.points_total} points`
-                  : "Your monthly position will appear here as soon as you earn a qualifying point."}
-              </p>
+
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#e7d4a2] px-3 py-2 text-[10px] font-black text-[#17130a] transition hover:bg-[#f0dfb2]">View monthly standings</button>
                 <button type="button" onClick={() => setPointsGuideOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#50452f] px-3 py-2 text-[10px] font-bold text-[#e4d4ae] transition hover:bg-white/[.04]"><Info size={12}/> How monthly points work</button>
@@ -1110,26 +1138,31 @@ export default function AffiliatePortalPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full table-fixed border-collapse text-left">
                     <thead className="bg-[#171717]">
-                      <tr className="text-[8px] font-black uppercase tracking-[.08em] text-[#aaa] sm:text-[9px]">
-                        <th className="w-[48px] px-2 py-3 sm:w-[64px] sm:px-3">Rank</th>
-                        <th className="px-2 py-3 sm:px-3">Affiliate</th>
-                        <th className="w-[66px] px-1.5 py-3 text-center sm:w-[92px] sm:px-3">Activity</th>
+                      <tr className="text-[8px] font-black uppercase tracking-[.06em] text-[#aaa] sm:text-[9px]">
+                        <th className="w-[42px] px-1.5 py-3 sm:w-[64px] sm:px-3">Rank</th>
+                        <th className="px-1.5 py-3 sm:px-3">Affiliate</th>
+                        <th className="w-[54px] px-1 py-3 text-center sm:w-[92px] sm:px-3">Activity</th>
+                        <th className="w-[72px] px-1 py-3 text-right sm:w-[112px] sm:px-3">Sales</th>
                         <th className="hidden w-[112px] px-3 py-3 text-center sm:table-cell">New affiliates</th>
                         <th className="hidden w-[100px] px-3 py-3 text-center sm:table-cell">Pack units</th>
-                        <th className="w-[68px] px-2 py-3 text-right sm:w-[94px] sm:px-3">Points</th>
+                        <th className="w-[70px] px-1.5 py-3 text-right sm:w-[94px] sm:px-3">Total points</th>
                       </tr>
                     </thead>
                     <tbody>
                       {leaderboard.map(row => {
                         const isYou = row.affiliate_code === member.affiliate_code;
+                        const rankMedal = row.rank_position === 1 ? "🥇" : row.rank_position === 2 ? "🥈" : row.rank_position === 3 ? "🥉" : null;
                         return (
                           <tr key={row.affiliate_code} className={"border-t border-[#292929] transition-colors " + (isYou ? "bg-[#19150c]" : "hover:bg-[#111]")}>
-                            <td className="px-2 py-3 text-[10px] font-black text-[#d9bd78] sm:px-3 sm:text-xs">#{row.rank_position}</td>
-                            <td className="truncate px-2 py-3 text-[10px] font-bold text-white sm:px-3 sm:text-[11px]">{row.display_name}{isYou ? " · You" : ""}</td>
-                            <td className="px-1.5 py-3 text-center text-[10px] font-semibold text-[#ddd] sm:px-3 sm:text-xs">{row.activity_count}</td>
+                            <td className="px-1.5 py-3 text-center text-[10px] font-black text-[#d9bd78] sm:px-3 sm:text-xs">
+                              {rankMedal ? <span role="img" aria-label={row.rank_position === 1 ? "Gold medal, first place" : row.rank_position === 2 ? "Silver medal, second place" : "Bronze medal, third place"} title={row.rank_position === 1 ? "1st place" : row.rank_position === 2 ? "2nd place" : "3rd place"} className="text-base">{rankMedal}</span> : "#" + row.rank_position}
+                            </td>
+                            <td className="truncate px-1.5 py-3 text-[9px] font-bold text-white sm:px-3 sm:text-[11px]">{row.display_name}{isYou ? " · You" : ""}</td>
+                            <td className="px-1 py-3 text-center text-[9px] font-semibold text-[#ddd] sm:px-3 sm:text-xs">{row.activity_count}</td>
+                            <td className="px-1 py-3 text-right text-[8px] font-semibold tabular-nums text-[#ddd] sm:px-3 sm:text-xs">{money(Number(row.approved_sales_amount))}</td>
                             <td className="hidden px-3 py-3 text-center text-xs font-semibold text-[#ddd] sm:table-cell">{row.recruitment_referrals}</td>
                             <td className="hidden px-3 py-3 text-center text-xs font-semibold text-[#ddd] sm:table-cell">{row.approved_units}</td>
-                            <td className="px-2 py-3 text-right text-[10px] font-black tabular-nums text-[#e3c477] sm:px-3 sm:text-sm">{row.points_total}</td>
+                            <td className="px-1.5 py-3 text-right text-[9px] font-black tabular-nums text-[#e3c477] sm:px-3 sm:text-sm">{row.points_total}</td>
                           </tr>
                         );
                       })}
