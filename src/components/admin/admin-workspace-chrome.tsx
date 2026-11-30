@@ -332,7 +332,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 <label className="admin-mobile-menu-search admin-more-drawer-search">
                   <Search size={16}/>
                   <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Find a tool or setting…" aria-label="Search admin tools"/>
-                  <kbd>⌘ K</kbd>
                 </label>
                 <div className="admin-global-mobile-menu admin-more-drawer-menu">
                   <p className="admin-more-drawer-eyebrow">YOUR WORKSPACE</p>
