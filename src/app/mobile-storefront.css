@@ -6037,7 +6037,7 @@ body:has(.affiliate-registration-page),
 
 @media (max-width: 1023px) {
   .admin-global-sidebar { display: none; }
-  .admin-layout-content { margin-left: 0; padding-top: 60px; padding-bottom: 88px; }
+  .admin-layout-content { margin-left: 0; padding-top: 60px; padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
   .admin-global-mobile-nav {
     position: fixed;
     inset: 0 0 auto;
@@ -6072,8 +6072,8 @@ body:has(.affiliate-registration-page),
     display: flex;
     align-items: stretch;
     justify-content: space-around;
-    min-height: 64px;
-    padding: 6px 5px calc(6px + env(safe-area-inset-bottom));
+    min-height: 52px;
+    padding: 3px 5px calc(3px + env(safe-area-inset-bottom));
     border-top: 1px solid #d6dbe0;
     background: rgba(255,255,255,.97);
     box-shadow: 0 -6px 22px rgba(15,19,23,.08);
@@ -6084,22 +6084,22 @@ body:has(.affiliate-registration-page),
     display: flex;
     min-width: 0;
     flex: 1 1 0;
-    min-height: 48px;
+    min-height: 42px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     border: 0;
-    border-radius: 11px;
+    border-radius: 9px;
     background: transparent;
     color: #6d767e;
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 750;
-    line-height: 1.15;
+    line-height: 1.1;
     text-decoration: none;
   }
   .admin-mobile-bottom-item.is-active { background: #17191b; color: #fff; }
-  .admin-mobile-bottom-item svg { flex: 0 0 auto; }
+  .admin-mobile-bottom-item svg { width: 17px; height: 17px; flex: 0 0 auto; }
   .admin-mobile-bottom-icon-wrap { position: relative; display: grid; place-items: center; }
   .admin-mobile-order-badge { position: absolute; top: -8px; right: -11px; min-width: 17px; height: 17px; border: 1.5px solid #fff; background: #17191b; color: #fff; font-size: 8px; }
   .admin-dashboard-page .admin-topbar-premium { top: 60px; }

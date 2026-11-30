@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3, Bot, Boxes, CalendarDays, ChevronDown, ClipboardList, CreditCard, Trophy,
   LayoutDashboard, MapPin, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Wallet,
-  Database, Image as ImageIcon, Users, Menu, X, Search, LogOut, Factory, Handshake, TicketPercent,
+  Database, Image as ImageIcon, Users, Menu, Ellipsis, X, Search, LogOut, Factory, Handshake, TicketPercent,
   MessageSquare, BookOpen, TrendingUp, Receipt, type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -205,7 +205,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const desktopVisibleGroups = filterGroups(visibleGroups);
   const canViewOrders = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"].includes(identity?.role || "");
   const canManageProducts = ["owner", "store_manager"].includes(identity?.role || "");
-  const canViewInventory = ["owner", "store_manager", "analyst"].includes(identity?.role || "");
   const canViewFinance = ["owner", "finance_officer", "analyst"].includes(identity?.role || "");
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
@@ -214,7 +213,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     "/admin",
     ...(canViewOrders ? ["/admin/orders"] : []),
     ...(canManageProducts ? ["/admin/products"] : []),
-    ...(canViewInventory ? ["/admin/inventory"] : []),
     ...(canViewFinance && identity?.role !== "owner" ? ["/admin/finance"] : []),
     ...(identity?.role === "order_officer" ? ["/admin/manual-sales"] : []),
     ...(identity?.role === "marketing_manager" ? ["/admin/promotions"] : []),
@@ -390,9 +388,9 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 {canManageProducts && <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
                   <Package size={19}/><span>Products</span>
                 </Link>}
-                {canViewInventory && <Link href="/admin/inventory" className={isActive("/admin/inventory") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/inventory") ? "page" : undefined}>
-                  <Boxes size={19}/><span>Stock</span>
-                </Link>}
+            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
+              <Ellipsis size={19}/><span>More</span>
+            </button>
                 {canViewFinance && identity?.role !== "owner" && <Link href="/admin/finance" className={isActive("/admin/finance") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/finance") ? "page" : undefined}>
                   <Wallet size={19}/><span>Finance</span>
                 </Link>}
@@ -404,9 +402,9 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 </Link>}
               </>
             )}
-            <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
-              <Boxes size={19}/><span>More</span>
-            </button>
+            {identity?.role === "affiliate_manager" && (<button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
+              <Ellipsis size={19}/><span>More</span>
+            </button>)}
           </nav>
         </>
       )}
