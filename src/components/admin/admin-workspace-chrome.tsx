@@ -260,12 +260,25 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
             <Link href="/admin" className={isActive("/admin") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin") ? "page" : undefined}>
               <LayoutDashboard size={19}/><span>Home</span>
             </Link>
-            <Link href="/admin/orders" className={isActive("/admin/orders") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/orders") ? "page" : undefined}>
-              <ClipboardList size={19}/><span>Orders</span>
-            </Link>
-            <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
-              <Package size={19}/><span>Products</span>
-            </Link>
+            {identity?.role === "affiliate_manager" ? (
+              <>
+                <Link href="/admin/affiliate-manager" className={isActive("/admin/affiliate-manager") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/affiliate-manager") ? "page" : undefined}>
+                  <Users size={19}/><span>Affiliates</span>
+                </Link>
+                <Link href="/admin/activities" className={isActive("/admin/activities") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/activities") ? "page" : undefined}>
+                  <CalendarDays size={19}/><span>Tasks</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/admin/orders" className={isActive("/admin/orders") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/orders") ? "page" : undefined}>
+                  <ClipboardList size={19}/><span>Orders</span>
+                </Link>
+                <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
+                  <Package size={19}/><span>Products</span>
+                </Link>
+              </>
+            )}
             <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} onClick={openMobileMenu}>
               <Boxes size={19}/><span>More</span>
             </button>
