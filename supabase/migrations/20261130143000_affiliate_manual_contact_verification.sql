@@ -73,7 +73,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public, auth
-as $
+as $affiliate_manual_guard$
 declare
   v_application public.affiliate_program_applications%rowtype;
   v_account_email text;
@@ -121,7 +121,7 @@ begin
 
   return new;
 end;
-$;
+$affiliate_manual_guard$;
 
 revoke all on function private.enforce_affiliate_application_manual_verification() from public, anon, authenticated;
 drop trigger if exists affiliate_members_require_manual_application_verification on public.affiliate_program_members;
