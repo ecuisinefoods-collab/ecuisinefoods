@@ -316,7 +316,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           </div>
 
           {mobileMenuOpen && typeof document !== "undefined" && createPortal(
-                        <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
+                        <div className="admin-mobile-drawer-backdrop admin-navigation-portal" role="presentation" onClick={() => setMobileMenuOpen(false)}>
                           <aside id="admin-mobile-navigation-drawer" className="admin-mobile-drawer admin-more-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
                             <header className="admin-more-drawer-header">
                               <div className="admin-more-drawer-brand">

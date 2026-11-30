@@ -5217,3 +5217,497 @@ svg.lucide {
     transform: none !important;
   }
 }
+
+
+/* eCuisinefoods admin navigation: unified Midnight Black sidebar and left-entry tools drawer.
+   The mobile drawer is portalled to document.body, so its rules intentionally do not depend
+   on .admin-workspace being an ancestor. */
+.admin-workspace aside.admin-global-sidebar {
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(42,105,72,.18),transparent 34%),
+    linear-gradient(180deg,#080d15 0%,#050910 54%,#03060b 100%) !important;
+  border-right: 1px solid #202b3b !important;
+  color: #edf1f6 !important;
+  box-shadow: 14px 0 42px rgba(0,0,0,.24),inset -1px 0 0 rgba(255,255,255,.025) !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-brand {
+  border-bottom: 1px solid #222d3c !important;
+  padding: 5px 8px 20px !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-brand strong { color:#f7f9fc !important; }
+.admin-workspace aside.admin-global-sidebar .admin-global-brand small,
+.admin-workspace aside.admin-global-sidebar .admin-global-section-label {
+  color:#9aa8b8 !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-overview { margin-top:18px !important; }
+.admin-workspace aside.admin-global-sidebar .admin-global-overview > .admin-global-link,
+.admin-workspace aside.admin-global-sidebar .admin-global-link {
+  min-height:39px !important;
+  border:1px solid transparent !important;
+  border-radius:10px !important;
+  background:transparent !important;
+  color:#c3ccd8 !important;
+  font-size:11px !important;
+  font-weight:650 !important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-link:hover {
+  border-color:#263648 !important;
+  background:#101a26 !important;
+  color:#fff !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-link.is-active {
+  border-color:#285b42 !important;
+  background:linear-gradient(100deg,#143324,#0d2119) !important;
+  color:#e7f6ec !important;
+  box-shadow:inset 3px 0 0 #67b47f,0 5px 14px rgba(0,0,0,.16) !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-dropdown-groups {
+  gap:8px !important;
+  margin-top:15px !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-nav-group {
+  overflow:hidden !important;
+  border:1px solid #1d2938 !important;
+  border-radius:13px !important;
+  background:rgba(255,255,255,.025) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025) !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-group-toggle {
+  min-height:48px !important;
+  border:0 !important;
+  border-radius:12px !important;
+  padding:7px 9px !important;
+  background:transparent !important;
+  color:#e4eaf2 !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-group-toggle:hover,
+.admin-workspace aside.admin-global-sidebar .admin-global-group-toggle.is-expanded {
+  background:#111b28 !important;
+  color:#fff !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-group-icon {
+  width:31px !important;
+  height:31px !important;
+  border:1px solid #2a3b4d !important;
+  border-radius:9px !important;
+  background:#111c28 !important;
+  color:#a9cdb3 !important;
+  box-shadow:none !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-group-copy strong { color:#e9eef5 !important; }
+.admin-workspace aside.admin-global-sidebar .admin-global-group-chevron { color:#8c9aab !important; }
+.admin-workspace aside.admin-global-sidebar .admin-global-nav-group nav {
+  display:grid !important;
+  gap:3px !important;
+  margin:0 8px 9px !important;
+  border-left:1px solid #283647 !important;
+  padding:2px 0 2px 8px !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-nav-group nav p {
+  color:#8291a2 !important;
+  padding-top:10px !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-nav-group nav .admin-global-link {
+  min-height:35px !important;
+  padding:7px 9px !important;
+  font-size:10px !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-sidebar-footer {
+  border-top:1px solid #222d3c !important;
+  padding:15px 7px 2px !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-avatar {
+  border:1px solid #36513f !important;
+  background:#14271c !important;
+  color:#d5ebda !important;
+}
+.admin-workspace aside.admin-global-sidebar .admin-global-sidebar-footer strong { color:#edf2f6 !important; }
+.admin-workspace aside.admin-global-sidebar .admin-global-sidebar-footer small { color:#91a0af !important; }
+
+/* The portal is attached to body, so explicitly skin the entire overlay and every drawer layer. */
+.admin-navigation-portal {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:260 !important;
+  display:flex !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+  padding:0 !important;
+  background:rgba(1,4,9,.74) !important;
+  backdrop-filter:blur(5px) !important;
+  -webkit-backdrop-filter:blur(5px) !important;
+}
+.admin-navigation-portal .admin-mobile-drawer.admin-more-drawer {
+  position:relative !important;
+  inset:auto !important;
+  z-index:1 !important;
+  display:flex !important;
+  width:min(410px,calc(100vw - 28px)) !important;
+  max-width:calc(100vw - 28px) !important;
+  min-width:0 !important;
+  height:100vh !important;
+  height:100dvh !important;
+  max-height:100vh !important;
+  max-height:100dvh !important;
+  min-height:0 !important;
+  flex:0 1 410px !important;
+  flex-direction:column !important;
+  overflow:hidden !important;
+  margin:0 auto 0 0 !important;
+  padding:0 0 env(safe-area-inset-bottom,0px) !important;
+  border:0 !important;
+  border-right:1px solid #26364a !important;
+  border-radius:0 19px 19px 0 !important;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(42,105,72,.13),transparent 35%),
+    linear-gradient(180deg,#080d15 0%,#050910 58%,#03060b 100%) !important;
+  color:#edf1f6 !important;
+  box-shadow:22px 0 64px rgba(0,0,0,.48),inset -1px 0 0 rgba(255,255,255,.025) !important;
+  animation:ecuisine-admin-drawer-from-left 230ms cubic-bezier(.2,.75,.25,1) both !important;
+}
+@keyframes ecuisine-admin-drawer-from-left {
+  from { transform:translateX(-100%); opacity:.88; }
+  to { transform:translateX(0); opacity:1; }
+}
+.admin-navigation-portal .admin-more-drawer :is(
+  .admin-more-drawer-header,
+  .admin-more-drawer-profile,
+  .admin-more-drawer-search,
+  .admin-more-drawer-menu,
+  .admin-more-drawer-footer
+) {
+  min-width:0 !important;
+  border-color:#202d3d !important;
+  background:transparent !important;
+  color:#e5ebf3 !important;
+}
+.admin-navigation-portal .admin-more-drawer-header {
+  display:flex !important;
+  min-height:68px !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:12px !important;
+  border-bottom:1px solid #202d3d !important;
+  padding:13px 17px !important;
+}
+.admin-navigation-portal .admin-more-drawer-brand-copy strong {
+  color:#f7f9fc !important;
+  font-size:15px !important;
+  font-weight:850 !important;
+  letter-spacing:.005em !important;
+}
+.admin-navigation-portal .admin-more-drawer-brand-copy small {
+  margin-top:3px !important;
+  color:#91a0b1 !important;
+  font-size:9px !important;
+  letter-spacing:.1em !important;
+  text-transform:uppercase !important;
+}
+.admin-navigation-portal .admin-more-drawer-close {
+  display:grid !important;
+  width:36px !important;
+  height:36px !important;
+  flex:none !important;
+  place-items:center !important;
+  border:1px solid #2a394b !important;
+  border-radius:10px !important;
+  background:#101a27 !important;
+  color:#dbe3ed !important;
+}
+.admin-navigation-portal .admin-more-drawer-profile {
+  display:flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  gap:10px !important;
+  margin:12px 13px 10px !important;
+  border:1px solid #202d3d !important;
+  border-radius:13px !important;
+  padding:11px 12px !important;
+  background:rgba(255,255,255,.025) !important;
+}
+.admin-navigation-portal .admin-more-drawer-avatar {
+  display:grid !important;
+  width:36px !important;
+  height:36px !important;
+  flex:none !important;
+  place-items:center !important;
+  border:1px solid #35513e !important;
+  border-radius:11px !important;
+  background:#14271c !important;
+  color:#e0f0e4 !important;
+  font-size:13px !important;
+  font-weight:850 !important;
+}
+.admin-navigation-portal .admin-more-drawer-profile-copy { min-width:0 !important; flex:1 !important; }
+.admin-navigation-portal .admin-more-drawer-profile-copy strong {
+  display:block !important;
+  overflow:hidden !important;
+  color:#f0f4f8 !important;
+  font-size:11px !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+.admin-navigation-portal .admin-more-drawer-profile-copy small {
+  display:block !important;
+  margin-top:3px !important;
+  color:#91a0b1 !important;
+  font-size:9px !important;
+  text-transform:capitalize !important;
+}
+.admin-navigation-portal .admin-more-drawer-secure {
+  display:inline-flex !important;
+  flex:none !important;
+  align-items:center !important;
+  gap:5px !important;
+  color:#9db9a4 !important;
+  font-size:9px !important;
+  font-weight:750 !important;
+}
+.admin-navigation-portal .admin-more-drawer-search {
+  display:flex !important;
+  min-height:43px !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  gap:9px !important;
+  margin:0 13px 9px !important;
+  border:1px solid #2b3b4e !important;
+  border-radius:11px !important;
+  padding:0 12px !important;
+  background:#0c1420 !important;
+  color:#9eacbd !important;
+}
+.admin-navigation-portal .admin-more-drawer-search input,
+.admin-navigation-portal .admin-more-drawer input {
+  width:100% !important;
+  min-width:0 !important;
+  border:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  color:#f3f6fa !important;
+  box-shadow:none !important;
+  font-size:12px !important;
+}
+.admin-navigation-portal .admin-more-drawer input::placeholder { color:#8291a3 !important; }
+.admin-navigation-portal .admin-more-drawer-menu {
+  display:flex !important;
+  flex:1 1 auto !important;
+  flex-direction:column !important;
+  min-height:0 !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+  gap:7px !important;
+  padding:8px 13px 14px !important;
+  background:transparent !important;
+}
+.admin-navigation-portal .admin-more-drawer-eyebrow {
+  margin:5px 3px 2px !important;
+  color:#7e8da0 !important;
+  font-size:9px !important;
+  font-weight:850 !important;
+  letter-spacing:.16em !important;
+  line-height:1.35 !important;
+}
+.admin-navigation-portal .admin-more-drawer-overview {
+  display:flex !important;
+  width:100% !important;
+  min-height:52px !important;
+  align-items:center !important;
+  gap:10px !important;
+  border:1px solid #29394b !important;
+  border-radius:12px !important;
+  padding:9px 11px !important;
+  background:#0d1622 !important;
+  color:#dbe4ee !important;
+  text-align:left !important;
+}
+.admin-navigation-portal .admin-more-drawer-overview.is-active {
+  border-color:#326747 !important;
+  background:linear-gradient(110deg,#163627,#0b1d14) !important;
+  color:#eef8f0 !important;
+  box-shadow:inset 3px 0 0 #65b67e !important;
+}
+.admin-navigation-portal .admin-more-drawer-overview-icon {
+  display:grid !important;
+  width:32px !important;
+  height:32px !important;
+  flex:none !important;
+  place-items:center !important;
+  border:1px solid #2d4d39 !important;
+  border-radius:9px !important;
+  background:#14271c !important;
+  color:#a9d1b2 !important;
+}
+.admin-navigation-portal .admin-more-drawer-overview :is(strong,small) { display:block !important; color:inherit !important; }
+.admin-navigation-portal .admin-more-drawer-overview strong { font-size:11px !important; font-weight:800 !important; }
+.admin-navigation-portal .admin-more-drawer-overview small { margin-top:3px !important; color:#92a0af !important; font-size:9px !important; }
+.admin-navigation-portal .admin-more-drawer-overview-arrow { margin-left:auto !important; transform:rotate(-90deg) !important; color:#92a0af !important; }
+.admin-navigation-portal .admin-more-drawer-group {
+  min-width:0 !important;
+  overflow:hidden !important;
+  border:1px solid #202e3f !important;
+  border-radius:12px !important;
+  background:rgba(255,255,255,.025) !important;
+  color:#e3eaf2 !important;
+  box-shadow:none !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-toggle {
+  display:flex !important;
+  width:100% !important;
+  min-height:48px !important;
+  align-items:center !important;
+  gap:10px !important;
+  border:1px solid transparent !important;
+  border-radius:11px !important;
+  padding:7px 10px !important;
+  background:transparent !important;
+  color:#e2e9f2 !important;
+  text-align:left !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-toggle:hover,
+.admin-navigation-portal .admin-more-drawer-group-toggle.is-expanded {
+  border-color:#2b3c4f !important;
+  background:#101b28 !important;
+  color:#fff !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-icon {
+  display:grid !important;
+  width:32px !important;
+  height:32px !important;
+  flex:none !important;
+  place-items:center !important;
+  border:1px solid #2c3e50 !important;
+  border-radius:9px !important;
+  background:#111c28 !important;
+  color:#a9cdb3 !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-copy { min-width:0 !important; flex:1 !important; }
+.admin-navigation-portal .admin-more-drawer-group-copy strong {
+  display:block !important;
+  color:#eaf0f6 !important;
+  font-size:11px !important;
+  font-weight:800 !important;
+  line-height:1.35 !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-links {
+  display:block !important;
+  margin:0 9px 9px !important;
+  border:1px solid #253447 !important;
+  border-radius:10px !important;
+  padding:6px !important;
+  background:#070d15 !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-links nav {
+  display:grid !important;
+  gap:3px !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  background:transparent !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-links nav p {
+  margin:4px 7px 0 !important;
+  padding:7px 0 2px !important;
+  color:#7f8ea0 !important;
+  font-size:8px !important;
+  font-weight:850 !important;
+  letter-spacing:.15em !important;
+}
+.admin-navigation-portal .admin-more-drawer .admin-global-link {
+  display:flex !important;
+  width:100% !important;
+  min-height:39px !important;
+  align-items:center !important;
+  gap:9px !important;
+  border:1px solid transparent !important;
+  border-radius:8px !important;
+  padding:8px 9px !important;
+  background:transparent !important;
+  color:#c0cad7 !important;
+  font-size:10px !important;
+  font-weight:650 !important;
+  text-decoration:none !important;
+}
+.admin-navigation-portal .admin-more-drawer .admin-global-link:hover {
+  background:#111c29 !important;
+  color:#fff !important;
+}
+.admin-navigation-portal .admin-more-drawer .admin-global-link.is-active {
+  border-color:#2b6245 !important;
+  background:linear-gradient(100deg,#143324,#0b2117) !important;
+  color:#eff8f1 !important;
+  box-shadow:inset 3px 0 0 #69b982 !important;
+}
+.admin-navigation-portal .admin-more-drawer :is(svg,.admin-more-drawer-group-toggle > svg) { color:#a9b7c7 !important; }
+.admin-navigation-portal .admin-more-drawer .admin-global-link.is-active svg,
+.admin-navigation-portal .admin-more-drawer .admin-more-drawer-overview.is-active svg { color:#a9d8b4 !important; }
+.admin-navigation-portal .admin-more-drawer .admin-nav-order-badge {
+  margin-left:auto !important;
+  border:1px solid rgba(255,255,255,.2) !important;
+}
+.admin-navigation-portal .admin-more-drawer-footer {
+  display:flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:10px !important;
+  margin-top:auto !important;
+  border-top:1px solid #202d3d !important;
+  padding:13px 15px calc(14px + env(safe-area-inset-bottom,0px)) !important;
+  background:#050a11 !important;
+}
+.admin-navigation-portal .admin-more-drawer-footer-note {
+  display:flex !important;
+  min-width:0 !important;
+  align-items:center !important;
+  gap:7px !important;
+  color:#8e9eaf !important;
+  font-size:9px !important;
+  line-height:1.4 !important;
+}
+.admin-navigation-portal .admin-more-drawer-footer-note svg { flex:none !important; color:#9eb9a5 !important; }
+.admin-navigation-portal .admin-more-drawer-signout {
+  display:inline-flex !important;
+  min-height:38px !important;
+  flex:none !important;
+  align-items:center !important;
+  gap:7px !important;
+  border:1px solid #314156 !important;
+  border-radius:9px !important;
+  padding:8px 10px !important;
+  background:#111c29 !important;
+  color:#e6edf5 !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+}
+.admin-navigation-portal .admin-more-drawer-signout:hover {
+  border-color:#48634f !important;
+  background:#16251c !important;
+}
+.admin-navigation-portal .admin-mobile-menu-empty {
+  padding:20px 10px !important;
+  color:#96a4b4 !important;
+  font-size:11px !important;
+  line-height:1.5 !important;
+  text-align:center !important;
+}
+@media (max-width:639px) {
+  .admin-navigation-portal .admin-mobile-drawer.admin-more-drawer {
+    width:min(410px,calc(100vw - 12px)) !important;
+    max-width:calc(100vw - 12px) !important;
+    border-radius:0 17px 17px 0 !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-navigation-portal .admin-mobile-drawer.admin-more-drawer {
+    animation:none !important;
+  }
+  .admin-workspace aside.admin-global-sidebar .admin-global-link,
+  .admin-workspace aside.admin-global-sidebar .admin-global-group-toggle {
+    transition:none !important;
+  }
+}
