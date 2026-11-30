@@ -28,6 +28,8 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint:affiliate
+      - name: Lint mobile admin navigation
+        run: npx eslint src/components/admin/admin-workspace-chrome.tsx src/components/mobile-store-nav.tsx src/components/floating-whatsapp.tsx
       - name: Production build
         run: npm run build:ci
 
