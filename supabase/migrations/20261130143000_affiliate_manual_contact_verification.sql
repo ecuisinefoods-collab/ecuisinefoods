@@ -60,6 +60,7 @@ for each row execute function private.affiliate_program_validate_application_ref
 revoke all on function private.affiliate_program_validate_application_referral() from public, anon, authenticated;
 
 grant insert (referred_by_code) on public.affiliate_program_applications to anon, authenticated;
+grant insert (user_id) on public.affiliate_program_applications to authenticated;
 
 revoke all on function public.affiliate_program_approve_application(uuid) from public, anon, authenticated;
 revoke all on function private.affiliate_program_approve_application(uuid) from public, anon, authenticated;
