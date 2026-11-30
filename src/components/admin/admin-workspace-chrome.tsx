@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -314,54 +315,56 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
             </div>
           </div>
 
-          {mobileMenuOpen && (
-            <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
-              <aside id="admin-mobile-navigation-drawer" className="admin-mobile-drawer admin-more-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
-                <header className="admin-more-drawer-header">
-                  <div className="admin-more-drawer-brand">
-                    <span className="admin-more-drawer-mark">e</span>
-                    <span><small>ECUISINEFOODS</small><strong>Business workspace</strong></span>
-                  </div>
-                  <button type="button" className="admin-more-drawer-close" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={18}/></button>
-                </header>
-                <div className="admin-more-drawer-profile">
-                  <span className="admin-more-drawer-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
-                  <span className="admin-more-drawer-profile-copy"><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")} access</small></span>
-                  <span className="admin-more-drawer-secure"><ShieldCheck size={13}/> Secure</span>
-                </div>
-                <label className="admin-mobile-menu-search admin-more-drawer-search">
-                  <Search size={16}/>
-                  <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Find a tool or setting…" aria-label="Search admin tools"/>
-                </label>
-                <div className="admin-global-mobile-menu admin-more-drawer-menu">
-                  <p className="admin-more-drawer-eyebrow">YOUR WORKSPACE</p>
-                  <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview admin-more-drawer-overview is-active" : "admin-global-mobile-overview admin-more-drawer-overview"}>
-                    <span className="admin-more-drawer-overview-icon"><LayoutDashboard size={17}/></span>
-                    <span><strong>Overview</strong><small>Your business at a glance</small></span>
-                    <ChevronDown size={15} className="admin-more-drawer-overview-arrow"/>
-                  </Link>
-                  <p className="admin-more-drawer-eyebrow admin-more-drawer-sections-label">EXPLORE TOOLS <span>{visibleGroups.reduce((sum, group) => sum + group.items.length, 0)} tools</span></p>
-                  {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
-                    const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
-                    return <section className={expanded ? "admin-global-mobile-group admin-more-drawer-group is-expanded" : "admin-global-mobile-group admin-more-drawer-group"} key={group.label}>
-                      <button type="button" className={expanded ? "admin-global-mobile-group-toggle admin-more-drawer-group-toggle is-expanded" : "admin-global-mobile-group-toggle admin-more-drawer-group-toggle"}
-                        aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
-                        <span className="admin-more-drawer-group-icon"><group.icon size={17}/></span>
-                        <span className="admin-more-drawer-group-copy"><strong>{group.label}</strong><small>{group.items.length} {group.items.length === 1 ? "destination" : "destinations"}</small></span>
-                        <span className="admin-more-drawer-group-count">{group.items.length}</span>
-                        <ChevronDown size={15} className="admin-global-group-chevron"/>
-                      </button>
-                      {expanded && <div className="admin-more-drawer-group-links">{renderGroupLinks(group, true)}</div>}
-                    </section>;
-                  }) : <p className="admin-mobile-menu-empty">No matching admin tools. Try another search.</p>}
-                </div>
-                <footer className="admin-mobile-drawer-footer admin-more-drawer-footer">
-                  <div className="admin-more-drawer-footer-note"><ShieldCheck size={14}/><span>Access is protected by your assigned role</span></div>
-                  <button type="button" className="admin-mobile-signout admin-more-drawer-signout" onClick={() => void signOut()}><LogOut size={15}/> Sign out</button>
-                </footer>
-              </aside>
-            </div>
+          {mobileMenuOpen && typeof document !== "undefined" && createPortal(
+                        <div className="admin-mobile-drawer-backdrop" role="presentation" onClick={() => setMobileMenuOpen(false)}>
+                          <aside id="admin-mobile-navigation-drawer" className="admin-mobile-drawer admin-more-drawer" role="dialog" aria-modal="true" aria-label="Admin workspace navigation" onClick={event => event.stopPropagation()}>
+                            <header className="admin-more-drawer-header">
+                              <div className="admin-more-drawer-brand">
+                                <span className="admin-more-drawer-mark">e</span>
+                                <span><small>ECUISINEFOODS</small><strong>Business workspace</strong></span>
+                              </div>
+                              <button type="button" className="admin-more-drawer-close" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X size={18}/></button>
+                            </header>
+                            <div className="admin-more-drawer-profile">
+                              <span className="admin-more-drawer-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
+                              <span className="admin-more-drawer-profile-copy"><strong>{identity?.display_name || "eCuisine Admin"}</strong><small>{roleName(identity?.role || "admin")} access</small></span>
+                              <span className="admin-more-drawer-secure"><ShieldCheck size={13}/> Secure</span>
+                            </div>
+                            <label className="admin-mobile-menu-search admin-more-drawer-search">
+                              <Search size={16}/>
+                              <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Find a tool or setting…" aria-label="Search admin tools"/>
+                            </label>
+                            <div className="admin-global-mobile-menu admin-more-drawer-menu">
+                              <p className="admin-more-drawer-eyebrow">YOUR WORKSPACE</p>
+                              <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview admin-more-drawer-overview is-active" : "admin-global-mobile-overview admin-more-drawer-overview"}>
+                                <span className="admin-more-drawer-overview-icon"><LayoutDashboard size={17}/></span>
+                                <span><strong>Overview</strong><small>Your business at a glance</small></span>
+                                <ChevronDown size={15} className="admin-more-drawer-overview-arrow"/>
+                              </Link>
+                              <p className="admin-more-drawer-eyebrow admin-more-drawer-sections-label">EXPLORE TOOLS <span>{visibleGroups.reduce((sum, group) => sum + group.items.length, 0)} tools</span></p>
+                              {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
+                                const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
+                                return <section className={expanded ? "admin-global-mobile-group admin-more-drawer-group is-expanded" : "admin-global-mobile-group admin-more-drawer-group"} key={group.label}>
+                                  <button type="button" className={expanded ? "admin-global-mobile-group-toggle admin-more-drawer-group-toggle is-expanded" : "admin-global-mobile-group-toggle admin-more-drawer-group-toggle"}
+                                    aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
+                                    <span className="admin-more-drawer-group-icon"><group.icon size={17}/></span>
+                                    <span className="admin-more-drawer-group-copy"><strong>{group.label}</strong><small>{group.items.length} {group.items.length === 1 ? "destination" : "destinations"}</small></span>
+                                    <span className="admin-more-drawer-group-count">{group.items.length}</span>
+                                    <ChevronDown size={15} className="admin-global-group-chevron"/>
+                                  </button>
+                                  {expanded && <div className="admin-more-drawer-group-links">{renderGroupLinks(group, true)}</div>}
+                                </section>;
+                              }) : <p className="admin-mobile-menu-empty">No matching admin tools. Try another search.</p>}
+                            </div>
+                            <footer className="admin-mobile-drawer-footer admin-more-drawer-footer">
+                              <div className="admin-more-drawer-footer-note"><ShieldCheck size={14}/><span>Access is protected by your assigned role</span></div>
+                              <button type="button" className="admin-mobile-signout admin-more-drawer-signout" onClick={() => void signOut()}><LogOut size={15}/> Sign out</button>
+                            </footer>
+                          </aside>
+                        </div>
+            , document.body
           )}
+
 
           {newOrderAlert && (
             <div className="admin-order-alert" role="status" aria-live="polite" key={newOrderAlert.id}>
