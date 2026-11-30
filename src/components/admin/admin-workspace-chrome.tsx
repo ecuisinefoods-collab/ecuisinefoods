@@ -210,7 +210,16 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(href + "/");
-  const primaryMobilePaths = ["/admin", "/admin/orders", "/admin/products", "/admin/inventory", "/admin/finance", "/admin/manual-sales", "/admin/promotions", "/admin/affiliate-manager", "/admin/activities"];
+  const primaryMobilePaths = [
+    "/admin",
+    ...(canViewOrders ? ["/admin/orders"] : []),
+    ...(canManageProducts ? ["/admin/products"] : []),
+    ...(canViewInventory ? ["/admin/inventory"] : []),
+    ...(canViewFinance && identity?.role !== "owner" ? ["/admin/finance"] : []),
+    ...(identity?.role === "order_officer" ? ["/admin/manual-sales"] : []),
+    ...(identity?.role === "marketing_manager" ? ["/admin/promotions"] : []),
+    ...(identity?.role === "affiliate_manager" ? ["/admin/affiliate-manager", "/admin/activities"] : []),
+  ];
   const moreIsActive = !primaryMobilePaths.some(isActive);
 
   const openMobileMenu = () => {
