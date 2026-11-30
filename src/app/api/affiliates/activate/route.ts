@@ -28,9 +28,9 @@ export async function POST(request: NextRequest) {
 
   const { data: application, error: applicationError } = await adminClient
     .from("affiliate_program_applications")
-    .select("id,user_id,full_name,email,requested_model,referred_by_code,status,contact_verified_at,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at")
+    .select("id,user_id,full_name,email,requested_model,referred_by_code,status,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at")
     .eq("id", activation.application_id).maybeSingle();
-  if (applicationError || !application || application.status !== "approved" || !application.contact_verified_at || !application.responsibilities_accepted || !application.responsibilities_version || !application.responsibilities_accepted_at) {
+  if (applicationError || !application || application.status !== "approved" || !application.responsibilities_accepted || !application.responsibilities_version || !application.responsibilities_accepted_at) {
     return NextResponse.json({ error: "This application is not eligible for activation. Please contact the programme team." }, { status: 409 });
   }
 
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
   }
 
   await adminClient.from("affiliate_program_audit_log").insert([
-    { actor_user_id: activation.issued_by, entity_type: "affiliate_member", entity_id: createdMember.id, action: "activated_after_manual_contact_verification", after_data: { application_id: application.id, affiliate_code: affiliateCode, verification_at: application.contact_verified_at } },
+    { actor_user_id: activation.issued_by, entity_type: "affiliate_member", entity_id: createdMember.id, action: "activated_after_admin_approval", after_data: { application_id: application.id, affiliate_code: affiliateCode } },
     { actor_user_id: activation.issued_by, entity_type: "affiliate_application", entity_id: application.id, action: "activation_link_completed", after_data: { user_id: userId, affiliate_code: affiliateCode } }
   ]);
 
