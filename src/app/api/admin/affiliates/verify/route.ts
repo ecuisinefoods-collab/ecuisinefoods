@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !publishableKey || !serviceKey) {
+    if (!url || !publishableKey) {
       return NextResponse.json({ error: "Server authentication is not configured. Please contact the site administrator." }, { status: 503 });
     }
 
@@ -22,9 +22,13 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${accessToken}` } }
     });
-    const adminClient = createClient(url, serviceKey, {
+    // Approval reads and writes use the same signed-in owner session as the
+    // applications page. This avoids false "record not found" responses when
+    // the service-role key is missing, stale, or configured for another project.
+    // The service-role client is optional and used only for supplementary audit logging.
+    const adminClient = serviceKey ? createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false }
-    });
+    }) : null;
 
     const { data: authData, error: authError } = await requestClient.auth.getUser(accessToken);
     if (authError || !authData.user) {
@@ -50,7 +54,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Select a valid application." }, { status: 400 });
     }
 
-    const { data: application, error: applicationError } = await adminClient
+    const { data: application, error: applicationError } = await requestClient
       .from("affiliate_program_applications")
       .select("id,full_name,email,status,is_duplicate,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at")
       .eq("id", applicationId)
@@ -83,7 +87,7 @@ export async function POST(request: NextRequest) {
     }
 
     const reviewedAt = new Date().toISOString();
-    const { data: updated, error: updateError } = await adminClient
+    const { data: updated, error: updateError } = await requestClient
       .from("affiliate_program_applications")
       .update({
         status: "approved",
@@ -109,18 +113,20 @@ export async function POST(request: NextRequest) {
 
     // Audit logging is supplementary: an audit-write issue must not undo a
     // valid approval or force the applicant through a separate activation link.
-    await adminClient.from("affiliate_program_audit_log").insert({
-      actor_user_id: authData.user.id,
-      entity_type: "affiliate_application",
-      entity_id: applicationId,
-      action: "application_approved_dashboard_password_setup",
-      after_data: {
-        applicant_email: application.email,
-        approval_method: "admin_dashboard",
-        approved_at: reviewedAt,
-        activation_link_issued: false
-      }
-    });
+    if (adminClient) {
+      await adminClient.from("affiliate_program_audit_log").insert({
+        actor_user_id: authData.user.id,
+        entity_type: "affiliate_application",
+        entity_id: applicationId,
+        action: "application_approved_dashboard_password_setup",
+        after_data: {
+          applicant_email: application.email,
+          approval_method: "admin_dashboard",
+          approved_at: reviewedAt,
+          activation_link_issued: false
+        }
+      });
+    }
 
     return NextResponse.json({
       success: true,
