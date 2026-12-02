@@ -7404,3 +7404,28 @@ html:fullscreen .bfd-breadcrumb { display:none; }
   .affiliate-member-light *:before,
   .affiliate-member-light *:after { scroll-behavior:auto!important; transition:none!important; }
 }
+
+
+/* Final member-portal contrast polish for compact navigation and inherited legacy text tokens. */
+.affiliate-member-light [class~="text-[#d5d5d5]"],
+.affiliate-member-light [class~="text-[#d0d0d0]"],
+.affiliate-member-light [class~="text-[#cfcfcf]"] { color:#607466!important; }
+.affiliate-member-light [class~="text-[#f0d99c]"] { color:#80601b!important; }
+.affiliate-member-light nav[aria-label="Workspace sections"] button {
+  min-height:42px;
+  border-color:#dce6da!important;
+  background:#fff!important;
+  color:#49634f!important;
+  box-shadow:0 2px 7px rgba(37,74,43,.035);
+}
+.affiliate-member-light nav[aria-label="Workspace sections"] button[aria-current="page"] {
+  border-color:#246b45!important;
+  background:linear-gradient(135deg,#2c8053,#1f6542)!important;
+  color:#fff!important;
+  box-shadow:0 5px 13px rgba(35,105,66,.16);
+}
+.affiliate-member-light nav[aria-label="Workspace sections"] button[aria-current="page"] svg { color:#fff!important; }
+.affiliate-member-light nav[aria-label="Workspace sections"] button:hover:not([aria-current="page"]) {
+  border-color:#b7d1b8!important;
+  background:#f0f7ef!important;
+}
