@@ -136,9 +136,9 @@ function linePath(points: { x: number; y: number }[]) {
 
 function SalesTrend({ buckets }: { buckets: TrendBucket[] }) {
   const series = [
-    { key: "website" as const, label: "Website", color: "#3f936a" },
-    { key: "offline" as const, label: "Offline", color: "#8b78c2" },
-    { key: "affiliate" as const, label: "Affiliate", color: "#d0a958" },
+    { key: "website" as const, label: "Website", color: "#23764f" },
+    { key: "offline" as const, label: "Offline", color: "#7251b5" },
+    { key: "affiliate" as const, label: "Affiliate", color: "#a6741b" },
   ];
   const width = 940, height = 300, left = 65, right = 16, top = 18, bottom = 42;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
@@ -189,9 +189,9 @@ function SalesTrend({ buckets }: { buckets: TrendBucket[] }) {
 function DonutChart({ website, offline, affiliate }: { website: number; offline: number; affiliate: number }) {
   const total = website + offline + affiliate;
   const values = [
-    { label: "Website orders", value: website, color: "#3f936a" },
-    { label: "Offline sales", value: offline, color: "#8b78c2" },
-    { label: "Affiliate sales", value: affiliate, color: "#d0a958" },
+    { label: "Website orders", value: website, color: "#23764f" },
+    { label: "Offline sales", value: offline, color: "#7251b5" },
+    { label: "Affiliate sales", value: affiliate, color: "#a6741b" },
   ];
   let offset = 0;
   const gradient = values.filter(item => item.value > 0).map(item => {
@@ -580,7 +580,7 @@ export default function BoardFinancialDashboard() {
                     <div><span>Net ledger movement</span><strong>{money(derived.cashMovement)}</strong></div>
                   </div>
                   {derived.expenseByCategory.length ? <div className="bfd-category-list">{derived.expenseByCategory.map((item, index) => {
-                    const colors = ["#3f936a", "#8b78c2", "#d0a958", "#76a9c4", "#bd857d", "#7e9c83"];
+                    const colors = ["#23764f", "#7251b5", "#a6741b", "#2f7694", "#b94a42", "#287b65"];
                     const max = Math.max(1, ...derived.expenseByCategory.map(row => row.value));
                     return <div key={item.label}><div><span>{item.label}</span><b>{money(item.value)}</b></div><i><span style={{ width: (item.value / max * 100) + "%", background: colors[index] }}/></i></div>;
                   })}</div> : <div className="bfd-empty">No posted expense categories are available for this report.</div>}

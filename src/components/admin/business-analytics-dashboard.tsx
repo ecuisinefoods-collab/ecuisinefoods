@@ -150,7 +150,7 @@ function AreaTrendChart({
           </defs>
           {[0, .25, .5, .75, 1].map((fraction, index) => {
             const y = top + fraction * plotHeight;
-            return <g key={index}><line x1={left} x2={width - right} y1={y} y2={y} stroke="rgba(221,232,224,.11)" strokeDasharray="4 7"/><text x={left - 11} y={y + 4} textAnchor="end" className="biz-chart-axis">{currencyShort(scaleMaximum * (1 - fraction))}</text></g>;
+            return <g key={index}><line x1={left} x2={width - right} y1={y} y2={y} stroke="#dce6de" strokeDasharray="4 7"/><text x={left - 11} y={y + 4} textAnchor="end" className="biz-chart-axis">{currencyShort(scaleMaximum * (1 - fraction))}</text></g>;
           })}
           {series.map(item => {
             const points = data.map((point, index) => pointFor(point[item.key], index));
@@ -161,7 +161,7 @@ function AreaTrendChart({
               <path d={line} fill="none" stroke={item.color} strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
               {points.map((point, index) => {
                 const show = data.length <= 13 || index % 3 === 0 || index === points.length - 1;
-                return show ? <circle key={data[index].key} cx={point.x} cy={point.y} r="4" fill="#0b1717" stroke={item.color} strokeWidth="2.4" vectorEffect="non-scaling-stroke"><title>{data[index].label} · {item.label}: {NGN(data[index][item.key])}</title></circle> : null;
+                return show ? <circle key={data[index].key} cx={point.x} cy={point.y} r="4" fill="#ffffff" stroke={item.color} strokeWidth="2.4" vectorEffect="non-scaling-stroke"><title>{data[index].label} · {item.label}: {NGN(data[index][item.key])}</title></circle> : null;
               })}
             </g>;
           })}
@@ -373,7 +373,7 @@ export default function BusinessAnalyticsDashboard() {
     }, 0);
     const salesTotal = websiteSales + offlineSales + affiliateSalesValue;
     const salesCount = completedOrders.length + completedManual.length + affiliateInRange.length;
-    const offlineChannelColors = ["#a78bfa", "#d49aee", "#82b7ed", "#df9c83", "#c4ad79", "#81c8aa", "#b0a1d9", "#d0a2a2"];
+    const offlineChannelColors = ["#7251b5", "#2f7694", "#b35c39", "#a16f19", "#287b65", "#8c4c85", "#536b9c", "#98544d"];
     const offlineChannelMap = completedManual.reduce((map, sale) => {
       const rawChannel = sale.sales_channel?.trim() || "other";
       const key = rawChannel.toLowerCase();
@@ -394,9 +394,9 @@ export default function BusinessAnalyticsDashboard() {
       .sort((a, b) => b.value - a.value);
 
     const sources: SourcePerformance[] = [
-      { key: "website", label: "Website orders", count: completedOrders.length, value: websiteSales, color: "#6fd6a4" },
+      { key: "website", label: "Website orders", count: completedOrders.length, value: websiteSales, color: "#23764f" },
       ...offlineChannelSources,
-      { key: "affiliate", label: "Verified affiliate sales", count: affiliateInRange.length, value: affiliateSalesValue, color: "#e8bd68" },
+      { key: "affiliate", label: "Verified affiliate sales", count: affiliateInRange.length, value: affiliateSalesValue, color: "#a6741b" },
     ].filter(item => item.value > 0 || item.count > 0);
 
     const txIncome = transactionsInRange.filter(item => item.transaction_type === "income").reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -466,10 +466,10 @@ export default function BusinessAnalyticsDashboard() {
   ];
 
   const insightItems = [
-    derived.bestSource ? { icon: Store, label: "Leading sales source", headline: derived.bestSource.label, note: `${NGN(derived.bestSource.value)} recorded in ${rangeLabel.toLowerCase()}.`, color: "#6fd6a4" } : null,
-    derived.topProduct ? { icon: Package, label: "Top product by value", headline: derived.topProduct.name, note: `${integer(derived.topProduct.quantity)} units · ${NGN(derived.topProduct.value)} in tracked item sales.`, color: "#e8bd68" } : null,
-    derived.activeOrderCount > 0 ? { icon: Clock3, label: "Orders in progress", headline: `${integer(derived.activeOrderCount)} need fulfilment`, note: "Orders that have not yet been completed or cancelled.", color: "#a78bfa" } : null,
-    derived.topExpense ? { icon: Wallet, label: "Largest expense category", headline: derived.topExpense.label, note: `${NGN(derived.topExpense.value)} in posted expenses.`, color: "#f08e87" } : null,
+    derived.bestSource ? { icon: Store, label: "Leading sales source", headline: derived.bestSource.label, note: `${NGN(derived.bestSource.value)} recorded in ${rangeLabel.toLowerCase()}.`, color: "#23764f" } : null,
+    derived.topProduct ? { icon: Package, label: "Top product by value", headline: derived.topProduct.name, note: `${integer(derived.topProduct.quantity)} units · ${NGN(derived.topProduct.value)} in tracked item sales.`, color: "#a6741b" } : null,
+    derived.activeOrderCount > 0 ? { icon: Clock3, label: "Orders in progress", headline: `${integer(derived.activeOrderCount)} need fulfilment`, note: "Orders that have not yet been completed or cancelled.", color: "#7251b5" } : null,
+    derived.topExpense ? { icon: Wallet, label: "Largest expense category", headline: derived.topExpense.label, note: `${NGN(derived.topExpense.value)} in posted expenses.`, color: "#b94a42" } : null,
   ].filter(Boolean) as { icon: LucideIcon; label: string; headline: string; note: string; color: string }[];
 
   return (
@@ -510,10 +510,10 @@ export default function BusinessAnalyticsDashboard() {
         ) : (
           <>
             <section className="biz-kpi-grid" aria-label="Business performance indicators">
-              <MetricCard label="Recorded sales" value={NGN(derived.salesTotal)} note="Completed website, offline and verified affiliate sales" icon={CircleDollarSign} color="#72d9a6" values={derived.dailySales}/>
-              <MetricCard label="Completed transactions" value={integer(derived.salesCount)} note={`${integer(derived.completedOrders.length)} web · ${integer(derived.completedManual.length)} offline · ${integer(derived.affiliateInRange.length)} affiliate`} icon={ShoppingBag} color="#b79cf7" values={derived.trend.map(item => item.website + item.offline + item.affiliate)}/>
-              <MetricCard label="Average sale value" value={NGN(derived.averageSale)} note="Recorded sales divided by completed transactions" icon={TrendingUp} color="#e8bd68" values={derived.dailySales}/>
-              <MetricCard label="Posted cash movement" value={NGN(derived.cashMovement)} note="Posted income less posted expenses · not profit" icon={Wallet} color={derived.cashMovement >= 0 ? "#80c5eb" : "#f08e87"} values={derived.trend.map(item => item.income - item.expenses)}/>
+              <MetricCard label="Recorded sales" value={NGN(derived.salesTotal)} note="Completed website, offline and verified affiliate sales" icon={CircleDollarSign} color="#23764f" values={derived.dailySales}/>
+              <MetricCard label="Completed transactions" value={integer(derived.salesCount)} note={`${integer(derived.completedOrders.length)} web · ${integer(derived.completedManual.length)} offline · ${integer(derived.affiliateInRange.length)} affiliate`} icon={ShoppingBag} color="#7251b5" values={derived.trend.map(item => item.website + item.offline + item.affiliate)}/>
+              <MetricCard label="Average sale value" value={NGN(derived.averageSale)} note="Recorded sales divided by completed transactions" icon={TrendingUp} color="#a6741b" values={derived.dailySales}/>
+              <MetricCard label="Posted cash movement" value={NGN(derived.cashMovement)} note="Posted income less posted expenses · not profit" icon={Wallet} color={derived.cashMovement >= 0 ? "#2f7694" : "#b94a42"} values={derived.trend.map(item => item.income - item.expenses)}/>
             </section>
 
             <section className="biz-insights-strip" aria-label="Business insights">
@@ -525,12 +525,12 @@ export default function BusinessAnalyticsDashboard() {
               <article className="biz-panel biz-panel-trend">
                 <PanelHeading eyebrow="COMMERCIAL PERFORMANCE" title="Sales performance" note="Track completed sales across the website, offline records and verified affiliate transactions." right={<span className="biz-period-chip">{rangeLabel}</span>}/>
                 <div className="biz-chart-legend">
-                  {[{ label: "Website orders", color: "#6fd6a4" }, { label: "Offline channels", color: "#a78bfa" }, { label: "Affiliate sales", color: "#e8bd68" }].map(item => <span key={item.label}><i style={{ background: item.color }}/>{item.label}</span>)}
+                  {[{ label: "Website orders", color: "#23764f" }, { label: "Offline channels", color: "#7251b5" }, { label: "Affiliate sales", color: "#a6741b" }].map(item => <span key={item.label}><i style={{ background: item.color }}/>{item.label}</span>)}
                 </div>
                 <AreaTrendChart data={derived.trend} id="sales-trend" valueLabel="Sales value" series={[
-                  { key: "website", label: "Website orders", color: "#6fd6a4", gradient: "web" },
-                  { key: "offline", label: "Offline sales", color: "#a78bfa", gradient: "offline" },
-                  { key: "affiliate", label: "Affiliate sales", color: "#e8bd68", gradient: "affiliate" },
+                  { key: "website", label: "Website orders", color: "#23764f", gradient: "web" },
+                  { key: "offline", label: "Offline sales", color: "#7251b5", gradient: "offline" },
+                  { key: "affiliate", label: "Affiliate sales", color: "#a6741b", gradient: "affiliate" },
                 ]}/>
                 <div className="biz-trend-footer">
                   <div><small>Total recorded sales</small><strong>{NGN(derived.salesTotal)}</strong></div>
@@ -559,7 +559,7 @@ export default function BusinessAnalyticsDashboard() {
                     <div className="min-w-0 flex-1">
                       <div className="biz-ranking-top"><strong>{item.name}</strong><b>{NGN(item.value)}</b></div>
                       <div className="biz-ranking-sub"><span>{item.packSize}</span><span>{integer(item.quantity)} units</span></div>
-                      <div className="biz-progress-track"><span style={{ width: `${item.value / maxProductValue * 100}%`, background: index === 0 ? "linear-gradient(90deg,#62c994,#acdcae)" : "linear-gradient(90deg,#8171cb,#c3a6fa)" }}/></div>
+                      <div className="biz-progress-track"><span style={{ width: `${item.value / maxProductValue * 100}%`, background: index === 0 ? "linear-gradient(90deg,#23764f,#58a77b)" : "linear-gradient(90deg,#7251b5,#a58bd4)" }}/></div>
                     </div>
                   </div>)}
                 </div> : <EmptyRows text="Product-level sales will appear when completed orders contain item records."/>}
@@ -571,12 +571,12 @@ export default function BusinessAnalyticsDashboard() {
                 {derived.statuses.length ? <>
                   <div className="biz-status-stack" role="img" aria-label="Order status distribution">
                     {derived.statuses.map((item, index) => {
-                      const colors = ["#e8bd68", "#89c8df", "#9d9af0", "#c6a2ed", "#79b8d6", "#6fd6a4", "#e7837e"];
+                      const colors = ["#a6741b", "#2f7694", "#7251b5", "#8c4c85", "#287b65", "#23764f", "#b94a42"];
                       return <span key={item.label} title={`${item.label}: ${item.count} orders`} style={{ width: `${item.count / Math.max(1, derived.orderCount) * 100}%`, background: colors[index] }}/>;
                     })}
                   </div>
                   <div className="biz-status-list">{derived.statuses.map((item, index) => {
-                    const colors = ["#e8bd68", "#89c8df", "#9d9af0", "#c6a2ed", "#79b8d6", "#6fd6a4", "#e7837e"];
+                    const colors = ["#a6741b", "#2f7694", "#7251b5", "#8c4c85", "#287b65", "#23764f", "#b94a42"];
                     return <div key={item.label} className="biz-status-row"><span><i style={{ background: colors[index] }}/>{item.label}</span><b>{item.count}</b><small>{Math.round(item.count / Math.max(1, derived.orderCount) * 100)}%</small></div>;
                   })}</div>
                 </> : <EmptyRows text="No website orders in this period."/>}
@@ -585,10 +585,10 @@ export default function BusinessAnalyticsDashboard() {
 
               <article className="biz-panel">
                 <PanelHeading eyebrow="FINANCIAL ACTIVITY" title="Cash movement" note="Posted income and expenses shown separately from sales records."/>
-                <div className="biz-chart-legend"><span><i style={{ background: "#80c5eb" }}/>Income</span><span><i style={{ background: "#f08e87" }}/>Expenses</span></div>
+                <div className="biz-chart-legend"><span><i style={{ background: "#2f7694" }}/>Income</span><span><i style={{ background: "#b94a42" }}/>Expenses</span></div>
                 <AreaTrendChart data={derived.trend} id="cash-trend" valueLabel="Posted cash movement" series={[
-                  { key: "income", label: "Posted income", color: "#80c5eb", gradient: "income" },
-                  { key: "expenses", label: "Posted expenses", color: "#f08e87", gradient: "expenses" },
+                  { key: "income", label: "Posted income", color: "#2f7694", gradient: "income" },
+                  { key: "expenses", label: "Posted expenses", color: "#b94a42", gradient: "expenses" },
                 ]}/>
                 <div className="biz-cash-summary">
                   <div><small>Posted income</small><strong>{NGN(derived.txIncome)}</strong></div>
@@ -600,7 +600,7 @@ export default function BusinessAnalyticsDashboard() {
               <article className="biz-panel">
                 <PanelHeading eyebrow="COST VISIBILITY" title="Expense categories" note="Largest posted expense categories in the chosen period."/>
                 {derived.expenseRows.length ? <div className="biz-expense-list">{derived.expenseRows.map((item, index) => {
-                  const colors = ["#f08e87", "#e8bd68", "#a78bfa", "#80c5eb", "#77c99c", "#c49c85"];
+                  const colors = ["#b94a42", "#a6741b", "#7251b5", "#2f7694", "#23764f", "#8c4c85"];
                   return <div className="biz-expense-row" key={item.label}><div><span>{item.label}</span><b>{NGN(item.value)}</b></div><div className="biz-progress-track"><span style={{ width: `${item.value / maxExpense * 100}%`, background: colors[index] }}/></div></div>;
                 })}</div> : <EmptyRows text="No posted expense records in this period."/>}
                 <p className="biz-panel-footnote">Only finance transactions with a posted status are included.</p>

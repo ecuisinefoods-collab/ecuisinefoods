@@ -6514,3 +6514,309 @@ html:fullscreen .bfd-breadcrumb { display:none; }
   .bfd-report-footer { margin-top:8px!important;padding-top:7px!important;font-size:7px!important; }
   .bfd-report-footer p { text-align:right!important; }
 }
+
+
+/* eCuisinefoods analytics suite — accessible colour and contrast refinement */
+@media screen {
+  .biz-analytics-page {
+    color:#20382b;
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(63,126,83,.09),transparent 32%),
+      radial-gradient(ellipse at 98% 7%,rgba(114,81,181,.07),transparent 28%),
+      linear-gradient(180deg,#f5f7f2 0%,#f1f4ee 100%);
+  }
+  .biz-analytics-page:before {
+    opacity:.2;
+    background-image:radial-gradient(rgba(39,83,54,.24) .65px,transparent .65px);
+  }
+  .biz-analytics-page .biz-analytics-hero {
+    border-color:#315943;
+    background:linear-gradient(118deg,#173d2b 0%,#21533a 58%,#31445b 100%);
+    box-shadow:0 20px 48px rgba(27,62,40,.15),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .biz-hero-kicker { color:#d8e8db; }
+  .biz-analytics-hero h1 { color:#fffdf5; }
+  .biz-analytics-hero h1 span { color:#f0d28d; }
+  .biz-analytics-hero p { color:#e0eae1; }
+  .biz-hero-meta { color:#d1dfd3; }
+  .biz-hero-meta svg { color:#f0d28d; }
+  .biz-export-button { background:#f0d99f;color:#243f2d;border-color:#f0d99f; }
+  .biz-export-button:hover { background:#f8e7bc;color:#203a2a; }
+  .biz-refresh-button { border-color:rgba(239,246,235,.42);background:rgba(8,27,18,.35);color:#fffdf5; }
+  .biz-refresh-button:hover { background:rgba(255,255,255,.13);border-color:#e8efdf; }
+  .biz-range-control { border-color:rgba(245,248,237,.42);background:rgba(5,24,16,.52); }
+  .biz-range-control button { color:#f0f5ef; }
+  .biz-range-control button:hover { color:#fff;background:rgba(255,255,255,.13); }
+  .biz-range-control button.is-active { background:#f0d99f;color:#263f2e; }
+
+  .biz-kpi-grid { margin-top:18px; }
+  .biz-metric-card {
+    border-color:#d8e2d7;
+    background:linear-gradient(145deg,#ffffff 0%,#fbfcf9 100%);
+    box-shadow:0 8px 22px rgba(34,61,39,.055),inset 0 1px 0 #fff;
+  }
+  .biz-metric-card:hover { border-color:#a9c6ae;box-shadow:0 13px 28px rgba(34,61,39,.1); }
+  .biz-metric-label { color:#405c49; }
+  .biz-metric-value { color:#1c3d2b; }
+  .biz-metric-note { color:#586e5d; }
+  .biz-metric-icon { border-color:#d8e5d9!important; }
+  .biz-sparkline { opacity:1; }
+
+  .biz-insights-strip {
+    border-color:#d6e2d7;
+    background:linear-gradient(110deg,#ffffff 0%,#f7faf6 100%);
+    box-shadow:0 8px 22px rgba(34,61,39,.05);
+  }
+  .biz-insight-intro { border-color:#dce6dc; }
+  .biz-insight-spark { border-color:#eadbb7;background:#fbf5e7;color:#946b18; }
+  .biz-insight-intro strong { color:#254531; }
+  .biz-insight-intro small { color:#5c705f; }
+  .biz-insight-item { border-color:#dce6dc; }
+  .biz-insight-item small { color:#526b59; }
+  .biz-insight-item strong { color:#243e2e; }
+  .biz-insight-item p { color:#5a705f; }
+  .biz-insight-empty { color:#566d5b; }
+
+  .biz-panel {
+    border-color:#d8e2d7;
+    background:linear-gradient(155deg,#ffffff 0%,#fbfcf9 100%);
+    box-shadow:0 9px 24px rgba(34,61,39,.055);
+  }
+  .biz-panel-heading h2 { color:#203d2c; }
+  .biz-panel-heading p:not(.biz-panel-eyebrow) { color:#52695a; }
+  .biz-panel-eyebrow { color:#8b6516; }
+  .biz-period-chip,.biz-mini-count {
+    border-color:#e7d7b0;background:#fbf5e8;color:#76570f;
+  }
+  .biz-chart-legend { color:#405b49; }
+  .biz-chart-axis { fill:#53695a;font-weight:650; }
+  .biz-chart-empty { color:#566d5c; }
+  .biz-chart-empty strong { color:#264633; }
+  .biz-chart-empty span { color:#5c705f; }
+  .biz-trend-footer { border-color:#dce5dc; }
+  .biz-trend-footer small,.biz-cash-summary small { color:#52695a; }
+  .biz-trend-footer strong { color:#1d3b2b; }
+  .biz-source-row strong { color:#243f2e; }
+  .biz-source-row small { color:#5b705f; }
+  .biz-source-row b { color:#1d3b2b; }
+  .biz-donut { box-shadow:0 0 0 1px rgba(37,73,46,.1),0 12px 26px rgba(31,58,37,.09); }
+  .biz-donut:before { border-color:#d9e4d9; }
+  .biz-donut-core { border-color:#dbe5db;background:#fff;box-shadow:inset 0 2px 10px rgba(27,63,39,.05); }
+  .biz-donut-core strong { color:#203d2c; }
+  .biz-donut-core span { color:#52695a; }
+
+  .biz-rank-number { border-color:#d9e3da;background:#f1f5ef;color:#405c49; }
+  .biz-rank-number.is-first { border-color:#e6d4a8;background:#fbf3df;color:#825e13; }
+  .biz-ranking-top strong { color:#254331; }
+  .biz-ranking-top b { color:#654b19; }
+  .biz-ranking-sub { color:#586e5d; }
+  .biz-progress-track { background:#e7eee7; }
+  .biz-panel-footnote { color:#52695a; }
+  .biz-panel-footnote strong { color:#7c5b15; }
+  .biz-status-stack { background:#e5ece5;box-shadow:inset 0 1px 2px rgba(30,60,39,.08); }
+  .biz-status-stack span { border-color:#fff; }
+  .biz-status-row { color:#405b49; }
+  .biz-status-row b { color:#1f3d2b; }
+  .biz-status-row small { color:#586e5d; }
+  .biz-pipeline-footer { border-color:#dce5dc;color:#405c49; }
+  .biz-pipeline-footer a { color:#60439a; }
+  .biz-pipeline-live { background:#23764f;box-shadow:0 0 0 4px rgba(35,118,79,.13); }
+  .biz-cash-summary { border-color:#dce5dc; }
+  .biz-cash-summary strong { color:#203d2d; }
+  .biz-cash-summary strong.is-negative { color:#a83f39; }
+  .biz-expense-row>div:first-child { color:#405b49; }
+  .biz-expense-row b { color:#263f2e; }
+  .biz-weekday-column strong { color:#405b49; }
+  .biz-weekday-track { border-color:#dce5dc;background:#f1f5ef; }
+  .biz-weekday-track span { background:linear-gradient(180deg,#5ca77a 0%,#23764f 100%);box-shadow:0 0 14px rgba(35,118,79,.12); }
+  .biz-weekday-column small { color:#53695a; }
+  .biz-action-link { border-color:#dce5dc;background:#f8faf7; }
+  .biz-action-link:hover { border-color:#b8cdbb;background:#f1f7f0; }
+  .biz-action-icon { border-color:#eadfbe;background:#fbf5e8;color:#8c681b; }
+  .biz-action-link strong { color:#254331; }
+  .biz-action-link small { color:#5b705f; }
+  .biz-action-link>svg { color:#5a6f60; }
+  .biz-empty-row { border-color:#c9d9ca;color:#536b59; }
+  .biz-traffic-heading p { color:#8c681b; }
+  .biz-traffic-heading h2 { color:#203d2c; }
+  .biz-traffic-heading>div>span { color:#536b5a; }
+  .biz-traffic-tag { border-color:#c6dec9;background:#edf6ee;color:#286341!important; }
+  .biz-data-footnote { border-color:#d9e4da;color:#53695a; }
+  .biz-data-footnote span:first-child { color:#315c40; }
+  .biz-data-footnote svg { color:#23764f; }
+  .biz-alert-error { border-color:#e7bdb8;background:#fff0ee;color:#913b35; }
+  .biz-alert-warning { border-color:#e7d4a5;background:#fff8e7;color:#74520e; }
+  .biz-loading-card,.biz-loading-wide {
+    border-color:#dce6dc;
+    background:linear-gradient(100deg,#e8eee7 20%,#f8faf6 45%,#e8eee7 70%);
+    background-size:250% 100%;
+  }
+
+  /* Website audience analytics is part of Business Analytics and follows the same contrast rules. */
+  .biz-analytics-page .site-traffic-analytics {
+    border-color:#d8e2d7!important;
+    background:#ffffff!important;
+    color:#20382b!important;
+    box-shadow:0 9px 24px rgba(34,61,39,.055)!important;
+  }
+  .biz-analytics-page .site-traffic-analytics h2,
+  .biz-analytics-page .site-traffic-analytics h3 { color:#203d2c!important; }
+  .biz-analytics-page .site-traffic-analytics p { color:#53695a!important; }
+  .biz-analytics-page .site-traffic-analytics article,
+  .biz-analytics-page .site-traffic-analytics section {
+    border-color:#dce5dc!important;
+    background:#fbfcfa!important;
+  }
+  .biz-analytics-page .site-traffic-analytics .site-traffic-metric {
+    border-color:#d8e3d8!important;
+    background:linear-gradient(145deg,#ffffff,#f7faf6)!important;
+  }
+  .biz-analytics-page .site-traffic-analytics .site-traffic-metric p:first-child { color:#405c49!important; }
+  .biz-analytics-page .site-traffic-analytics .site-traffic-metric p:nth-child(2) { color:#1f3d2c!important; }
+  .biz-analytics-page .site-traffic-analytics .site-traffic-metric p:last-child { color:#5b705f!important; }
+  .biz-analytics-page .site-traffic-analytics button { border-color:#d7e2d8!important;color:#405b49!important; }
+  .biz-analytics-page .site-traffic-analytics button[class*="bg-[#245b42]"] {
+    border-color:#1f6340!important;background:linear-gradient(135deg,#2d8054,#1e6340)!important;color:#ffffff!important;
+  }
+  .biz-analytics-page .site-traffic-analytics .site-traffic-chart {
+    border-color:#d7e2d8!important;
+    background:linear-gradient(180deg,#f2f7f1,#ffffff)!important;
+  }
+  .biz-analytics-page .site-traffic-analytics .site-traffic-bar {
+    background:linear-gradient(180deg,#9278cb 0%,#7251b5 52%,#4f367e 100%)!important;
+    box-shadow:0 0 14px rgba(114,81,181,.18)!important;
+  }
+  .biz-analytics-page .site-traffic-analytics .bg-red-50 { background:#fff0ee!important;color:#913b35!important; }
+  .biz-analytics-page .site-traffic-analytics [class~="bg-[#f8faf7]"],
+  .biz-analytics-page .site-traffic-analytics [class~="bg-[#fbfcfa]"] { background:#f5f8f4!important; }
+
+  .board-finance-dashboard {
+    color:#20382b;
+    background:
+      radial-gradient(ellipse at 4% 0%,rgba(70,129,81,.1),transparent 31%),
+      radial-gradient(ellipse at 100% 9%,rgba(114,81,181,.07),transparent 27%),
+      linear-gradient(180deg,#f6f7f1 0%,#f2f5ef 100%);
+  }
+  .bfd-breadcrumb { color:#5d705f; }
+  .bfd-breadcrumb a { color:#386b49; }
+  .bfd-breadcrumb a:hover { color:#1f4931; }
+  .bfd-hero {
+    border-color:#345b42;
+    background:linear-gradient(118deg,#173d2b 0%,#21533a 57%,#31445b 100%);
+    box-shadow:0 18px 44px rgba(28,65,41,.15),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .bfd-kicker { color:#dbe8d9; }
+  .bfd-hero h1 { color:#fffdf5; }
+  .bfd-hero h1 em { color:#f0d28d; }
+  .bfd-hero-copy>p { color:#e0eae1; }
+  .bfd-meta { color:#d1dfd3; }
+  .bfd-meta svg { color:#f0d28d; }
+  .bfd-button-light { border-color:#f0d99f;background:#f0d99f;color:#243f2d; }
+  .bfd-button-light:hover { background:#fae9bd; }
+  .bfd-button-outline { border-color:rgba(241,247,237,.48);background:rgba(7,28,18,.4);color:#fffdf5; }
+  .bfd-button-outline:hover { border-color:#fff;background:rgba(255,255,255,.14); }
+  .bfd-periods { border-color:rgba(241,247,237,.45);background:rgba(5,24,16,.52); }
+  .bfd-periods button { color:#f0f5ef; }
+  .bfd-periods button:hover { background:rgba(255,255,255,.13); }
+  .bfd-periods button.is-active { background:#f0d99f;color:#263f2e; }
+
+  .bfd-board-notice { border-color:#e4d5ac;background:linear-gradient(100deg,#fff9e9,#fffdf5); }
+  .bfd-board-notice strong { color:#51421d; }
+  .bfd-board-notice p { color:#665a3c; }
+  .bfd-status-ready { background:#e4f2e6;color:#23623d; }
+  .bfd-status-partial { background:#fff3d8;color:#805a0c; }
+  .bfd-status-missing { background:#ffebe8;color:#a53e37; }
+  .bfd-section-intro>div:first-child>span,.bfd-actions-heading>span { color:#8a6518; }
+  .bfd-section-intro h2,.bfd-actions-heading h2 { color:#203d2c; }
+  .bfd-section-intro p,.bfd-actions-heading p { color:#586e5e; }
+  .bfd-scope-tag { border-color:#cbdcc9;background:#eaf3e8;color:#345f40; }
+
+  .bfd-metric { border-color:#d6e1d6;background:#ffffff;box-shadow:0 8px 22px rgba(34,61,39,.055); }
+  .bfd-metric:hover { border-color:#adc9b1;box-shadow:0 12px 27px rgba(34,61,39,.1); }
+  .bfd-tone-gold:after { background:#a6741b; }
+  .bfd-tone-purple:after { background:#7251b5; }
+  .bfd-tone-red:after { background:#b94a42; }
+  .bfd-metric-top { color:#405c49; }
+  .bfd-metric-top i { border-color:#c9dfcc;background:#eef6ef;color:#23764f; }
+  .bfd-tone-gold .bfd-metric-top i { border-color:#eadbb7;background:#fbf5e8;color:#8a6417; }
+  .bfd-tone-purple .bfd-metric-top i { border-color:#dbd0ed;background:#f2eef8;color:#6848a7; }
+  .bfd-tone-red .bfd-metric-top i { border-color:#ebcfca;background:#fff0ee;color:#a9433d; }
+  .bfd-metric>strong { color:#1f3d2c; }
+  .bfd-metric>p { color:#586e5d; }
+  .bfd-metric>small { color:#286541; }
+
+  .bfd-panel { border-color:#d6e1d6;background:#ffffff;box-shadow:0 8px 22px rgba(34,61,39,.055); }
+  .bfd-section-title>div>span { color:#8a6518; }
+  .bfd-section-title h2 { color:#203d2c; }
+  .bfd-section-title p { color:#586e5e; }
+  .bfd-legend { color:#405b49; }
+  .bfd-dot-web { background:#23764f; }
+  .bfd-dot-offline { background:#7251b5; }
+  .bfd-dot-affiliate { background:#a6741b; }
+  .bfd-chart-scroll { scrollbar-color:#aebfaf transparent; }
+  .bfd-chart-label { fill:#586d5e;font-weight:650; }
+  .bfd-chart-empty { color:#52695a; }
+  .bfd-chart-empty strong { color:#244330; }
+  .bfd-chart-empty span { color:#5b705f; }
+  .bfd-chart-summary { border-color:#dce5dc; }
+  .bfd-chart-summary small { color:#586e5d; }
+  .bfd-chart-summary strong { color:#254532; }
+  .bfd-footnote { color:#586e5d;font-size:9px; }
+
+  .bfd-donut { box-shadow:0 0 0 1px rgba(37,73,46,.1),0 12px 26px rgba(31,58,37,.09); }
+  .bfd-donut-core { border-color:#dbe5db;background:#ffffff; }
+  .bfd-donut-core strong { color:#203d2c; }
+  .bfd-donut-core span { color:#53695a; }
+  .bfd-donut-row { color:#405c49; }
+  .bfd-donut-row strong { color:#243f2e; }
+  .bfd-donut-row small { color:#5a6f60; }
+  .bfd-source-insight { border-color:#dce5dc;color:#53695a; }
+  .bfd-source-insight strong { color:#23764f; }
+
+  .bfd-ledger-metrics>div { border-color:#dce5dc;background:#f7faf6; }
+  .bfd-ledger-metrics span { color:#566d5c; }
+  .bfd-ledger-metrics strong { color:#203d2c; }
+  .bfd-category-list>div>div { color:#405b49; }
+  .bfd-category-list b { color:#243f2e; }
+  .bfd-category-list>div>i { background:#e7eee7; }
+  .bfd-empty { border-color:#cbdacb;color:#53695a; }
+  .bfd-data-missing strong { color:#254331; }
+  .bfd-data-missing p { color:#586e5d; }
+  .bfd-data-missing a { color:#286541; }
+  .bfd-readiness-list>div { border-color:#dfe8df; }
+  .bfd-readiness-icon { border-color:#d5e2d5;background:#eef5ed;color:#366746; }
+  .bfd-readiness-list strong { color:#2c4935; }
+  .bfd-readiness-list small { color:#586e5d; }
+
+  .bfd-board-actions { border-color:#d6e1d6;background:linear-gradient(110deg,#edf4eb,#fbfaf4); }
+  .bfd-action-card { border-color:#d6e1d6;background:#ffffff; }
+  .bfd-action-card:hover { border-color:#adc9b1;box-shadow:0 8px 18px rgba(38,62,38,.08); }
+  .bfd-action-card>i { border-color:#cfe0cf;background:#edf5eb;color:#2f6a43; }
+  .bfd-action-card strong { color:#244330; }
+  .bfd-action-card p { color:#586e5d; }
+  .bfd-action-card span { color:#286541; }
+  .bfd-report-footer { border-color:#d8e3d8;color:#586e5d; }
+  .bfd-report-footer>div { color:#315e40; }
+  .bfd-report-footer svg { color:#23764f; }
+
+  .biz-analytics-page button:focus-visible,
+  .biz-analytics-page a:focus-visible,
+  .board-finance-dashboard button:focus-visible,
+  .board-finance-dashboard a:focus-visible {
+    outline:3px solid #8e72c7;
+    outline-offset:3px;
+  }
+}
+
+@media screen and (max-width:760px) {
+  .biz-analytics-page .biz-panel-footnote,
+  .biz-analytics-page .biz-chart-empty span,
+  .biz-analytics-page .biz-source-row small,
+  .biz-analytics-page .biz-weekday-column small,
+  .biz-analytics-page .biz-data-footnote { font-size:9px; }
+  .biz-analytics-page .biz-metric-note { font-size:9px; }
+  .biz-analytics-page .biz-traffic-heading>div>span { font-size:10px; }
+  .bfd-metric>p,.bfd-metric>small,.bfd-section-title p,.bfd-chart-summary small,
+  .bfd-footnote,.bfd-readiness-list small,.bfd-action-card p,.bfd-report-footer { font-size:9px; }
+  .bfd-readiness-list strong,.bfd-metric-top,.bfd-action-card strong { font-size:10px; }
+}
