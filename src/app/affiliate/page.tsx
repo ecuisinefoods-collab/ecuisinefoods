@@ -784,7 +784,7 @@ export default function AffiliatePortalPage() {
 
   if (recoveryMode) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-8">
           <header className="text-center"><p className="text-[10px] font-black uppercase tracking-[.2em]">Our Affiliate Program</p><p className="mt-1 text-[8px] uppercase tracking-[.18em] text-[#888]">Account security</p></header>
           <h1 className="mt-6 text-center text-xl font-black">Create a new password</h1>
@@ -805,7 +805,7 @@ export default function AffiliatePortalPage() {
   }
 
   if (loading) {
-    return <main className="affiliate-loading-page grid min-h-screen place-items-center bg-black text-sm font-semibold text-white"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
+    return <main className="affiliate-public-light affiliate-loading-page grid min-h-screen place-items-center text-sm font-semibold"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
   }
 
   if (applicant) {
@@ -817,7 +817,7 @@ export default function AffiliatePortalPage() {
           ? "Application withdrawn"
           : "Awaiting approval";
     return (
-      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-7">
           <header className="text-center">
             <p className="text-[15px] font-black tracking-tight text-white">eCuisine Foods</p>
@@ -847,7 +847,7 @@ export default function AffiliatePortalPage() {
 
   if (!member) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 shadow-2xl sm:p-8">
           <header className="text-center">
             <p className="text-[15px] font-black tracking-tight text-white sm:text-lg">eCuisine Foods</p>
@@ -882,7 +882,7 @@ export default function AffiliatePortalPage() {
 
   if (member.status !== "active") {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-7">
           <header className="text-center">
             <p className="text-[10px] font-black uppercase tracking-[.2em] text-white">Our Affiliate Program</p>
@@ -949,7 +949,7 @@ export default function AffiliatePortalPage() {
 
   if (affiliateMaintenance.enabled) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#080909] px-4 py-10 text-white">
+      <main className="affiliate-public-light grid min-h-screen place-items-center px-4 py-10">
         <section className="w-full max-w-lg rounded-3xl border border-[#343434] bg-[#111313] p-6 text-center shadow-2xl sm:p-9">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-[#65552f] bg-[#211c10] text-[#e1c879]">
             <Settings size={25}/>
@@ -998,7 +998,7 @@ export default function AffiliatePortalPage() {
         </header>
 
         {activeSection === "overview" && (
-          <section className="mt-3 flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[#343434] bg-[#080808] px-2 py-2 shadow-[0_8px_24px_rgba(0,0,0,.2)] sm:px-3" aria-label="Affiliate workspace navigation">
+          <section className="affiliate-workspace-nav mt-3 flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[#343434] bg-[#080808] px-2 py-2 shadow-[0_8px_24px_rgba(0,0,0,.2)] sm:px-3" aria-label="Affiliate workspace navigation">
             <div className="hidden shrink-0 items-center gap-1.5 border-r border-[#303030] pr-3 text-[9px] font-black uppercase tracking-[.14em] text-[#c6a969] lg:flex">
               <LayoutDashboard size={13}/> Workspace
             </div>
