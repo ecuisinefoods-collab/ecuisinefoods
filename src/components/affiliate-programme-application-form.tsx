@@ -62,8 +62,16 @@ export function AffiliateProgrammeApplicationForm() {
 
     if (submitError) {
       if (submitError.code === "23505") {
+        const { error: duplicateLogError } = await supabase.from("affiliate_program_duplicate_application_attempts").insert({
+          full_name: fullName.trim(),
+          email: normalizedEmail,
+          phone: phone.trim(),
+          location: location.trim() || null
+        });
         setDuplicateEmail(true);
-        setError("An affiliate application has already been submitted with this email address. We have not accepted another application. Please contact ecuisinefoods@gmail.com if you believe this is an error.");
+        setError(duplicateLogError
+          ? "An affiliate application has already been submitted with this email address. We have not accepted another application. Please contact ecuisinefoods@gmail.com if you believe this is an error."
+          : "This email address has already been used for an affiliate application. Your repeat submission has been flagged for admin review and will not be treated as a separate application.");
       } else {
         setError("We could not submit your application. Please check your details and try again. If the problem continues, contact ecuisinefoods@gmail.com.");
       }
