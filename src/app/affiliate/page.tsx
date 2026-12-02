@@ -157,6 +157,8 @@ export default function AffiliatePortalPage() {
   const [leaderboardView, setLeaderboardView] = useState<LeaderboardView>("monthly");
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [pointsGuideOpen, setPointsGuideOpen] = useState(false);
+  const [commentatorOpen, setCommentatorOpen] = useState(false);
+  const [commentatorIndex, setCommentatorIndex] = useState(0);
   const [competitionClock, setCompetitionClock] = useState<CompetitionClock>(getCompetitionClock);
   const [benchmarkPeriod, setBenchmarkPeriod] = useState<BenchmarkPeriod | null>(null);
   const [communityLinks, setCommunityLinks] = useState<CommunityLink[]>([]);
@@ -247,6 +249,65 @@ export default function AffiliatePortalPage() {
   const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
   const ownMonthlyRow = monthlyLeaderboard.find(row => row.affiliate_code === member?.affiliate_code);
   const monthlyLeader = monthlyLeaderboard.find(row => Number(row.points_total) > 0) || null;
+  const commentatorLines = useMemo(() => {
+    const ranked = monthlyLeaderboard.filter(row => Number(row.points_total) > 0);
+    const leader = ranked[0] || null;
+    if (!leader) {
+      return [
+        "The monthly race is open. No verified points have been recorded yet, so your next eligible activity could be the first move on the board.",
+        "This competition is decided by verified results. Keep building consistent activity and check back as the standings update.",
+      ];
+    }
+
+    const lines: string[] = [];
+    const ownIndex = member?.affiliate_code
+      ? monthlyLeaderboard.findIndex(row => row.affiliate_code === member.affiliate_code)
+      : -1;
+
+    if (ownIndex === 0) {
+      lines.push("You're currently leading the monthly competition with " + Number(leader.points_total) + " verified points. Protect that position with steady, eligible activity.");
+    } else if (ownIndex > 0) {
+      const ownRow = monthlyLeaderboard[ownIndex];
+      const rowAbove = monthlyLeaderboard[ownIndex - 1];
+      const gap = Math.max(0, Number(rowAbove.points_total) - Number(ownRow.points_total));
+      lines.push(
+        "You're currently ranked " + ownRow.rank_position + ". " +
+        (gap > 0
+          ? gap + " points separate you from " + rowAbove.display_name + " above you. Your next verified result can narrow that gap."
+          : "You're level on points with " + rowAbove.display_name + ". The next verified result could change the order.")
+      );
+    } else {
+      lines.push("You're not on this month's verified points table yet. Your first eligible, verified activity can bring you into the race.");
+    }
+
+    lines.push(
+      leader.display_name + " currently leads the monthly table with " +
+      Number(leader.points_total) + " verified points. The standings can change as new results are confirmed."
+    );
+
+    if (ranked.length > 1) {
+      const runnerUp = ranked[1];
+      const topGap = Math.max(0, Number(leader.points_total) - Number(runnerUp.points_total));
+      lines.push(
+        topGap === 0
+          ? leader.display_name + " and " + runnerUp.display_name + " are level at the top. This is a close race."
+          : "There are " + topGap + " points between first place and " + runnerUp.display_name + " in second. The top of the table is still in play."
+      );
+    }
+
+    if (competitionClock.closed) {
+      lines.push("The monthly competition has closed. The final position is based on the verified points recorded for the month.");
+    } else if (competitionClock.days === 0) {
+      lines.push("The competition closes tonight at 11:59 p.m. Lagos time. Only eligible activity verified before the close counts.");
+    } else if (competitionClock.days <= 3) {
+      lines.push("The final stretch is here: " + competitionClock.days + " day" + (competitionClock.days === 1 ? "" : "s") + " remain before the monthly competition closes.");
+    } else {
+      lines.push(ranked.length + " affiliates currently have verified points this month. Consistency can make the difference as the deadline approaches.");
+    }
+
+    return lines;
+  }, [monthlyLeaderboard, member?.affiliate_code, competitionClock]);
+  const commentatorMessage = commentatorLines[commentatorIndex % commentatorLines.length];
   const competitionCountdownLabel = competitionClock.closed
     ? "Closed for this month"
     : `${competitionClock.days}d ${competitionClock.hours}h ${competitionClock.minutes}m`;
@@ -1343,6 +1404,40 @@ export default function AffiliatePortalPage() {
                   <p className="shrink-0 text-lg font-black tabular-nums text-[#e5c87e]">{ownMonthlyRow?.points_total ?? 0} pts</p>
                 </div>
               </div>
+
+              <section className="mt-3 rounded-xl border border-[#50452f] bg-[#090909] p-3.5" aria-label="Monthly competition commentator">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#5c4b2e] bg-[#1b160c] text-[#e2c47d]"><MessageCircle size={16}/></span>
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#dfc27f]">Competition commentator</p>
+                      <p className="mt-1 text-[9px] leading-4 text-[#999]">Written race updates based on the live verified standings.</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-expanded={commentatorOpen}
+                    onClick={() => {
+                      if (!commentatorOpen) {
+                        setCommentatorIndex(0);
+                        setCommentatorOpen(true);
+                      } else {
+                        setCommentatorIndex(index => (index + 1) % commentatorLines.length);
+                      }
+                    }}
+                    className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#6a5834] bg-[#20190d] px-3 py-2 text-[9px] font-black text-[#ecd69f] transition hover:bg-[#30230f]"
+                  >
+                    <MessageCircle size={12}/>{commentatorOpen ? "Next race update" : "Read commentator"}
+                  </button>
+                </div>
+                {commentatorOpen ? (
+                  <div className="mt-3 rounded-lg border border-[#3d3526] bg-[#12100b] px-3.5 py-3" role="status" aria-live="polite">
+                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#b89b5c]">From the competition desk</p>
+                    <p className="mt-1.5 text-[11px] leading-6 text-[#f0e8d5]">{commentatorMessage}</p>
+                    <p className="mt-2 text-[8px] font-semibold text-[#827963]">Monthly competition · Updates when verified standings refresh</p>
+                  </div>
+                ) : null}
+              </section>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#e7d4a2] px-3 py-2 text-[10px] font-black text-[#17130a] transition hover:bg-[#f0dfb2]">View monthly standings</button>
