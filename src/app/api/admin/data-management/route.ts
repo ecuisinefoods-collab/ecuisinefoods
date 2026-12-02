@@ -78,7 +78,7 @@ async function getOwnerClients(request: NextRequest) {
     return { response: NextResponse.json({ error: "Only the active Founder account can use Data Management and destructive controls." }, { status: 403 }) };
   }
 
-  return { adminClient, user: authData.user };
+  return { adminClient, requestClient, user: authData.user };
 }
 
 export async function GET(request: NextRequest) {
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
   try {
     const auth = await getOwnerClients(request);
     if ("response" in auth) return auth.response;
-    const { adminClient, user } = auth;
+    const { requestClient, user } = auth;
     const body = await request.json() as {
       action?: string;
       recordType?: string;
@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Select a valid record to delete." }, { status: 400 });
       }
 
-      const { data, error } = await adminClient.rpc("admin_delete_business_record", {
+      const { data, error } = await requestClient.rpc("admin_delete_business_record", {
         p_actor_user_id: user.id,
         p_record_type: recordType,
         p_record_id: recordId,
@@ -212,7 +212,7 @@ export async function POST(request: NextRequest) {
       if (body.confirmation !== "RESET OPERATIONAL DATA") {
         return NextResponse.json({ error: "The confirmation phrase does not match." }, { status: 400 });
       }
-      const { data, error } = await adminClient.rpc("admin_reset_operational_data", {
+      const { data, error } = await requestClient.rpc("admin_reset_operational_data", {
         p_actor_user_id: user.id,
         p_reason: reason,
       });
