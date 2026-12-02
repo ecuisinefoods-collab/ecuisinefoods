@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import {
   BookOpen, CheckCircle2, ClipboardList, Copy, LayoutDashboard, Link2, LoaderCircle, LogOut,
-  MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet,
+  MessageCircle, Instagram, Facebook, ExternalLink, Fingerprint, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet,
   Clock3, Info, Trophy, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -28,6 +28,12 @@ type Application = {
   requested_model: "reseller" | "commission" | "both";
   status: "submitted" | "under_review" | "approved" | "rejected" | "withdrawn";
   created_at: string;
+};
+type AffiliatePasskey = {
+  id: string;
+  friendly_name?: string | null;
+  created_at: string;
+  last_used_at?: string | null;
 };
 type Product = {
   id: string;
@@ -160,6 +166,11 @@ export default function AffiliatePortalPage() {
   const [payoutForm, setPayoutForm] = useState({ bank_name: "", account_name: "", account_number: "" });
   const [profileName, setProfileName] = useState("");
   const [profileNameDraft, setProfileNameDraft] = useState("");
+  const [affiliatePasskeys, setAffiliatePasskeys] = useState<AffiliatePasskey[]>([]);
+  const [passkeysLoading, setPasskeysLoading] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyError, setPasskeyError] = useState("");
+  const [passkeyNotice, setPasskeyNotice] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -176,6 +187,24 @@ export default function AffiliatePortalPage() {
   const [quantity, setQuantity] = useState("1");
   const receiptInputRef = useRef<HTMLInputElement | null>(null);
   const signInAttemptedRef = useRef(false);
+
+  const loadAffiliatePasskeys = useCallback(async () => {
+    if (!supabase) return;
+    setPasskeysLoading(true);
+    setPasskeyError("");
+    try {
+      const { data, error: listError } = await supabase.auth.passkey.list();
+      if (listError) {
+        setPasskeyError("We could not load your saved passkeys. Please refresh and try again.");
+        return;
+      }
+      setAffiliatePasskeys((data || []) as AffiliatePasskey[]);
+    } catch {
+      setPasskeyError("We could not load your saved passkeys. Please refresh and try again.");
+    } finally {
+      setPasskeysLoading(false);
+    }
+  }, []);
 
   const variants = useMemo(
     () => products.flatMap(product =>
@@ -484,6 +513,11 @@ export default function AffiliatePortalPage() {
   }, [member?.id, member?.status, load]);
 
   useEffect(() => {
+    if (activeSection !== "account" || member?.status !== "active") return;
+    void loadAffiliatePasskeys();
+  }, [activeSection, member?.id, member?.status, loadAffiliatePasskeys]);
+
+  useEffect(() => {
     if (member?.status !== "restricted" || !member.restricted_until) return;
     const remaining = new Date(member.restricted_until).getTime() - Date.now();
     const timer = window.setTimeout(() => { void load(); }, Math.max(remaining + 1000, 1000));
@@ -541,6 +575,98 @@ export default function AffiliatePortalPage() {
     setLoading(true);
     await load();
     setBusy(false);
+  }
+
+  async function signInWithAffiliatePasskey() {
+    if (!supabase) return;
+    if (typeof window === "undefined" || !window.isSecureContext || !("PublicKeyCredential" in window)) {
+      setError("This browser or device does not support passkey sign-in here. Please use your email and password.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data, error: passkeySignInError } = await supabase.auth.signInWithPasskey();
+      if (passkeySignInError) {
+        const code = (passkeySignInError as { code?: string }).code;
+        setError(
+          code === "passkey_disabled"
+            ? "Fingerprint/passkey sign-in has not been enabled yet. Please use your email and password for now."
+            : code === "email_not_confirmed"
+              ? "Please confirm your email address before using passkey sign-in."
+              : "We could not verify this passkey. Try again or use your email and password."
+        );
+        return;
+      }
+      if (!data.user) {
+        setError("We could not confirm the passkey sign-in. Please try again.");
+        return;
+      }
+      signInAttemptedRef.current = true;
+      setLoading(true);
+      await load();
+    } catch {
+      setError("The passkey request was cancelled or could not be completed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function registerAffiliatePasskey() {
+    if (!supabase) return;
+    if (typeof window === "undefined" || !window.isSecureContext || !("PublicKeyCredential" in window)) {
+      setPasskeyError("This browser or device does not support passkey registration here. Use a recent browser on a secure HTTPS connection.");
+      return;
+    }
+    setPasskeyBusy(true);
+    setPasskeyError("");
+    setPasskeyNotice("");
+    try {
+      const { data, error: registerError } = await supabase.auth.registerPasskey();
+      if (registerError) {
+        const code = (registerError as { code?: string }).code;
+        setPasskeyError(
+          code === "passkey_disabled"
+            ? "Passkey sign-in has not been enabled for eCuisinefoods yet. The programme team must enable it in Supabase Authentication settings first."
+            : code === "webauthn_credential_exists"
+              ? "This passkey is already registered to your account."
+              : "We could not add this device. Please try again or use another supported device."
+        );
+        return;
+      }
+      setPasskeyNotice(data && data.friendly_name
+        ? data.friendly_name + " was added to your account."
+        : "This device's passkey was added to your account.");
+      await loadAffiliatePasskeys();
+    } catch {
+      setPasskeyError("The device verification was cancelled or could not be completed. Please try again.");
+    } finally {
+      setPasskeyBusy(false);
+    }
+  }
+
+  async function removeAffiliatePasskey(passkeyId: string) {
+    if (!supabase) return;
+    const selectedPasskey = affiliatePasskeys.find(passkey => passkey.id === passkeyId);
+    const passkeyLabel = selectedPasskey?.friendly_name || "this passkey";
+    if (!window.confirm("Remove " + passkeyLabel + " from your affiliate account? You will no longer be able to sign in with it.")) return;
+    setPasskeyBusy(true);
+    setPasskeyError("");
+    setPasskeyNotice("");
+    try {
+      const { error: deleteError } = await supabase.auth.passkey.delete({ passkeyId });
+      if (deleteError) {
+        setPasskeyError("We could not remove this passkey. Please try again.");
+        return;
+      }
+      setAffiliatePasskeys(current => current.filter(passkey => passkey.id !== passkeyId));
+      setPasskeyNotice("The passkey was removed from your account.");
+    } catch {
+      setPasskeyError("We could not remove this passkey. Please try again.");
+    } finally {
+      setPasskeyBusy(false);
+    }
   }
 
   async function updateRecoveredPassword(event: FormEvent<HTMLFormElement>) {
@@ -850,6 +976,16 @@ export default function AffiliatePortalPage() {
             <button disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-50">
               {busy ? <LoaderCircle className="animate-spin" size={14}/> : null} Sign in
             </button>
+            <div className="flex items-center gap-3 py-1 text-[8px] font-bold uppercase tracking-[.16em] text-[#777]">
+              <span className="h-px flex-1 bg-[#333]"/>
+              <span>or use your device</span>
+              <span className="h-px flex-1 bg-[#333]"/>
+            </div>
+            <button type="button" onClick={() => void signInWithAffiliatePasskey()} disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#bca56f] bg-[#17140d] px-4 py-3 text-xs font-black text-[#e6d5a8] transition hover:bg-[#241e11] disabled:opacity-50">
+              {busy ? <LoaderCircle className="animate-spin" size={15}/> : <Fingerprint size={17}/>}
+              Sign in with fingerprint or passkey
+            </button>
+            <p className="text-center text-[9px] leading-5 text-[#888]">Use fingerprint, Face ID, Windows Hello or your device screen lock, depending on what your device supports.</p>
           </form>
           <Link href="/affiliates/register" className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#bca56f] bg-[#c8b27c] px-4 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#9ba99e]">
             Create your affiliate account
@@ -1393,6 +1529,42 @@ export default function AffiliatePortalPage() {
               </button>
               {profileName && <p className="mt-2 text-[9px] text-[#777]">Current saved name: {profileName}</p>}
             </form>
+            <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-black text-white">Fingerprint & passkey sign-in</h2>
+                  <p className="mt-1 text-[9px] leading-5 text-[#999]">Register this device so you can sign in without entering your password next time.</p>
+                </div>
+                <Fingerprint size={22} className="shrink-0 text-[#d5bb7b]"/>
+              </div>
+              <p className="mt-2 text-[9px] leading-5 text-[#aaa]">Your device handles the biometric check. eCuisinefoods does not receive or store your fingerprint or face scan. Depending on your device, it may ask for a fingerprint, Face ID, Windows Hello, a device PIN or another screen-lock method.</p>
+              <button type="button" onClick={() => void registerAffiliatePasskey()} disabled={passkeyBusy} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#bca56f] bg-[#c8b27c] px-4 py-2.5 text-[10px] font-black text-[#151515] hover:bg-[#ddca98] disabled:opacity-50">
+                {passkeyBusy ? <LoaderCircle size={14} className="animate-spin"/> : <Fingerprint size={15}/>}
+                Add this device's fingerprint / passkey
+              </button>
+              {passkeyError && <p role="alert" className="mt-3 rounded-lg border border-[#743535] bg-[#190b0b] p-3 text-[9px] leading-5 text-[#ffcaca]">{passkeyError}</p>}
+              {passkeyNotice && <p role="status" className="mt-3 rounded-lg border border-[#315a3d] bg-[#0b170e] p-3 text-[9px] leading-5 text-[#d5f0da]">{passkeyNotice}</p>}
+              <div className="mt-4 border-t border-[#303030] pt-3">
+                <p className="text-[8px] font-black uppercase tracking-[.14em] text-[#999]">Your registered devices</p>
+                {passkeysLoading ? (
+                  <p className="mt-3 flex items-center gap-2 text-[9px] text-[#aaa]"><LoaderCircle size={12} className="animate-spin"/>Loading saved passkeys…</p>
+                ) : affiliatePasskeys.length ? (
+                  <div className="mt-2 space-y-2">
+                    {affiliatePasskeys.map(passkey => (
+                      <div key={passkey.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#333] bg-black/40 p-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-[10px] font-bold text-white">{passkey.friendly_name || "Saved passkey"}</p>
+                          <p className="mt-1 text-[8px] text-[#888]">Added {new Date(passkey.created_at).toLocaleDateString("en-NG")}{passkey.last_used_at && <> · Last used {new Date(passkey.last_used_at).toLocaleDateString("en-NG")}</>}</p>
+                        </div>
+                        <button type="button" disabled={passkeyBusy} onClick={() => void removeAffiliatePasskey(passkey.id)} className="min-h-9 rounded-lg border border-[#704040] px-3 py-2 text-[9px] font-bold text-[#f0b6b6] disabled:opacity-50">Remove</button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[9px] leading-5 text-[#888]">No passkeys have been registered yet. Add this device to enable faster sign-in.</p>
+                )}
+              </div>
+            </article>
             <article className="mt-3 rounded-xl border border-[#303030] bg-[#0b0b0b] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div><p className="text-[8px] font-bold uppercase tracking-wide text-[#888]">Membership status</p><p className="mt-1 text-sm font-black text-white">Active</p></div>
