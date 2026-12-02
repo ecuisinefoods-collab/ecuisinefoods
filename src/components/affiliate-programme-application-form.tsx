@@ -69,9 +69,7 @@ export function AffiliateProgrammeApplicationForm() {
           location: location.trim() || null
         });
         setDuplicateEmail(true);
-        setError(duplicateLogError
-          ? "You cannot submit this application because this email address has already been used to apply to the eCuisinefoods Affiliate Programme. Each email address can only be used for one application. Your original application remains on record. Please contact ecuisinefoods@gmail.com if you need help."
-          : "You cannot submit this application because this email address has already been used to apply to the eCuisinefoods Affiliate Programme. Each email address can only be used for one application. Your repeat attempt has been flagged for admin review, and your original application remains on record. Please contact ecuisinefoods@gmail.com if you need help.");
+        setError("You cannot submit this application because this email has already been used to apply.");
       } else {
         setError("We could not submit your application. Please check your details and try again. If the problem continues, contact ecuisinefoods@gmail.com.");
       }
