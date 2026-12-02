@@ -9,7 +9,7 @@ import { adminSections, getRoleLabel, getVisibleAdminTools, type AdminSection } 
 
 export default function AdminSectionLanding() {
   const params = useParams<{ slug: string }>();
-  const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
+  const slug = params.slug;
   const section = useMemo<AdminSection | undefined>(() => adminSections.find(item => item.slug === slug), [slug]);
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays, ChevronRight, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
-  Megaphone, Menu, Package, Receipt, Search, ShieldCheck, ShoppingBag, Wallet, X,
+  Megaphone, Menu, Package, Receipt, Search, ShieldCheck, ShoppingBag, Users, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getVisibleAdminSections } from "@/lib/admin-section-config";
