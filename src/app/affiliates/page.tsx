@@ -29,6 +29,9 @@ export default function AffiliatesPage() {
               Sign in
             </Link>
           </div>
+          <p className="mt-5 text-[10px] leading-5 text-[#888]">
+            Already applied? <Link href="/affiliate?status=1" className="font-bold text-[#d8c18a] underline underline-offset-4 transition hover:text-white">Check your application status</Link>
+          </p>
         </div>
       </section>
     </main>
