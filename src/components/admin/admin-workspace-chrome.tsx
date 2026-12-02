@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft, CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
-  Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, UserPlus, Users, Volume2, VolumeX, Wallet, X,
+  Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, Star, UserPlus, Users, Volume2, VolumeX, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getVisibleAdminSections } from "@/lib/admin-section-config";
@@ -14,7 +14,7 @@ import { getVisibleAdminSections } from "@/lib/admin-section-config";
 type AdminIdentity = { user_id: string; role: string; display_name: string | null; is_active: boolean; department?: string | null };
 type ImportantAdminAlert = {
   id: string;
-  kind: "order" | "application" | "affiliate_sale" | "finance";
+  kind: "order" | "application" | "affiliate_sale" | "finance" | "customer_review";
   title: string;
   message: string;
   href: string;
@@ -37,6 +37,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const [pendingApplicationCount, setPendingApplicationCount] = useState(0);
   const [affiliateSalesToReviewCount, setAffiliateSalesToReviewCount] = useState(0);
   const [pendingFinanceCount, setPendingFinanceCount] = useState(0);
+  const [pendingCustomerReviewCount, setPendingCustomerReviewCount] = useState(0);
   const [importantAlert, setImportantAlert] = useState<ImportantAdminAlert | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const soundEnabledRef = useRef(false);
@@ -149,7 +150,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     const canReviewAffiliates = identity.role === "owner";
     const canViewFinance = financeRoles.includes(identity.role);
 
-    const [orders, applications, affiliateSales, finance] = await Promise.all([
+    const [orders, applications, affiliateSales, finance, customerReviews] = await Promise.all([
       canViewOrders
         ? client.from("orders").select("id", { count: "exact", head: true }).eq("status", "New")
         : Promise.resolve({ count: 0, error: null }),
@@ -162,12 +163,14 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
       canViewFinance
         ? client.from("financial_transactions").select("id", { count: "exact", head: true }).eq("status", "pending")
         : Promise.resolve({ count: 0, error: null }),
+      client.from("customer_reviews").select("id", { count: "exact", head: true }).eq("is_published", false),
     ]);
 
     setNewOrderCount(orders.error ? 0 : orders.count ?? 0);
     setPendingApplicationCount(applications.error ? 0 : applications.count ?? 0);
     setAffiliateSalesToReviewCount(affiliateSales.error ? 0 : affiliateSales.count ?? 0);
     setPendingFinanceCount(finance.error ? 0 : finance.count ?? 0);
+    setPendingCustomerReviewCount(customerReviews.error ? 0 : customerReviews.count ?? 0);
   }, [identity?.is_active, identity?.role]);
 
   useEffect(() => {
@@ -177,6 +180,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
       setPendingApplicationCount(0);
       setAffiliateSalesToReviewCount(0);
       setPendingFinanceCount(0);
+      setPendingCustomerReviewCount(0);
       return;
     }
 
@@ -248,6 +252,24 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           void refreshImportantCounts();
         });
     }
+
+    channel = channel
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "customer_reviews" }, payload => {
+        const review = payload.new as { id?: string; customer_name?: string; is_published?: boolean };
+        if (review.id && review.is_published === false) {
+          notifyImportantEvent(
+            "customer_review",
+            "Customer review needs moderation",
+            (review.customer_name || "A customer") + " has submitted a review for approval.",
+            "/admin/reviews",
+            "customer-review:" + review.id
+          );
+        }
+        void refreshImportantCounts();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "customer_reviews" }, () => {
+        void refreshImportantCounts();
+      });
 
     if (canViewFinance) {
       channel = channel
@@ -358,6 +380,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     ...(pendingApplicationCount > 0 ? [pendingApplicationCount + " affiliate application" + (pendingApplicationCount === 1 ? "" : "s") + " waiting for review"] : []),
     ...(affiliateSalesToReviewCount > 0 ? [affiliateSalesToReviewCount + " affiliate sale" + (affiliateSalesToReviewCount === 1 ? "" : "s") + " awaiting verification"] : []),
     ...(pendingFinanceCount > 0 ? [pendingFinanceCount + " finance entr" + (pendingFinanceCount === 1 ? "y" : "ies") + " awaiting approval"] : []),
+    ...(pendingCustomerReviewCount > 0 ? [pendingCustomerReviewCount + " customer review" + (pendingCustomerReviewCount === 1 ? "" : "s") + " waiting for moderation"] : []),
   ];
   const announcementText = announcementMessages.length
     ? announcementMessages.join("  •  ") + "  •  Open the relevant workspace to take action."
