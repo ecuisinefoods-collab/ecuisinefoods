@@ -6820,3 +6820,97 @@ html:fullscreen .bfd-breadcrumb { display:none; }
   .bfd-footnote,.bfd-readiness-list small,.bfd-action-card p,.bfd-report-footer { font-size:9px; }
   .bfd-readiness-list strong,.bfd-metric-top,.bfd-action-card strong { font-size:10px; }
 }
+
+
+/* Global live-priority ticker for the eCuisinefoods admin workspace. */
+.admin-announcement-strip {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:52px;
+  margin:12px 18px 0;
+  border:1px solid #d8e4d8;
+  border-radius:14px;
+  padding:8px 10px 8px 13px;
+  background:linear-gradient(110deg,#f5f9f3 0%,#ffffff 52%,#f3f6f0 100%);
+  color:#294634;
+  box-shadow:0 7px 22px rgba(24,62,39,.055);
+}
+.admin-announcement-label {
+  display:inline-flex;
+  flex:none;
+  align-items:center;
+  gap:7px;
+  color:#315c40;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:.13em;
+  white-space:nowrap;
+}
+.admin-announcement-live-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#2e9254;
+  box-shadow:0 0 0 4px rgba(46,146,84,.12);
+}
+.admin-announcement-window {
+  min-width:0;
+  flex:1;
+  overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent 0,#000 2%,#000 98%,transparent 100%);
+}
+.admin-announcement-track {
+  display:flex;
+  width:max-content;
+  align-items:center;
+  gap:44px;
+  animation:ecuisine-admin-announcement-scroll 32s linear infinite;
+}
+.admin-announcement-track span {
+  color:#455f4b;
+  font-size:11px;
+  font-weight:650;
+  white-space:nowrap;
+}
+.admin-announcement-window:hover .admin-announcement-track { animation-play-state:paused; }
+.admin-announcement-sound,
+.admin-announcement-priority-link {
+  display:inline-flex;
+  min-height:33px;
+  flex:none;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border:1px solid #d7e1d5;
+  border-radius:9px;
+  padding:6px 9px;
+  background:#fff;
+  color:#48624d;
+  font-size:9px;
+  font-weight:850;
+  white-space:nowrap;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.admin-announcement-sound:hover,
+.admin-announcement-priority-link:hover { border-color:#9db99e;background:#f1f7ef;color:#24472f; }
+.admin-announcement-sound.is-enabled { border-color:#b9d7bc;background:#eaf5e9;color:#27633b; }
+.admin-announcement-priority-link { background:#173f2d;color:#fff;border-color:#173f2d; }
+.admin-announcement-priority-link:hover { background:#24543a;color:#fff;border-color:#24543a; }
+@keyframes ecuisine-admin-announcement-scroll {
+  from { transform:translateX(0); }
+  to { transform:translateX(-50%); }
+}
+@media (max-width:760px) {
+  .admin-announcement-strip { gap:8px;margin:9px 9px 0;padding:8px;min-height:46px; }
+  .admin-announcement-label { font-size:8px;letter-spacing:.08em; }
+  .admin-announcement-track span { font-size:10px; }
+  .admin-announcement-sound { min-height:31px;padding:5px 7px; }
+  .admin-announcement-sound span { display:none; }
+  .admin-announcement-priority-link { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-announcement-track { animation:none; width:auto; }
+  .admin-announcement-track span[aria-hidden="true"] { display:none; }
+  .admin-announcement-window { mask-image:none; }
+}
