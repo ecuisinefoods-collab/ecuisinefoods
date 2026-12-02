@@ -41,7 +41,8 @@ type Group = { label: string; tables: string[]; description: string };
 const resetGroups: Group[] = [
   { label: "Customer website orders", tables: ["orders", "order_items", "affiliate_commissions"], description: "Website orders, their item lines and order-linked commissions." },
   { label: "Offline and manual sales", tables: ["manual_sales", "manual_sale_items", "manual_sale_payments", "manual_sale_returns", "manual_sale_return_items"], description: "Manual sales, payment entries and return records." },
-  { label: "Affiliate sales activity", tables: ["affiliate_program_sales", "affiliate_program_sale_items", "affiliate_program_earnings", "affiliate_program_order_attributions", "affiliate_program_customer_attributions", "affiliate_program_referral_clicks"], description: "Affiliate sales, earnings and sales-attribution activity." },
+  { label: "Affiliate sales activity", tables: ["affiliate_program_sales", "affiliate_program_sale_items", "affiliate_program_earnings", "affiliate_program_order_attributions", "affiliate_program_customer_attributions", "affiliate_program_referral_clicks", "affiliate_program_recruitment_referrals"], description: "Affiliate sales, earnings, referral attribution and recruitment activity." },
+  { label: "Affiliate performance tracking", tables: ["affiliate_program_participation_log", "affiliate_program_monthly_targets", "affiliate_program_manager_scorecards", "affiliate_program_leader_rewards"], description: "Member participation history, monthly performance targets, manager scorecards and leader rewards." },
   { label: "Affiliate stock transfers", tables: ["affiliate_program_stock_transfers", "affiliate_program_stock_transfer_items"], description: "Historical stock transfers to affiliates and stockists." },
   { label: "Finance records", tables: ["financial_transactions", "finance_transfers"], description: "Income, expenses, posted entries and account transfers." },
   { label: "Procurement and production", tables: ["supplier_purchases", "supplier_purchase_items", "supplier_payments", "production_batches", "production_batch_materials", "raw_material_movements"], description: "Supplier purchases, supplier payments, production batches and raw-material movements." },
@@ -313,7 +314,7 @@ export default function DataManagementPage() {
 
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#e7d0ae] bg-white/70 p-3 text-[11px] leading-relaxed text-[#725a3a]">
             <FileWarning size={16} className="mt-0.5 shrink-0" />
-            <p>The reset keeps products, pack sizes and prices, categories, supplier and raw-material definitions, finance accounts, locations, admin/team accounts, affiliate members and applications, programme settings, website content, system settings and audit logs. It does clear the operational records listed above and sets finished-goods stock, raw-material quantities and finance opening balances to zero. Order and sale numbering sequences are intentionally retained.</p>
+            <p>The reset keeps products, pack sizes and prices, categories, supplier and raw-material definitions, finance accounts, locations, admin/team accounts, affiliate member accounts and applications, programme settings, website content, system settings and audit logs. It does clear the operational records listed above and sets finished-goods stock, raw-material quantities and finance opening balances to zero. Order and sale numbering sequences are intentionally retained.</p>
           </div>
 
           {!resetOpen ? (
