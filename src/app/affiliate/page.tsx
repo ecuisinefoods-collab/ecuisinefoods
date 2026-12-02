@@ -140,6 +140,7 @@ const saleItemsText = (sale: Sale) =>
 
 export default function AffiliatePortalPage() {
   const [email, setEmail] = useState("");
+  const [applicationStatusMode, setApplicationStatusMode] = useState(false);
   const [password, setPassword] = useState("");
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [recoveryPassword, setRecoveryPassword] = useState("");
@@ -706,7 +707,7 @@ export default function AffiliatePortalPage() {
     if (linkError) {
       setError("We could not send the secure sign-in email. Please wait a moment and try again. If the problem continues, contact the programme team.");
     } else {
-      setNotice("A secure sign-in link has been sent to " + normalizedEmail + ". Open the email on this device to view your application dashboard. Check your spam folder if it does not arrive.");
+      setNotice("If an application is linked to this email address, a secure status-access link has been sent. Open it from your inbox to view the latest decision. No password is needed. Check your spam folder if it does not arrive.");
     }
     setBusy(false);
   }
@@ -1149,6 +1150,64 @@ export default function AffiliatePortalPage() {
   }
 
   if (!member) {
+    if (applicationStatusMode) {
+      return (
+        <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+          <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 shadow-2xl sm:p-8">
+            <header className="text-center">
+              <p className="text-[15px] font-black tracking-tight text-white sm:text-lg">eCuisine Foods</p>
+              <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#c7ad70]">Affiliate programme</p>
+            </header>
+            <div className="mt-7 text-center">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-[#6b5930] bg-[#17140d] text-[#e6d5a8]">
+                <Mail size={20}/>
+              </div>
+              <h1 className="mt-4 text-xl font-black text-white sm:text-2xl">Check your application status</h1>
+              <p className="mt-2 text-[10px] leading-5 text-[#999]">
+                Enter the email address you used when applying. We will send a secure access link to that inbox so you can see your latest application status. You do not need a password.
+              </p>
+            </div>
+            <form onSubmit={event => { event.preventDefault(); void sendApplicantSignInLink(); }} className="mt-6 space-y-3">
+              <label className="block text-[10px] font-bold text-[#ddd]">Application email address
+                <input
+                  required
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={event => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  className="mt-1.5 min-h-11 w-full rounded-lg border border-[#444] bg-black px-3 py-2.5 text-sm text-white placeholder:text-[#666]"
+                />
+              </label>
+              {error && <p role="alert" className="rounded-lg border border-[#743535] bg-[#190b0b] p-3 text-[10px] leading-5 text-[#ffcaca]">{error}</p>}
+              {notice && <p role="status" className="rounded-lg border border-[#315a3d] bg-[#0b170e] p-3 text-[10px] leading-5 text-[#d5f0da]">{notice}</p>}
+              <button
+                type="submit"
+                disabled={busy}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#c8b27c] px-4 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98] disabled:opacity-50"
+              >
+                {busy ? <LoaderCircle className="animate-spin" size={14}/> : <Mail size={14}/>}
+                Email me a secure status link
+              </button>
+            </form>
+            <div className="mt-4 rounded-lg border border-[#39352a] bg-[#11100b] p-3 text-[9px] leading-5 text-[#b9ad8f]">
+              For your privacy, application details are only shown after you open the secure link sent to your email. If your application is approved, you can create your password from the same page.
+            </div>
+            <button
+              type="button"
+              onClick={() => { setApplicationStatusMode(false); setError(""); setNotice(""); }}
+              className="mt-4 min-h-10 w-full rounded-lg border border-[#444] px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-[#171717]"
+            >
+              Back to affiliate sign in
+            </button>
+            <p className="mt-4 text-center text-[9px] leading-5 text-[#999]">
+              Need help? <a href="mailto:ecuisinefoods@gmail.com" className="font-bold text-white underline underline-offset-2">Contact the programme team</a>.
+            </p>
+          </section>
+        </main>
+      );
+    }
+
     return (
       <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 shadow-2xl sm:p-8">
@@ -1173,10 +1232,14 @@ export default function AffiliatePortalPage() {
             <button disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-50">
               {busy ? <LoaderCircle className="animate-spin" size={14}/> : null} Sign in
             </button>
-            <button type="button" onClick={() => void sendApplicantSignInLink()} disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#bca56f] bg-[#17140d] px-4 py-3 text-xs font-black text-[#e6d5a8] transition hover:bg-[#241e11] disabled:opacity-50">
-              <Mail size={14}/> Email me a secure sign-in link
+            <button
+              type="button"
+              onClick={() => { setApplicationStatusMode(true); setError(""); setNotice(""); setPassword(""); }}
+              disabled={busy}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#bca56f] bg-[#17140d] px-4 py-3 text-xs font-black text-[#e6d5a8] transition hover:bg-[#241e11] disabled:opacity-50"
+            >
+              <Mail size={14}/> Check application status — no password needed
             </button>
-            <p className="text-center text-[9px] leading-5 text-[#888]">New applicants: use this option with the same email address you submitted. It opens your application status dashboard and, after approval, your password setup.</p>
             <div className="flex items-center gap-3 py-1 text-[8px] font-bold uppercase tracking-[.16em] text-[#777]">
               <span className="h-px flex-1 bg-[#333]"/>
               <span>or use your device</span>
