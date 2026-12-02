@@ -6183,7 +6183,7 @@ html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming .ec
 .biz-analytics-page .site-traffic-analytics .site-traffic-metric p:nth-child(2) { color:#f3f5ed!important; }
 .biz-analytics-page .site-traffic-analytics .site-traffic-metric p:last-child { color:#7f9387!important; }
 .biz-analytics-page .site-traffic-analytics .bg-red-50 { background:rgba(113,38,38,.25)!important;color:#ffc3ba!important; }
-.biz-analytics-page .site-traffic-analytics .bg-[#f8faf7],.biz-analytics-page .site-traffic-analytics .bg-[#fbfcfa] { background:rgba(255,255,255,.035)!important; }
+.biz-analytics-page .site-traffic-analytics [class~="bg-[#f8faf7]"],.biz-analytics-page .site-traffic-analytics [class~="bg-[#fbfcfa]"] { background:rgba(255,255,255,.035)!important; }
 @media(max-width:1100px) {
   .biz-main-grid { grid-template-columns:minmax(0,1.25fr) minmax(290px,.85fr); }
   .biz-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
