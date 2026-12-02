@@ -5,13 +5,20 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowLeft, CalendarDays, ChevronRight, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
-  Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, Users, Wallet, X,
+  ArrowLeft, BellRing, CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
+  Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, UserPlus, Users, Volume2, VolumeX, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getVisibleAdminSections } from "@/lib/admin-section-config";
 
 type AdminIdentity = { user_id: string; role: string; display_name: string | null; is_active: boolean; department?: string | null };
+type ImportantAdminAlert = {
+  id: string;
+  kind: "order" | "application" | "affiliate_sale" | "finance";
+  title: string;
+  message: string;
+  href: string;
+};
 
 function roleName(role: string) {
   return role === "owner" ? "Founder" : role.replaceAll("_", " ");
@@ -27,7 +34,14 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
   const [newOrderCount, setNewOrderCount] = useState(0);
-  const [newOrderAlert, setNewOrderAlert] = useState<{ id: string; orderNumber: number } | null>(null);
+  const [pendingApplicationCount, setPendingApplicationCount] = useState(0);
+  const [affiliateSalesToReviewCount, setAffiliateSalesToReviewCount] = useState(0);
+  const [pendingFinanceCount, setPendingFinanceCount] = useState(0);
+  const [importantAlert, setImportantAlert] = useState<ImportantAdminAlert | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundEnabledRef = useRef(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const seenImportantEventsRef = useRef(new Set<string>());
 
   const loadIdentity = useCallback(async (userId: string) => {
     if (!supabase) { setIdentity(null); setReady(true); return; }
@@ -63,59 +77,219 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   }, [loadIdentity]);
 
   useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("ecuisine_admin_alert_sound");
+      const enabled = stored === "on";
+      soundEnabledRef.current = enabled;
+      setSoundEnabled(enabled);
+    } catch {
+      soundEnabledRef.current = false;
+      setSoundEnabled(false);
+    }
+  }, []);
+
+  const playImportantAlertSound = useCallback((force = false) => {
+    if (!force && !soundEnabledRef.current) return;
+    if (typeof window === "undefined" || !window.AudioContext) return;
+    try {
+      const context = audioContextRef.current || new window.AudioContext();
+      audioContextRef.current = context;
+      if (context.state === "suspended") void context.resume();
+      const startAt = context.currentTime + 0.02;
+      [880, 660].forEach((frequency, index) => {
+        const start = startAt + index * 0.19;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.17);
+      });
+    } catch {
+      // Audio is optional; the visual alert remains available if the device blocks it.
+    }
+  }, []);
+
+  const toggleImportantAlertSound = () => {
+    const enabled = !soundEnabledRef.current;
+    soundEnabledRef.current = enabled;
+    setSoundEnabled(enabled);
+    try {
+      window.localStorage.setItem("ecuisine_admin_alert_sound", enabled ? "on" : "off");
+    } catch {
+      // The sound preference is session-only when storage is unavailable.
+    }
+    if (enabled) playImportantAlertSound(true);
+  };
+
+  const notifyImportantEvent = useCallback((
+    kind: ImportantAdminAlert["kind"],
+    title: string,
+    message: string,
+    href: string,
+    eventId: string
+  ) => {
+    if (!eventId || seenImportantEventsRef.current.has(eventId)) return;
+    seenImportantEventsRef.current.add(eventId);
+    setImportantAlert({ id: eventId, kind, title, message, href });
+    playImportantAlertSound();
+  }, [playImportantAlertSound]);
+
+  const refreshImportantCounts = useCallback(async () => {
     const client = supabase;
+    if (!client || !identity?.is_active) return;
     const orderRoles = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"];
-    if (!client || !identity?.is_active || !orderRoles.includes(identity.role)) {
+    const financeRoles = ["owner", "finance_officer", "analyst"];
+    const canViewOrders = orderRoles.includes(identity.role);
+    const canReviewAffiliates = identity.role === "owner";
+    const canViewFinance = financeRoles.includes(identity.role);
+
+    const [orders, applications, affiliateSales, finance] = await Promise.all([
+      canViewOrders
+        ? client.from("orders").select("id", { count: "exact", head: true }).eq("status", "New")
+        : Promise.resolve({ count: 0, error: null }),
+      canReviewAffiliates
+        ? client.from("affiliate_program_applications").select("id", { count: "exact", head: true }).eq("is_duplicate", false).in("status", ["submitted", "under_review"])
+        : Promise.resolve({ count: 0, error: null }),
+      canReviewAffiliates
+        ? client.from("affiliate_program_sales").select("id", { count: "exact", head: true }).eq("status", "pending_verification")
+        : Promise.resolve({ count: 0, error: null }),
+      canViewFinance
+        ? client.from("financial_transactions").select("id", { count: "exact", head: true }).eq("status", "pending")
+        : Promise.resolve({ count: 0, error: null }),
+    ]);
+
+    setNewOrderCount(orders.error ? 0 : orders.count ?? 0);
+    setPendingApplicationCount(applications.error ? 0 : applications.count ?? 0);
+    setAffiliateSalesToReviewCount(affiliateSales.error ? 0 : affiliateSales.count ?? 0);
+    setPendingFinanceCount(finance.error ? 0 : finance.count ?? 0);
+  }, [identity?.is_active, identity?.role]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !identity?.is_active) {
       setNewOrderCount(0);
+      setPendingApplicationCount(0);
+      setAffiliateSalesToReviewCount(0);
+      setPendingFinanceCount(0);
       return;
     }
 
+    const orderRoles = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"];
+    const financeRoles = ["owner", "finance_officer", "analyst"];
+    const canViewOrders = orderRoles.includes(identity.role);
+    const canReviewAffiliates = identity.role === "owner";
+    const canViewFinance = financeRoles.includes(identity.role);
     let active = true;
-    const refreshNewOrderCount = async () => {
-      const { count, error } = await client
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "New");
-      if (active && !error) setNewOrderCount(count ?? 0);
-    };
+    void refreshImportantCounts();
 
-    void refreshNewOrderCount();
-    const channel = client
-      .channel(`admin-order-alerts-${identity.user_id}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
-        const order = payload.new as { id?: string; order_number?: number; status?: string };
-        if (order.status === "New") {
-          setNewOrderAlert({
-            id: order.id || `new-order-${Date.now()}`,
-            orderNumber: Number(order.order_number) || 0,
-          });
-        }
-        void refreshNewOrderCount();
-      })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
-        void refreshNewOrderCount();
-      })
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "orders" }, () => {
-        void refreshNewOrderCount();
-      })
-      .subscribe(status => {
-        if (status === "SUBSCRIBED") void refreshNewOrderCount();
-      });
+    let channel = client.channel("admin-important-events-" + identity.user_id);
 
-    // Reconcile once per 30 seconds if a mobile browser temporarily suspends its socket.
-    const fallbackRefresh = window.setInterval(() => void refreshNewOrderCount(), 30000);
+    if (canViewOrders) {
+      channel = channel
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
+          const order = payload.new as { id?: string; order_number?: number; status?: string };
+          if (order.status === "New" && order.id) {
+            notifyImportantEvent(
+              "order",
+              "New customer order",
+              order.order_number ? "Order #" + order.order_number + " is waiting for an update." : "A new customer order is waiting for an update.",
+              "/admin/orders",
+              "order:" + order.id
+            );
+          }
+          void refreshImportantCounts();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
+          void refreshImportantCounts();
+        })
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "orders" }, () => {
+          void refreshImportantCounts();
+        });
+    }
+
+    if (canReviewAffiliates) {
+      channel = channel
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "affiliate_program_applications" }, payload => {
+          const application = payload.new as { id?: string; full_name?: string; status?: string; is_duplicate?: boolean };
+          if (application.id && application.is_duplicate !== true && ["submitted", "under_review"].includes(application.status || "")) {
+            notifyImportantEvent(
+              "application",
+              "New affiliate application",
+              (application.full_name || "An applicant") + " has submitted an application for review.",
+              "/admin/affiliates",
+              "application:" + application.id
+            );
+          }
+          void refreshImportantCounts();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "affiliate_program_applications" }, () => {
+          void refreshImportantCounts();
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "affiliate_program_sales" }, payload => {
+          const sale = payload.new as { id?: string; sale_number?: string; status?: string };
+          if (sale.id && sale.status === "pending_verification") {
+            notifyImportantEvent(
+              "affiliate_sale",
+              "Affiliate sale needs review",
+              sale.sale_number ? "Sale " + sale.sale_number + " is awaiting verification." : "A new affiliate sale is awaiting verification.",
+              "/admin/affiliate-sales",
+              "affiliate-sale:" + sale.id
+            );
+          }
+          void refreshImportantCounts();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "affiliate_program_sales" }, () => {
+          void refreshImportantCounts();
+        });
+    }
+
+    if (canViewFinance) {
+      channel = channel
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "financial_transactions" }, payload => {
+          const transaction = payload.new as { id?: string; description?: string; status?: string };
+          if (transaction.id && transaction.status === "pending") {
+            notifyImportantEvent(
+              "finance",
+              "Finance entry needs review",
+              transaction.description || "A new finance entry is awaiting approval.",
+              "/admin/finance",
+              "finance:" + transaction.id
+            );
+          }
+          void refreshImportantCounts();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "financial_transactions" }, () => {
+          void refreshImportantCounts();
+        });
+    }
+
+    channel.subscribe(status => {
+      if (status === "SUBSCRIBED" && active) void refreshImportantCounts();
+    });
+
+    // Reconcile every 30 seconds if a browser suspends its real-time connection.
+    const fallbackRefresh = window.setInterval(() => {
+      if (active) void refreshImportantCounts();
+    }, 30000);
+
     return () => {
       active = false;
       window.clearInterval(fallbackRefresh);
       void client.removeChannel(channel);
     };
-  }, [identity?.is_active, identity?.role, identity?.user_id]);
+  }, [identity?.is_active, identity?.role, identity?.user_id, refreshImportantCounts, notifyImportantEvent]);
 
   useEffect(() => {
-    if (!newOrderAlert) return;
-    const timeout = window.setTimeout(() => setNewOrderAlert(null), 10000);
+    if (!importantAlert) return;
+    const timeout = window.setTimeout(() => setImportantAlert(null), 12000);
     return () => window.clearTimeout(timeout);
-  }, [newOrderAlert]);
+  }, [importantAlert]);
 
   useEffect(() => {
     const previousPath = lastAdminPathRef.current;
@@ -179,6 +353,15 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     ...(identity?.role === "affiliate_manager" ? ["/admin/affiliate-manager", "/admin/activities"] : []),
   ];
   const moreIsActive = !primaryMobilePaths.some(isActive);
+  const announcementMessages = [
+    ...(newOrderCount > 0 ? [newOrderCount + " new customer order" + (newOrderCount === 1 ? "" : "s") + " waiting for an update"] : []),
+    ...(pendingApplicationCount > 0 ? [pendingApplicationCount + " affiliate application" + (pendingApplicationCount === 1 ? "" : "s") + " waiting for review"] : []),
+    ...(affiliateSalesToReviewCount > 0 ? [affiliateSalesToReviewCount + " affiliate sale" + (affiliateSalesToReviewCount === 1 ? "" : "s") + " awaiting verification"] : []),
+    ...(pendingFinanceCount > 0 ? [pendingFinanceCount + " finance entr" + (pendingFinanceCount === 1 ? "y" : "ies") + " awaiting approval"] : []),
+  ];
+  const announcementText = announcementMessages.length
+    ? announcementMessages.join("  •  ") + "  •  Open the relevant workspace to take action."
+    : "No urgent items are waiting right now. New orders, affiliate applications and review tasks will appear here as they arrive.";
   const currentToolMatch = visibleSections
     .flatMap(section => section.groups.flatMap(group => group.tools.map(tool => ({ section, tool }))))
     .filter(({ tool }) => pathname === tool.href || pathname.startsWith(tool.href + "/"))
@@ -340,15 +523,19 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           )}
 
 
-          {newOrderAlert && (
-            <div className="admin-order-alert" role="status" aria-live="polite" key={newOrderAlert.id}>
-              <span className="admin-order-alert-icon"><ShoppingBag size={18}/></span>
+          {importantAlert && (
+            <div className="admin-order-alert" role="status" aria-live="assertive" key={importantAlert.id}>
+              <span className="admin-order-alert-icon">
+                {importantAlert.kind === "order" ? <ShoppingBag size={18}/> :
+                  importantAlert.kind === "application" ? <UserPlus size={18}/> :
+                    importantAlert.kind === "affiliate_sale" ? <ClipboardCheck size={18}/> : <Wallet size={18}/>}
+              </span>
               <div className="admin-order-alert-copy">
-                <strong>New order received</strong>
-                <span>{newOrderAlert.orderNumber ? `Order #${newOrderAlert.orderNumber}` : "A customer order was just placed"}</span>
+                <strong>{importantAlert.title}</strong>
+                <span>{importantAlert.message}</span>
               </div>
-              <Link href="/admin/orders" onClick={() => setNewOrderAlert(null)}>View order</Link>
-              <button type="button" aria-label="Dismiss new order notification" onClick={() => setNewOrderAlert(null)}><X size={15}/></button>
+              <Link href={importantAlert.href} onClick={() => setImportantAlert(null)}>Review</Link>
+              <button type="button" aria-label="Dismiss notification" onClick={() => setImportantAlert(null)}><X size={15}/></button>
             </div>
           )}
 
@@ -396,6 +583,21 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
         </>
       )}
       <div className="admin-layout-content">
+        {hasAccess && (
+          <section className="admin-announcement-strip" aria-label="Important business announcements">
+            <div className="admin-announcement-label"><span className="admin-announcement-live-dot"/>LIVE PRIORITIES</div>
+            <div className="admin-announcement-window" aria-live="polite">
+              <div className="admin-announcement-track">
+                <span>{announcementText}</span><span aria-hidden="true">{announcementText}</span>
+              </div>
+            </div>
+            <button type="button" className={soundEnabled ? "admin-announcement-sound is-enabled" : "admin-announcement-sound"} onClick={toggleImportantAlertSound} aria-pressed={soundEnabled} title={soundEnabled ? "Turn notification sound off" : "Enable notification sound"}>
+              {soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}
+              <span>{soundEnabled ? "Sound on" : "Enable sound"}</span>
+            </button>
+            <Link href="/admin" className="admin-announcement-priority-link">Open priorities</Link>
+          </section>
+        )}
         {hasAccess && showReturnNavigation && parentSection && currentToolMatch && (
           <div className="admin-workspace-return-bar">
             <button
