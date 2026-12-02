@@ -227,22 +227,41 @@ export default function BusinessAnalyticsDashboard() {
     if (quiet) setRefreshing(true); else setLoading(true);
     setError(""); setWarning("");
     try {
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user) {
+      const { data: sessionData, error: authError } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (authError || !user) {
         setError("Sign in through the admin dashboard to view business analytics.");
         return;
       }
-      const { data: profile, error: profileError } = await supabase.from("admin_profiles").select("role,is_active").eq("user_id", authData.user.id).maybeSingle();
+      const { data: profile, error: profileError } = await supabase.from("admin_profiles").select("role,is_active").eq("user_id", user.id).maybeSingle();
       if (profileError || !profile?.is_active || !["owner", "finance_officer", "analyst", "store_manager"].includes(profile.role)) {
         setError("Your admin role does not have access to business analytics.");
         return;
       }
 
+      const today = dateKey(new Date());
+      const buckets = bucketsFor(range, today);
+      const start = buckets[0]?.start || today;
+      const tomorrow = addDays(today, 1);
+      const lastBucketEnd = buckets[buckets.length - 1]?.end || tomorrow;
+      const end = lastBucketEnd < tomorrow ? lastBucketEnd : tomorrow;
+      const from = new Date(start + "T00:00:00+01:00").toISOString();
+      const to = new Date(end + "T00:00:00+01:00").toISOString();
+
       const [ordersResult, manualResult, affiliateResult, transactionsResult, productsResult, variantsResult] = await Promise.all([
-        supabase.from("orders").select("id,total,status,created_at,completed_at").order("created_at", { ascending: true }).limit(10000),
-        supabase.from("manual_sales").select("id,total_amount,status,sale_date,sales_channel").order("sale_date", { ascending: true }).limit(10000),
-        supabase.from("affiliate_program_sales").select("id,sale_date,status,payment_status").eq("status", "approved").eq("payment_status", "paid").order("sale_date", { ascending: true }).limit(10000),
-        supabase.from("financial_transactions").select("id,transaction_type,category,amount,transaction_date").eq("status", "posted").order("transaction_date", { ascending: true }).limit(10000),
+        supabase.from("orders").select("id,total,status,created_at,completed_at")
+          .or(`and(created_at.gte.${from},created_at.lt.${to}),and(completed_at.gte.${from},completed_at.lt.${to})`)
+          .order("created_at", { ascending: true }).limit(10000),
+        supabase.from("manual_sales").select("id,total_amount,status,sale_date,sales_channel")
+          .gte("sale_date", start).lt("sale_date", end)
+          .order("sale_date", { ascending: true }).limit(10000),
+        supabase.from("affiliate_program_sales").select("id,sale_date,status,payment_status")
+          .eq("status", "approved").eq("payment_status", "paid")
+          .gte("sale_date", start).lt("sale_date", end)
+          .order("sale_date", { ascending: true }).limit(10000),
+        supabase.from("financial_transactions").select("id,transaction_type,category,amount,transaction_date")
+          .eq("status", "posted").gte("transaction_date", start).lt("transaction_date", end)
+          .order("transaction_date", { ascending: true }).limit(10000),
         supabase.from("products").select("id,name").order("name", { ascending: true }).limit(1000),
         supabase.from("product_variants").select("id,pack_size").limit(2000),
       ]);
@@ -293,7 +312,7 @@ export default function BusinessAnalyticsDashboard() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [range]);
 
   useEffect(() => { void load(); }, [load]);
 

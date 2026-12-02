@@ -18,9 +18,6 @@ type OrderRow = {
 type ManualRow = { id: string; status: string; sale_date: string; total_amount: number };
 type AffiliateRow = { id: string; status: string; payment_status: string; sale_date: string };
 type FinanceRow = { id: string; transaction_type: string; category: string; amount: number; transaction_date: string; status: string };
-type AccountRow = { id: string; name: string; opening_balance: number; account_type: string; is_active: boolean };
-type ProductionRow = { id: string; status: string; production_cost: number; overhead_cost: number; production_date: string };
-type PurchaseRow = { id: string; status: string; total_amount: number; purchase_date: string };
 type OrderItem = { order_id: string; quantity: number; line_total: number };
 type ManualItem = { sale_id: string; quantity: number; unit_price: number; line_total: number | null };
 type AffiliateItem = { sale_id: string; quantity: number; unit_selling_price: number };
@@ -32,9 +29,11 @@ type FinanceData = {
   manualSales: ManualRow[];
   affiliateSales: AffiliateRow[];
   financeRows: FinanceRow[];
-  accounts: AccountRow[];
-  production: ProductionRow[];
-  purchases: PurchaseRow[];
+  activeAccountCount: number;
+  financeEntryCount: number;
+  postedEntryCount: number;
+  productionCount: number;
+  purchaseCount: number;
   orderItems: OrderItem[];
   manualItems: ManualItem[];
   affiliateItems: AffiliateItem[];
@@ -245,8 +244,9 @@ function currencyShort(value: number) {
 export default function BoardFinancialDashboard() {
   const [period, setPeriod] = useState<PeriodKey>("ytd");
   const [data, setData] = useState<FinanceData>({
-    orders: [], manualSales: [], affiliateSales: [], financeRows: [], accounts: [],
-    production: [], purchases: [], orderItems: [], manualItems: [], affiliateItems: [],
+    orders: [], manualSales: [], affiliateSales: [], financeRows: [],
+    activeAccountCount: 0, financeEntryCount: 0, postedEntryCount: 0,
+    productionCount: 0, purchaseCount: 0, orderItems: [], manualItems: [], affiliateItems: [],
     financeError: "",
   });
   const [loading, setLoading] = useState(true);
@@ -267,27 +267,56 @@ export default function BoardFinancialDashboard() {
     setError("");
     setNotice("");
     try {
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user) {
+      const { data: sessionData, error: authError } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (authError || !user) {
         setError("Sign in through the admin workspace to view this financial dashboard.");
         return;
       }
       const { data: profile, error: profileError } = await supabase
-        .from("admin_profiles").select("role,is_active").eq("user_id", authData.user.id).maybeSingle();
+        .from("admin_profiles").select("role,is_active").eq("user_id", user.id).maybeSingle();
       if (profileError || !profile?.is_active || !["owner", "finance_officer", "analyst"].includes(profile.role)) {
         setError("Your assigned admin role does not have access to the board financial dashboard.");
         return;
       }
       setRole(profile.role);
 
-      const [ordersResult, manualResult, affiliateResult, financeResult, accountsResult, productionResult, purchasesResult] = await Promise.all([
-        supabase.from("orders").select("id,status,subtotal,discount_amount,created_at,completed_at").eq("status", "Completed").order("created_at", { ascending: true }).limit(10000),
-        supabase.from("manual_sales").select("id,status,sale_date,total_amount").eq("status", "completed").order("sale_date", { ascending: true }).limit(10000),
-        supabase.from("affiliate_program_sales").select("id,status,payment_status,sale_date").eq("status", "approved").eq("payment_status", "paid").order("sale_date", { ascending: true }).limit(10000),
-        supabase.from("financial_transactions").select("id,transaction_type,category,amount,transaction_date,status").order("transaction_date", { ascending: true }).limit(10000),
-        supabase.from("finance_accounts").select("id,name,opening_balance,account_type,is_active").eq("is_active", true).order("name").limit(1000),
-        supabase.from("production_batches").select("id,status,production_cost,overhead_cost,production_date").eq("status", "completed").order("production_date").limit(10000),
-        supabase.from("supplier_purchases").select("id,status,total_amount,purchase_date").order("purchase_date").limit(10000),
+      const today = dayKey(new Date());
+      const bounds = periodDetails(period, today);
+      const periodDays = Math.max(1, Math.round(
+        (Date.parse(bounds.end + "T00:00:00Z") - Date.parse(bounds.start + "T00:00:00Z")) / 86400000
+      ));
+      const fetchStart = shiftDays(bounds.start, -periodDays);
+      const from = new Date(fetchStart + "T00:00:00+01:00").toISOString();
+      const to = new Date(bounds.end + "T00:00:00+01:00").toISOString();
+
+      const [
+        ordersResult, manualResult, affiliateResult, financeResult,
+        financeEntryCountResult, postedEntryCountResult, accountsCountResult,
+        productionCountResult, purchasesCountResult,
+      ] = await Promise.all([
+        supabase.from("orders")
+          .select("id,status,subtotal,discount_amount,created_at,completed_at")
+          .eq("status", "Completed")
+          .or(`and(completed_at.gte.${from},completed_at.lt.${to}),and(completed_at.is.null,created_at.gte.${from},created_at.lt.${to})`)
+          .order("completed_at", { ascending: true }).limit(10000),
+        supabase.from("manual_sales").select("id,status,sale_date,total_amount")
+          .eq("status", "completed").gte("sale_date", fetchStart).lt("sale_date", bounds.end)
+          .order("sale_date", { ascending: true }).limit(10000),
+        supabase.from("affiliate_program_sales").select("id,status,payment_status,sale_date")
+          .eq("status", "approved").eq("payment_status", "paid")
+          .gte("sale_date", fetchStart).lt("sale_date", bounds.end)
+          .order("sale_date", { ascending: true }).limit(10000),
+        supabase.from("financial_transactions")
+          .select("id,transaction_type,category,amount,transaction_date,status")
+          .eq("status", "posted").gte("transaction_date", bounds.start).lt("transaction_date", bounds.end)
+          .order("transaction_date", { ascending: true }).limit(10000),
+        supabase.from("financial_transactions").select("id", { count: "exact", head: true }),
+        supabase.from("financial_transactions").select("id", { count: "exact", head: true }).eq("status", "posted"),
+        supabase.from("finance_accounts").select("id", { count: "exact", head: true }).eq("is_active", true),
+        supabase.from("production_batches").select("id", { count: "exact", head: true }).eq("status", "completed"),
+        supabase.from("supplier_purchases").select("id", { count: "exact", head: true })
+          .not("status", "in", '("draft","cancelled","void")'),
       ]);
 
       const criticalError = ordersResult.error || manualResult.error || affiliateResult.error;
@@ -312,19 +341,27 @@ export default function BoardFinancialDashboard() {
       ]);
 
       const warnings: string[] = [];
-      if (financeResult.error || accountsResult.error) warnings.push("Finance ledger or account records could not be read. Cash and expense reporting is unavailable.");
-      if (orderItemsResult.error || manualItemsResult.error || affiliateItemsResult.error) warnings.push("Some sales item details could not be read. The dashboard will show only the sources with complete totals.");
-      if (productionResult.error || purchasesResult.error) warnings.push("Some procurement or production-cost records could not be checked.");
+      if (financeResult.error || financeEntryCountResult.error || postedEntryCountResult.error || accountsCountResult.error) {
+        warnings.push("Finance ledger or account records could not be read. Cash and expense reporting is unavailable.");
+      }
+      if (orderItemsResult.error || manualItemsResult.error || affiliateItemsResult.error) {
+        warnings.push("Some sales item details could not be read. The dashboard will show only the sources with complete totals.");
+      }
+      if (productionCountResult.error || purchasesCountResult.error) {
+        warnings.push("Some procurement or production-cost records could not be checked.");
+      }
       setData({
         orders, manualSales, affiliateSales,
         financeRows: financeResult.error ? [] : (financeResult.data || []) as FinanceRow[],
-        accounts: accountsResult.error ? [] : (accountsResult.data || []) as AccountRow[],
-        production: productionResult.error ? [] : (productionResult.data || []) as ProductionRow[],
-        purchases: purchasesResult.error ? [] : (purchasesResult.data || []) as PurchaseRow[],
+        activeAccountCount: accountsCountResult.error ? 0 : accountsCountResult.count || 0,
+        financeEntryCount: financeEntryCountResult.error ? 0 : financeEntryCountResult.count || 0,
+        postedEntryCount: postedEntryCountResult.error ? 0 : postedEntryCountResult.count || 0,
+        productionCount: productionCountResult.error ? 0 : productionCountResult.count || 0,
+        purchaseCount: purchasesCountResult.error ? 0 : purchasesCountResult.count || 0,
         orderItems: orderItemsResult.error ? [] : (orderItemsResult.data || []) as OrderItem[],
         manualItems: manualItemsResult.error ? [] : (manualItemsResult.data || []) as ManualItem[],
         affiliateItems: affiliateItemsResult.error ? [] : (affiliateItemsResult.data || []) as AffiliateItem[],
-        financeError: financeResult.error?.message || accountsResult.error?.message || "",
+        financeError: financeResult.error?.message || accountsCountResult.error?.message || "",
       });
       setNotice(warnings.join(" "));
       setUpdatedAt(new Date());
@@ -334,7 +371,7 @@ export default function BoardFinancialDashboard() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [period]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -347,14 +384,6 @@ export default function BoardFinancialDashboard() {
     const today = dayKey(new Date());
     const bounds = periodDetails(period, today);
     const buckets = makeBuckets(period, today);
-    const orderItemTotals = new Map<string, number>();
-    const manualItemTotals = new Map<string, number>();
-    const affiliateItemTotals = new Map<string, number>();
-
-    for (const item of data.orderItems) orderItemTotals.set(item.order_id, (orderItemTotals.get(item.order_id) || 0) + Number(item.quantity || 0));
-    for (const item of data.manualItems) manualItemTotals.set(item.sale_id, (manualItemTotals.get(item.sale_id) || 0) + Number(item.quantity || 0));
-    for (const item of data.affiliateItems) affiliateItemTotals.set(item.sale_id, (affiliateItemTotals.get(item.sale_id) || 0) + Number(item.quantity || 0));
-
     const websiteRecords: SaleRecord[] = data.orders.map(order => ({
       id: order.id,
       date: dayKey(order.completed_at || order.created_at),
@@ -409,11 +438,7 @@ export default function BoardFinancialDashboard() {
     const hasPrevious = previousRecords.length > 0;
     const change = hasPrevious && previousTotal > 0 ? (totalSales - previousTotal) / previousTotal * 100 : null;
 
-    const financeRows = data.financeRows;
-    const postedRows = financeRows.filter(item => item.status === "posted");
-    const postedIncome = postedRows.filter(item => item.transaction_type === "income").reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    const postedExpenses = postedRows.filter(item => item.transaction_type === "expense").reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    const financeRowsInPeriod = postedRows.filter(item => isBetween(item.transaction_date, bounds.start, bounds.end));
+    const financeRowsInPeriod = data.financeRows;
     const expenseByCategory = Array.from(financeRowsInPeriod.filter(item => item.transaction_type === "expense").reduce((map, row) => {
       map.set(row.category, (map.get(row.category) || 0) + Number(row.amount || 0));
       return map;
@@ -435,19 +460,15 @@ export default function BoardFinancialDashboard() {
     const websiteCount = selected.filter(item => item.source === "website").length;
     const offlineCount = selected.filter(item => item.source === "offline").length;
     const affiliateCount = selected.filter(item => item.source === "affiliate").length;
-    const totalPending = financeRows.filter(item => item.status === "pending").length;
-    const oldestSale = allRecords.map(item => item.date).sort()[0] || null;
-
     return {
       bounds, buckets, selected, totalSales, websiteValue, offlineValue, affiliateValue,
       allSalesCount, websiteCount, offlineCount, affiliateCount, units, previousTotal, hasPrevious, change,
-      postedRows, postedIncome, postedExpenses, periodIncome, periodExpenses,
-      financeRowsInPeriod, dailyBuckets, expenseByCategory, totalPending, oldestSale,
-      activeAccounts: data.accounts.length,
-      allFinanceEntries: financeRows.length,
-      postedEntryCount: postedRows.length,
-      productionCount: data.production.length,
-      purchaseCount: data.purchases.filter(item => !["draft", "cancelled", "void"].includes(item.status)).length,
+      periodIncome, periodExpenses, financeRowsInPeriod, dailyBuckets, expenseByCategory,
+      activeAccounts: data.activeAccountCount,
+      allFinanceEntries: data.financeEntryCount,
+      postedEntryCount: data.postedEntryCount,
+      productionCount: data.productionCount,
+      purchaseCount: data.purchaseCount,
       cashMovement: periodIncome - periodExpenses,
     };
   }, [data, period]);
