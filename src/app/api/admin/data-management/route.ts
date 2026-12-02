@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
 
     const [ordersResult, salesResult, commissionResult, paymentResult, returnResult] = await Promise.all([
       adminClient.from("orders")
-        .select("id,order_number,customer_name,status,payment_status,stock_committed,total,created_at")
+        .select("id,order_number,customer_name,status,payment_status,stock_committed,coupon_id,total,created_at")
         .order("created_at", { ascending: false }).limit(100),
       adminClient.from("manual_sales")
         .select("id,sale_number,customer_name,status,total_amount,sale_date,created_at")
@@ -109,7 +109,21 @@ export async function GET(request: NextRequest) {
     const firstError = ordersResult.error || salesResult.error || commissionResult.error || paymentResult.error || returnResult.error;
     if (firstError) return NextResponse.json({ error: firstError.message }, { status: 500 });
 
+    const orderIds = (ordersResult.data || []).map(row => row.id);
+    const orderItemResult = orderIds.length
+      ? await adminClient.from("order_items").select("id,order_id").in("order_id", orderIds)
+      : { data: [], error: null };
+    if (orderItemResult.error) return NextResponse.json({ error: orderItemResult.error.message }, { status: 500 });
+    const orderItemIds = (orderItemResult.data || []).map(row => row.id);
+    const reviewResult = orderItemIds.length
+      ? await adminClient.from("customer_reviews").select("order_item_id").in("order_item_id", orderItemIds)
+      : { data: [], error: null };
+    if (reviewResult.error) return NextResponse.json({ error: reviewResult.error.message }, { status: 500 });
+
     const commissionOrderIds = new Set((commissionResult.data || []).map(row => row.order_id));
+    const reviewedItemIds = new Set((reviewResult.data || []).map(row => row.order_item_id));
+    const reviewedOrderIds = new Set((orderItemResult.data || [])
+      .filter(row => reviewedItemIds.has(row.id)).map(row => row.order_id));
     const paidOrReturnSaleIds = new Set([
       ...(paymentResult.data || []).map(row => row.sale_id),
       ...(returnResult.data || []).map(row => row.sale_id),
@@ -132,6 +146,7 @@ export async function GET(request: NextRequest) {
     const orders = (ordersResult.data || []).map(row => ({
       ...row,
       hasAffiliateCommission: commissionOrderIds.has(row.id),
+      hasCustomerReview: reviewedOrderIds.has(row.id),
     }));
     const manualSales = (salesResult.data || []).map(row => ({
       ...row,
