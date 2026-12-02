@@ -18,6 +18,7 @@ export function AffiliateProgrammeApplicationForm() {
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [duplicateEmail, setDuplicateEmail] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function AffiliateProgrammeApplicationForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setDuplicateEmail(false);
     if (website.trim()) { setSuccess(true); return; }
     if (!guidelinesVerified) {
       setError("Please read and accept the Affiliate Guidelines before submitting.");
@@ -59,7 +61,12 @@ export function AffiliateProgrammeApplicationForm() {
     setBusy(false);
 
     if (submitError) {
-      setError("We could not submit your application. Please check your details and try again. If the problem continues, contact ecuisinefoods@gmail.com.");
+      if (submitError.code === "23505") {
+        setDuplicateEmail(true);
+        setError("An affiliate application has already been submitted with this email address. We have not accepted another application. Please contact ecuisinefoods@gmail.com if you believe this is an error.");
+      } else {
+        setError("We could not submit your application. Please check your details and try again. If the problem continues, contact ecuisinefoods@gmail.com.");
+      }
       return;
     }
 
@@ -104,7 +111,7 @@ export function AffiliateProgrammeApplicationForm() {
       </div>
 
       <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
-      {error ? <p role="alert" className="mt-3 rounded-lg border border-red-900 bg-[#2a1111] px-3 py-2.5 text-xs text-red-200">{error}</p> : null}
+      {error ? <p role="alert" className={duplicateEmail ? "mt-3 rounded-lg border border-amber-700/70 bg-amber-950/40 px-3 py-2.5 text-xs leading-5 text-amber-100" : "mt-3 rounded-lg border border-red-900 bg-[#2a1111] px-3 py-2.5 text-xs text-red-200"}>{error}</p> : null}
       <button type="submit" disabled={busy} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#414141] bg-[#111111] px-5 py-2.5 text-xs font-extrabold text-white transition hover:border-[#666] hover:bg-[#1d1d1d] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm">
         {busy ? <><LoaderCircle size={15} className="animate-spin"/> Submitting application…</> : <>Submit application <Send size={14}/></>}
       </button>
