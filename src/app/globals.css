@@ -5877,3 +5877,45 @@ html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming .ec
   background: #e2eedf !important;
   color: #214f34 !important;
 }
+
+
+/* 2026-12 admin workspace section navigation and landing pages */
+.admin-workspace .admin-workspace-section-nav {
+  display:flex !important; flex:1 1 auto !important; min-height:0 !important; flex-direction:column !important;
+  gap:7px !important; overflow-x:hidden !important; overflow-y:auto !important; padding:0 3px 14px 0 !important;
+}
+.admin-workspace .admin-global-section-link {
+  min-height:47px !important; justify-content:flex-start !important; border:1px solid #202b3b !important;
+  border-radius:12px !important; padding:9px 10px !important; background:rgba(255,255,255,.025) !important;
+  color:#e0e8f1 !important; font-size:11px !important; font-weight:750 !important;
+}
+.admin-workspace .admin-global-section-link:hover {
+  transform:translateX(2px); border-color:#344b3d !important; background:#111b28 !important; color:#fff !important;
+}
+.admin-workspace .admin-global-section-link.is-active {
+  border-color:#285b42 !important; background:linear-gradient(100deg,#143324,#0d2119) !important;
+  color:#e7f6ec !important; box-shadow:inset 3px 0 0 #67b47f,0 5px 14px rgba(0,0,0,.16) !important;
+}
+.admin-workspace .admin-global-section-arrow { margin-left:auto; color:#8796a6; }
+.admin-workspace .admin-workspace-tool-result {
+  min-height:43px !important; align-items:center; border-radius:10px !important; background:rgba(255,255,255,.035) !important;
+}
+.admin-workspace .admin-workspace-tool-result span { display:flex; min-width:0; flex:1; flex-direction:column; gap:2px; }
+.admin-workspace .admin-workspace-tool-result small { color:#8e9baa; font-size:9px; font-weight:600; }
+.admin-navigation-portal .admin-mobile-section-link { min-height:57px !important; background:#101a24 !important; border-color:#26384a !important; }
+.admin-navigation-portal .admin-mobile-section-link.is-active {
+  border-color:#326747 !important; background:linear-gradient(110deg,#163627,#0b1d14) !important;
+  color:#eef8f0 !important; box-shadow:inset 3px 0 0 #65b67e !important;
+}
+.admin-navigation-portal .admin-mobile-section-link .admin-more-drawer-overview-icon {
+  border-color:#2d4d39 !important; background:#14271c !important; color:#a9d1b2 !important;
+}
+.admin-navigation-portal .admin-mobile-section-link :is(strong,small) { color:inherit !important; }
+.admin-navigation-portal .admin-mobile-section-link small { color:#92a0af !important; }
+@media (max-width:1023px) {
+  .admin-workspace .admin-global-sidebar { display:none !important; }
+  .admin-workspace .admin-layout-content { padding-left:0 !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-workspace .admin-global-section-link,.admin-navigation-portal .admin-mobile-section-link { transition:none !important; }
+}

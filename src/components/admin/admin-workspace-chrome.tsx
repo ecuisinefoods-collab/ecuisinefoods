@@ -5,142 +5,19 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3, Bot, Boxes, CalendarDays, ChevronDown, ClipboardList, CreditCard, Trophy,
-  LayoutDashboard, MapPin, Megaphone, Package, Settings, ShieldCheck, ShoppingBag, Store, Truck, Wallet,
-  Database, Image as ImageIcon, Users, Menu, Ellipsis, X, Search, LogOut, Factory, Handshake, TicketPercent,
-  MessageSquare, BookOpen, TrendingUp, Receipt, type LucideIcon,
+  CalendarDays, ChevronRight, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
+  Megaphone, Menu, Package, Receipt, Search, ShieldCheck, ShoppingBag, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { getVisibleAdminSections } from "@/lib/admin-section-config";
 
 type AdminIdentity = { user_id: string; role: string; display_name: string | null; is_active: boolean; department?: string | null };
-type NavItem = { label: string; href: string; icon: LucideIcon; roles?: string[]; section?: string };
-type NavGroup = { label: string; icon: LucideIcon; items: NavItem[] };
-
-const staffRoles = ["owner", "store_manager", "finance_officer", "marketing_manager", "order_officer", "analyst", "affiliate_manager"];
-const groups: NavGroup[] = [
-  { label: "Sales & fulfilment", icon: ShoppingBag, items: [
-    { section: "Orders & sales", label: "Customer orders", href: "/admin/orders", icon: ClipboardList, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
-    { section: "Orders & sales", label: "Manual sales", href: "/admin/manual-sales", icon: Receipt, roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"] },
-    { section: "Sales channels", label: "Stockist directory", href: "/admin/stockists", icon: Store, roles: ["owner", "store_manager"] },
-    { section: "Delivery & collection", label: "Delivery setup", href: "/admin/delivery", icon: Truck, roles: ["owner", "store_manager"] },
-    { section: "Delivery & collection", label: "Pickup locations", href: "/admin/pickups", icon: MapPin, roles: ["owner", "store_manager"] },
-    { section: "Checkout", label: "Checkout & payment settings", href: "/admin/payments", icon: CreditCard, roles: ["owner", "store_manager"] },
-  ]},
-  { label: "Products & supply", icon: Boxes, items: [
-    { section: "Catalogue & stock", label: "Products & pack sizes", href: "/admin/products", icon: Package, roles: ["owner", "store_manager"] },
-    { section: "Catalogue & stock", label: "Inventory & stock movements", href: "/admin/inventory", icon: Boxes, roles: ["owner", "store_manager", "analyst"] },
-    { section: "Manufacturing & procurement", label: "Procurement & suppliers", href: "/admin/procurement", icon: ShoppingBag, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
-    { section: "Manufacturing & procurement", label: "Production & batches", href: "/admin/production", icon: Factory, roles: ["owner", "store_manager", "analyst"] },
-  ]},
-  { label: "Growth & brand", icon: Megaphone, items: [
-    { section: "Brand & marketing", label: "Promotions & banners", href: "/admin/promotions", icon: Megaphone, roles: ["owner", "marketing_manager"] },
-    { section: "Brand & marketing", label: "Coupons & offers", href: "/admin/coupons", icon: TicketPercent, roles: ["owner", "marketing_manager"] },
-    { section: "Brand & marketing", label: "Customer reviews", href: "/admin/reviews", icon: MessageSquare, roles: staffRoles },
-    { section: "Brand & marketing", label: "Media library", href: "/admin/storefront/media", icon: ImageIcon, roles: ["owner", "store_manager", "marketing_manager"] },
-    { section: "Brand & marketing", label: "Storefront editor", href: "/admin/storefront", icon: LayoutDashboard, roles: ["owner", "store_manager"] },
-    { section: "Brand & marketing", label: "Our Story editor", href: "/admin/story", icon: BookOpen, roles: ["owner", "store_manager"] },
-    { section: "Brand & marketing", label: "Partnership enquiries", href: "/admin/partnerships", icon: Handshake, roles: ["owner", "store_manager", "marketing_manager"] },
-    { section: "Affiliate programme", label: "Applications & approvals", href: "/admin/affiliates", icon: ClipboardList, roles: ["owner", "store_manager", "marketing_manager"] },
-    { section: "Affiliate programme", label: "Affiliate team & account controls", href: "/admin/affiliate-manager", icon: Users, roles: ["owner", "affiliate_manager"] },
-    { section: "Affiliate programme", label: "Sales verification", href: "/admin/affiliate-sales", icon: Receipt, roles: ["owner"] },
-    { section: "Affiliate programme", label: "Commissions & settlement", href: "/admin/affiliates/commissions", icon: Wallet, roles: ["owner", "store_manager", "marketing_manager", "finance_officer", "analyst"] },
-    { section: "Affiliate programme", label: "Targets & rewards", href: "/admin/affiliate-performance", icon: Trophy, roles: ["owner"] },
-    { section: "Affiliate programme", label: "Payout administration", href: "/admin/affiliate-payouts", icon: Wallet, roles: ["owner"] },
-    { section: "Affiliate programme", label: "Stock transfers", href: "/admin/affiliate-stock", icon: Boxes, roles: ["owner"] },
-    { section: "Affiliate programme", label: "Appeals & account history", href: "/admin/affiliate-appeals", icon: ShieldCheck, roles: ["owner", "store_manager", "marketing_manager"] },
-    { section: "Affiliate programme", label: "Portal & programme settings", href: "/admin/affiliate-community", icon: Settings, roles: ["owner"] },
-  ]},
-  { label: "Finance & insights", icon: Wallet, items: [
-    { section: "Finance", label: "Financial records", href: "/admin/finance", icon: Wallet, roles: ["owner", "finance_officer", "analyst"] },
-    { section: "Reporting", label: "Business analytics", href: "/admin/analytics", icon: BarChart3, roles: ["owner", "store_manager", "finance_officer", "analyst"] },
-    { section: "Reporting", label: "Historical sales counter", href: "/admin/sales-counter", icon: TrendingUp, roles: ["owner"] },
-    { section: "Data governance", label: "Data exports & backup", href: "/admin/exports", icon: Database, roles: ["owner"] },
-  ]},
-  { label: "People & system", icon: ShieldCheck, items: [
-    { section: "People & access", label: "Staff activities & tasks", href: "/admin/activities", icon: CalendarDays, roles: staffRoles },
-    { section: "People & access", label: "Team & permissions", href: "/admin/team", icon: ShieldCheck, roles: ["owner"] },
-    { section: "Business tools", label: "AI assistant", href: "/admin/assistant", icon: Bot, roles: ["owner", "store_manager", "order_officer"] },
-    { section: "Business tools", label: "AI knowledge library", href: "/admin/assistant/knowledge", icon: BookOpen, roles: ["owner", "store_manager"] },
-  ]},
-];
-
 function roleName(role: string) {
   return role === "owner" ? "Founder" : role.replaceAll("_", " ");
 }
 
 export default function AdminWorkspaceChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const activeGroup = groups.find(group => group.items.some(item =>
-    item.href === pathname || pathname.startsWith(item.href + "/")
-  ));
-  const [identity, setIdentity] = useState<AdminIdentity | null>(null);
-  const [ready, setReady] = useState(false);
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup?.label ?? null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [menuSearch, setMenuSearch] = useState("");
-  const [newOrderCount, setNewOrderCount] = useState(0);
-  const [newOrderAlert, setNewOrderAlert] = useState<{ id: string; orderNumber: number } | null>(null);
-
-  const loadIdentity = useCallback(async (userId: string) => {
-    if (!supabase) { setIdentity(null); setReady(true); return; }
-    const { data } = await supabase
-      .from("admin_profiles")
-      .select("user_id,role,display_name,is_active,department")
-      .eq("user_id", userId)
-      .maybeSingle();
-    setIdentity(data?.is_active ? data as AdminIdentity : null);
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      if (!supabase) { if (mounted) setReady(true); return; }
-      const { data: { user } } = await supabase.auth.getUser();
-      if (mounted) {
-        if (user) await loadIdentity(user.id);
-        else { setIdentity(null); setReady(true); }
-      }
-    };
-    void load();
-    const { data: listener } = supabase?.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) {
-        setIdentity(null);
-        setReady(true);
-      } else {
-        window.setTimeout(() => { void loadIdentity(session.user.id); }, 0);
-      }
-    }) ?? { data: { subscription: { unsubscribe: () => undefined } } };
-    return () => { mounted = false; listener.subscription.unsubscribe(); };
-  }, [loadIdentity]);
-
-  useEffect(() => {
-    const client = supabase;
-    const orderRoles = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"];
-    if (!client || !identity?.is_active || !orderRoles.includes(identity.role)) {
-      setNewOrderCount(0);
-      return;
-    }
-
-    let active = true;
-    const refreshNewOrderCount = async () => {
-      const { count, error } = await client
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "New");
-      if (active && !error) setNewOrderCount(count ?? 0);
-    };
-
-    void refreshNewOrderCount();
-    const channel = client
-      .channel(`admin-order-alerts-${identity.user_id}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
-        const order = payload.new as { id?: string; order_number?: number; status?: string };
-        if (order.status === "New") {
-          setNewOrderAlert({
-            id: order.id || `new-order-${Date.now()}`,
-            orderNumber: Number(order.order_number) || 0,
-          });
         }
         void refreshNewOrderCount();
       })
@@ -170,10 +47,9 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   }, [newOrderAlert]);
 
   useEffect(() => {
-    setExpandedGroup(activeGroup?.label ?? null);
     setMobileMenuOpen(false);
     setMenuSearch("");
-  }, [pathname, activeGroup?.label]);
+  }, [pathname]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -190,20 +66,18 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   }, [mobileMenuOpen]);
 
   const hasAccess = Boolean(identity?.is_active);
-  const visibleGroups = groups.map(group => ({
-    ...group,
-    items: group.items.filter(item => !item.roles || item.roles.includes(identity?.role || "")),
-  })).filter(group => group.items.length > 0);
+  const visibleSections = getVisibleAdminSections(identity?.role || "");
   const query = menuSearch.trim().toLowerCase();
-  const filterGroups = (source: NavGroup[]) => !query ? source : source.map(group => {
-    const groupMatches = group.label.toLowerCase().includes(query);
-    return {
-      ...group,
-      items: group.items.filter(item => groupMatches || item.label.toLowerCase().includes(query) || item.section?.toLowerCase().includes(query)),
-    };
-  }).filter(group => group.items.length > 0);
-  const mobileVisibleGroups = filterGroups(visibleGroups);
-  const desktopVisibleGroups = filterGroups(visibleGroups);
+  const matchingSections = query ? visibleSections.filter(section =>
+    section.label.toLowerCase().includes(query) || section.description.toLowerCase().includes(query)
+  ) : [];
+  const matchingTools = query ? visibleSections.flatMap(section =>
+    section.groups.flatMap(group => group.tools
+      .filter(tool => tool.roles.includes(identity?.role || "") &&
+        (tool.label.toLowerCase().includes(query) || tool.description.toLowerCase().includes(query) ||
+          group.title.toLowerCase().includes(query)))
+      .map(tool => ({ ...tool, sectionLabel: section.label })))
+  ) : [];
   const canViewOrders = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"].includes(identity?.role || "");
   const canManageProducts = ["owner", "store_manager"].includes(identity?.role || "");
   const canViewFinance = ["owner", "finance_officer", "analyst"].includes(identity?.role || "");
@@ -223,7 +97,6 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
 
   const openMobileMenu = () => {
     setMenuSearch("");
-    setExpandedGroup(null);
     setMobileMenuOpen(true);
   };
 
@@ -233,28 +106,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     setMobileMenuOpen(false);
   };
 
-  const renderGroupLinks = (group: NavGroup, mobile = false) => (
-    <nav aria-label={group.label}>
-      {group.items.map((item, index) => (
-        <div key={item.href}>
-          {(index === 0 || item.section !== group.items[index - 1]?.section) && (
-            <p className="px-3 pb-1 pt-3 text-[9px] font-bold uppercase tracking-[.16em] text-[#8e969d]">{item.section || group.label}</p>
-          )}
-          <Link href={item.href} className={[
-            "admin-global-link", isActive(item.href) ? "is-active" : "",
-            mobile ? "admin-global-mobile-link" : "",
-          ].filter(Boolean).join(" ")} onClick={mobile ? () => setMobileMenuOpen(false) : undefined}>
-            <item.icon size={16}/><span>{item.label}</span>
-            {item.href === "/admin/orders" && newOrderCount > 0 && (
-              <span className="admin-nav-order-badge" aria-label={`${newOrderCount} new orders awaiting action`}>
-                {newOrderCount > 99 ? "99+" : newOrderCount}
-              </span>
-            )}
-          </Link>
-        </div>
-      ))}
-    </nav>
-  );
+
 
   return (
     <div className={hasAccess ? "admin-shell-has-sidebar" : ""}>
@@ -274,20 +126,28 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
               <Search size={15}/>
               <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools" className="min-w-0 w-full bg-transparent text-xs text-white outline-none placeholder:text-[#7e858c]"/>
             </label>
-            <div className="admin-global-dropdown-groups" role="region" aria-label="Admin navigation sections" tabIndex={0}>
-              {desktopVisibleGroups.length ? desktopVisibleGroups.map(group => {
-                const expanded = expandedGroup === group.label;
-                return <section className="admin-global-nav-group" key={group.label}>
-                  <button type="button" className={expanded ? "admin-global-group-toggle is-expanded" : "admin-global-group-toggle"}
-                    aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
-                    <span className="admin-global-group-icon"><group.icon size={16}/></span>
-                    <span className="admin-global-group-copy"><strong>{group.label}</strong></span>
-                    <ChevronDown size={16} className="admin-global-group-chevron"/>
-                  </button>
-                  {expanded && renderGroupLinks(group)}
-                </section>;
-              }) : <p className="px-5 py-4 text-xs text-[#899198]">No tools match your search.</p>}
-            </div>
+            <nav className="admin-global-dropdown-groups admin-workspace-section-nav" aria-label="Business workspaces">
+              {!query ? visibleSections.map(section => (
+                <Link key={section.slug} href={section.href}
+                  className={isActive(section.href) ? "admin-global-link admin-global-section-link is-active" : "admin-global-link admin-global-section-link"}>
+                  <section.icon size={17}/><span>{section.label}</span><ChevronRight size={14} className="admin-global-section-arrow"/>
+                </Link>
+              )) : (
+                <>
+                  {matchingSections.map(section => (
+                    <Link key={section.slug} href={section.href} className="admin-global-link admin-global-section-link">
+                      <section.icon size={17}/><span>{section.label}</span><ChevronRight size={14} className="admin-global-section-arrow"/>
+                    </Link>
+                  ))}
+                  {matchingTools.map(tool => (
+                    <Link key={tool.href} href={tool.href} className="admin-global-link admin-workspace-tool-result">
+                      <tool.icon size={15}/><span>{tool.label}<small>{tool.sectionLabel}</small></span><ChevronRight size={13}/>
+                    </Link>
+                  ))}
+                  {!matchingSections.length && !matchingTools.length && <p className="px-4 py-4 text-xs text-[#aab4bf]">No tools match your search.</p>}
+                </>
+              )}
+            </nav>
             <div className="admin-global-sidebar-footer">
               <span className="admin-global-avatar">{(identity?.display_name || "e").trim().slice(0, 1).toUpperCase()}</span>
               <span><strong>{identity?.display_name || "eCuisinefoods Admin"}</strong><small>{roleName(identity?.role || "admin")}</small></span>
@@ -338,21 +198,33 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                               <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className={isActive("/admin") ? "admin-global-mobile-overview admin-more-drawer-overview is-active" : "admin-global-mobile-overview admin-more-drawer-overview"}>
                                 <span className="admin-more-drawer-overview-icon"><LayoutDashboard size={17}/></span>
                                 <span><strong>Overview</strong><small>Your business at a glance</small></span>
-                                <ChevronDown size={15} className="admin-more-drawer-overview-arrow"/>
+                                <ChevronRight size={15} className="ml-auto"/>
                               </Link>
-                              <p className="admin-more-drawer-eyebrow admin-more-drawer-sections-label">TOOLS</p>
-                              {mobileVisibleGroups.length ? mobileVisibleGroups.map(group => {
-                                const expanded = Boolean(menuSearch.trim()) || expandedGroup === group.label;
-                                return <section className={expanded ? "admin-global-mobile-group admin-more-drawer-group is-expanded" : "admin-global-mobile-group admin-more-drawer-group"} key={group.label}>
-                                  <button type="button" className={expanded ? "admin-global-mobile-group-toggle admin-more-drawer-group-toggle is-expanded" : "admin-global-mobile-group-toggle admin-more-drawer-group-toggle"}
-                                    aria-expanded={expanded} onClick={() => setExpandedGroup(expanded ? null : group.label)}>
-                                    <span className="admin-more-drawer-group-icon"><group.icon size={17}/></span>
-                                    <span className="admin-more-drawer-group-copy"><strong>{group.label}</strong></span>
-                                    <ChevronDown size={15} className="admin-global-group-chevron"/>
-                                  </button>
-                                  {expanded && <div className="admin-more-drawer-group-links">{renderGroupLinks(group, true)}</div>}
-                                </section>;
-                              }) : <p className="admin-mobile-menu-empty">No matching admin tools. Try another search.</p>}
+                              <p className="admin-more-drawer-eyebrow admin-more-drawer-sections-label">BUSINESS WORKSPACES</p>
+                              {!query ? visibleSections.map(section => (
+                                <Link key={section.slug} href={section.href} onClick={() => setMobileMenuOpen(false)}
+                                  className={isActive(section.href) ? "admin-global-mobile-overview admin-more-drawer-overview is-active admin-mobile-section-link" : "admin-global-mobile-overview admin-more-drawer-overview admin-mobile-section-link"}>
+                                  <span className="admin-more-drawer-overview-icon"><section.icon size={17}/></span>
+                                  <span className="admin-more-drawer-overview-copy"><strong>{section.label}</strong><small>{section.shortDescription}</small></span>
+                                  <ChevronRight size={15} className="ml-auto"/>
+                                </Link>
+                              )) : (
+                                <>
+                                  {matchingSections.map(section => (
+                                    <Link key={section.slug} href={section.href} onClick={() => setMobileMenuOpen(false)} className="admin-global-mobile-overview admin-more-drawer-overview admin-mobile-section-link">
+                                      <span className="admin-more-drawer-overview-icon"><section.icon size={17}/></span>
+                                      <span><strong>{section.label}</strong><small>Workspace</small></span><ChevronRight size={15} className="ml-auto"/>
+                                    </Link>
+                                  ))}
+                                  {matchingTools.map(tool => (
+                                    <Link key={tool.href} href={tool.href} onClick={() => setMobileMenuOpen(false)} className="admin-global-mobile-overview admin-more-drawer-overview admin-mobile-section-link">
+                                      <span className="admin-more-drawer-overview-icon"><tool.icon size={17}/></span>
+                                      <span><strong>{tool.label}</strong><small>{tool.sectionLabel}</small></span><ChevronRight size={15} className="ml-auto"/>
+                                    </Link>
+                                  ))}
+                                  {!matchingSections.length && !matchingTools.length && <p className="admin-mobile-menu-empty">No matching tools. Try another search.</p>}
+                                </>
+                              )}
                             </div>
                             <footer className="admin-mobile-drawer-footer admin-more-drawer-footer">
                               <div className="admin-more-drawer-footer-note"><ShieldCheck size={14}/><span>Access is protected by your assigned role</span></div>
