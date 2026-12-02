@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowLeft, BellRing, CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
+  ArrowLeft, CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
   Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, UserPlus, Users, Volume2, VolumeX, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
