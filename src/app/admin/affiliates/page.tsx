@@ -22,6 +22,9 @@ type Application = {
   responsibilities_accepted: boolean;
   responsibilities_version: string | null;
   responsibilities_accepted_at: string | null;
+  is_duplicate: boolean;
+  duplicate_of: string | null;
+  duplicate_detected_at: string | null;
 };
 type Membership = {
   application_id: string | null;
@@ -50,16 +53,11 @@ export default function AffiliateRegistrationsPage() {
     if(profileError||!profile?.is_active||profile.role!=="owner"){setError("Only the account owner can review affiliate programme registrations.");setLoading(false);return;}
     setRole(profile.role);
     const [applications,memberships]=await Promise.all([
-      supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verification_method").order("created_at",{ascending:false}).limit(250),
+      supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verification_method,is_duplicate,duplicate_of,duplicate_detected_at").order("created_at",{ascending:false}).limit(250),
       supabase.from("affiliate_program_members").select("application_id,user_id,affiliate_code,status")
     ]);
     if(applications.error||memberships.error){setError(applications.error?.message||memberships.error?.message||"Affiliate applications could not be loaded.");setLoading(false);return;}
-    const latestByEmail=new Map<string,Application>();
-    for(const row of (applications.data||[]) as Application[]){
-      const key=row.email.trim().toLowerCase();
-      if(!latestByEmail.has(key))latestByEmail.set(key,row);
-    }
-    setItems(Array.from(latestByEmail.values()));
+    setItems((applications.data||[]) as Application[]);
     setMembers((memberships.data||[]) as Membership[]);
     setError("");
     setLoading(false);
@@ -138,28 +136,30 @@ export default function AffiliateRegistrationsPage() {
       {error?<p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>:null}
       {notice?<p role="status" className="mt-5 rounded-xl border border-[#dce9dc] bg-white px-4 py-3 text-sm font-semibold text-[#315b43]">{notice}</p>:null}
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {(["submitted","under_review","approved"] as const).map(status=><article key={status} className="rounded-2xl border border-white/80 bg-white/85 p-4 shadow-lg shadow-[#183d2b]/[.04]"><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#819085]">{label(status)}</p><p className="mt-2 text-3xl font-black tabular-nums text-[#1d3d2c]">{items.filter(item=>item.status===status).length}</p></article>)}
+        {(["submitted","under_review","approved"] as const).map(status=><article key={status} className="rounded-2xl border border-white/80 bg-white/85 p-4 shadow-lg shadow-[#183d2b]/[.04]"><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#819085]">{label(status)}</p><p className="mt-2 text-3xl font-black tabular-nums text-[#1d3d2c]">{items.filter(item=>!item.is_duplicate&&item.status===status).length}</p></article>)}
       </div>
       {!error&&items.length===0?<div className="mt-7 rounded-3xl border border-white/80 bg-white/85 px-6 py-14 text-center shadow-xl"><Users size={30} className="mx-auto text-[#93a394]"/><h2 className="mt-4 text-lg font-bold text-[#294232]">No affiliate applications yet</h2><p className="mt-2 text-sm text-[#879487]">New registrations will appear here.</p></div>:null}
       {!error&&items.length>0?<div className="mt-7 space-y-4">{items.map(item=>{
-        const member=membershipFor(item);
+        const member=item.is_duplicate?undefined:membershipFor(item);
         const active=member?.status==="active";
-        const needsSetup=item.status==="approved"&&!member;
-        const canApprove=!["approved","rejected","withdrawn"].includes(item.status)&&!member;
+        const needsSetup=!item.is_duplicate&&item.status==="approved"&&!member;
+        const canApprove=!item.is_duplicate&&!["approved","rejected","withdrawn"].includes(item.status)&&!member;
         return <article key={item.id} className="rounded-[1.6rem] border border-white/80 bg-white/90 p-5 shadow-xl shadow-[#173d29]/[.055] sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[#edf3e9] px-3 py-1 text-[9px] font-black uppercase tracking-[.14em] text-[#315b43]">{item.requested_model==="both"?"Both opportunities":item.requested_model==="reseller"?"Reseller":"Commission-based"}</span>
                 <span className="rounded-full bg-[#f4f6f1] px-3 py-1 text-[9px] font-black uppercase tracking-[.12em] text-[#657765]">{label(item.status)}</span>
+                {item.is_duplicate?<span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[9px] font-black uppercase tracking-[.12em] text-amber-800">Duplicate email</span>:null}
               </div>
               <h2 className="mt-3 text-lg font-black text-[#203b2b]">{item.full_name}</h2>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#718174]"><a className="inline-flex items-center gap-1.5 font-semibold hover:text-[#0b6849]" href={"mailto:"+item.email}><Mail size={13}/>{item.email}</a><a href={"tel:"+item.phone.replace(/[^+0-9]/g,"")} className="font-semibold">{item.phone}</a>{item.location?<span>{item.location}</span>:null}</div>
             </div>
             <div className="flex min-w-[180px] flex-col items-start gap-2 sm:items-end"><span className="text-[10px] font-semibold text-[#8a9787]">Applied {new Date(item.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</span>
-              {item.status!=="approved"?<select aria-label={"Update status for "+item.full_name} value={item.status} disabled={saving===item.id} onChange={e=>void updateStatus(item,e.target.value as Exclude<ApplicationStatus,"approved">)} className="rounded-xl border border-[#dce5dc] bg-white px-3 py-2.5 text-xs font-bold text-[#34513e]">{reviewStatuses.map(status=><option key={status} value={status}>{label(status)}</option>)}</select>:null}
+              {item.is_duplicate?<span className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[10px] font-extrabold text-amber-800">Flagged — not eligible for approval</span>:item.status!=="approved"?<select aria-label={"Update status for "+item.full_name} value={item.status} disabled={saving===item.id} onChange={e=>void updateStatus(item,e.target.value as Exclude<ApplicationStatus,"approved">)} className="rounded-xl border border-[#dce5dc] bg-white px-3 py-2.5 text-xs font-bold text-[#34513e]">{reviewStatuses.map(status=><option key={status} value={status}>{label(status)}</option>)}</select>:null}
             </div>
           </div>
+          {item.is_duplicate?<div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-900"><b>Duplicate submission flagged.</b> This email address matches another application. Keep this record for audit purposes and review the original application instead. This duplicate cannot be approved as a separate affiliate application.</div>:null}
           {item.experience_note?<p className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] p-4 text-sm leading-6 text-[#52695a]">{item.experience_note}</p>:null}
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs"><span className="font-bold text-[#405648]">Responsibilities commitment:</span><span className={item.responsibilities_accepted?"font-bold text-[#286342]":"font-bold text-[#9b7835]"}>{item.responsibilities_accepted?"Accepted":"Not recorded"}</span>{item.responsibilities_version?<span className="text-[#879487]">Version {item.responsibilities_version}</span>:null}{item.responsibilities_accepted_at?<span className="text-[#879487]">· {new Date(item.responsibilities_accepted_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</span>:null}</div>
           {active?<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><div><p className="text-xs font-extrabold text-[#315b43]">Affiliate dashboard active</p><p className="mt-1 text-[10px] text-[#6c806e]">Affiliate code: {member?.affiliate_code}</p></div><CheckCircle2 size={20} className="text-[#33754c]"/></div>:member?<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">A membership already exists for this account, but its status is {label(member.status)}. Reactivation is managed separately.</div>:canApprove||needsSetup?<div className="mt-5 space-y-3 border-t border-[#e7ece5] pt-4">
@@ -171,7 +171,7 @@ export default function AffiliateRegistrationsPage() {
         </article>;
       })}</div>:null}
       <p className="mt-7 flex items-center gap-2 text-[10px] leading-5 text-[#93a092]"><ShieldCheck size={13}/> Application approval and rejection are owner-only. Bank details are not collected or displayed here.</p>
-      <p className="mt-2 text-[10px] text-[#93a092]">Only the latest application for each email is shown. Earlier duplicate submissions remain preserved in the database for audit purposes.</p>
+      <p className="mt-2 text-[10px] text-[#93a092]">Repeated-email applications remain visible with a duplicate flag for audit. The application linked to an existing affiliate membership is protected from being marked as a duplicate.</p>
       <span className="sr-only">Signed in role: {role}</span>
     </div>
   </main>;
