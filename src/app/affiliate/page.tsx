@@ -1232,14 +1232,6 @@ export default function AffiliatePortalPage() {
             <button disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-50">
               {busy ? <LoaderCircle className="animate-spin" size={14}/> : null} Sign in
             </button>
-            <button
-              type="button"
-              onClick={() => { setApplicationStatusMode(true); setError(""); setNotice(""); setPassword(""); }}
-              disabled={busy}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#bca56f] bg-[#17140d] px-4 py-3 text-xs font-black text-[#e6d5a8] transition hover:bg-[#241e11] disabled:opacity-50"
-            >
-              <Mail size={14}/> Check application status — no password needed
-            </button>
             <div className="flex items-center gap-3 py-1 text-[8px] font-bold uppercase tracking-[.16em] text-[#777]">
               <span className="h-px flex-1 bg-[#333]"/>
               <span>or use your device</span>
@@ -1251,6 +1243,20 @@ export default function AffiliatePortalPage() {
             </button>
             <p className="text-center text-[9px] leading-5 text-[#888]">Use fingerprint, Face ID, Windows Hello or your device screen lock, depending on what your device supports.</p>
           </form>
+          <div className="mt-5 border-t border-[#292929] pt-4">
+            <p className="text-center text-[10px] font-bold text-[#d8d0bd]">Already applied?</p>
+            <p className="mt-1 text-center text-[9px] leading-5 text-[#888]">
+              You do not need a password to check your application progress.
+            </p>
+            <button
+              type="button"
+              onClick={() => { setApplicationStatusMode(true); setError(""); setNotice(""); setPassword(""); }}
+              disabled={busy}
+              className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#574a2d] bg-[#14120d] px-4 py-2.5 text-[10px] font-black text-[#e6d5a8] transition hover:border-[#bca56f] hover:bg-[#1c190f] disabled:opacity-50"
+            >
+              <Mail size={13}/> Check application status
+            </button>
+          </div>
           <Link href="/affiliates/register" className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#bca56f] bg-[#c8b27c] px-4 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#9ba99e]">
             Create your affiliate account
           </Link>
