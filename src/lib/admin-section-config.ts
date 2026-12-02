@@ -1,117 +1,539 @@
 import {
-  BarChart3, BookOpen, Boxes, CalendarDays, ClipboardList, CreditCard, Database, Factory,
-  Handshake, Image as ImageIcon, LayoutDashboard, MapPin, Megaphone, MessageSquare,
-  Package, Receipt, Settings, ShieldCheck, ShoppingBag, Store, TicketPercent,
-  TrendingUp, Trophy, Truck, Users, Wallet, Bot, type LucideIcon,
+  BarChart3, BookOpen, Boxes, Bot, CalendarDays, ClipboardList, CreditCard,
+  Database, Factory, Handshake, Image as ImageIcon, LayoutDashboard, MapPin,
+  Megaphone, MessageSquare, Package, Receipt, Settings, ShieldCheck, ShoppingBag,
+  Store, TicketPercent, TrendingUp, Trophy, Truck, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 
-export type AdminTool = { label: string; href: string; description: string; icon: LucideIcon; roles: string[] };
-export type AdminToolGroup = { title: string; description: string; tools: AdminTool[] };
+export type AdminTool = {
+  label: string;
+  href: string;
+  description: string;
+  action: string;
+  icon: LucideIcon;
+  roles: string[];
+};
+
+export type AdminToolGroup = {
+  title: string;
+  description: string;
+  tools: AdminTool[];
+};
+
 export type AdminSection = {
-  slug: string; href: string; label: string; shortDescription: string; description: string;
-  icon: LucideIcon; accent: "green" | "purple" | "gold" | "blue" | "sage" | "slate";
+  slug: string;
+  href: string;
+  label: string;
+  shortDescription: string;
+  description: string;
+  icon: LucideIcon;
   groups: AdminToolGroup[];
 };
-const allStaffRoles = ["owner","store_manager","finance_officer","marketing_manager","order_officer","analyst","affiliate_manager"];
+
+const allStaffRoles = [
+  "owner",
+  "store_manager",
+  "finance_officer",
+  "marketing_manager",
+  "order_officer",
+  "analyst",
+  "affiliate_manager",
+];
 
 export const adminSections: AdminSection[] = [
-  { slug:"sales-fulfilment", href:"/admin/sections/sales-fulfilment", label:"Sales & Fulfilment", shortDescription:"Orders, sales, delivery and collections", description:"Manage customer orders and offline sales, coordinate your sales network, and keep delivery and payment settings organised.", icon:ShoppingBag, accent:"green", groups:[
-    { title:"Orders & sales", description:"Manage orders from the website and sales recorded outside the store.", tools:[
-      { label:"Customer orders", href:"/admin/orders", description:"Review incoming website orders, update order progress and manage fulfilment.", icon:ClipboardList, roles:["owner","store_manager","order_officer","finance_officer","analyst"] },
-      { label:"Manual sales", href:"/admin/manual-sales", description:"Record offline sales, payment details, customer balances and sales returns.", icon:Receipt, roles:["owner","store_manager","order_officer","finance_officer","analyst"] },
-    ]},
-    { title:"Sales network", description:"Keep track of the retail and stockist network.", tools:[
-      { label:"Stockist directory", href:"/admin/stockists", description:"Manage stockist records and the locations serving customers.", icon:Store, roles:["owner","store_manager"] },
-    ]},
-    { title:"Delivery & collection", description:"Configure how customers receive their orders.", tools:[
-      { label:"Delivery setup", href:"/admin/delivery", description:"Manage delivery options and fulfilment arrangements.", icon:Truck, roles:["owner","store_manager"] },
-      { label:"Pickup locations", href:"/admin/pickups", description:"Manage available pickup points and collection information.", icon:MapPin, roles:["owner","store_manager"] },
-    ]},
-    { title:"Checkout & payments", description:"Control the payment options presented during checkout.", tools:[
-      { label:"Checkout & payment settings", href:"/admin/payments", description:"Manage checkout payment methods and related settings.", icon:CreditCard, roles:["owner","store_manager"] },
-    ]},
-  ]},
-  { slug:"products-supply", href:"/admin/sections/products-supply", label:"Products & Supply", shortDescription:"Catalogue, inventory, procurement and production", description:"Manage the product catalogue and the operational flow that keeps products available, from stock control and supplier purchases to production batches.", icon:Boxes, accent:"sage", groups:[
-    { title:"Product catalogue", description:"Maintain the products and pack sizes offered to customers.", tools:[
-      { label:"Products & pack sizes", href:"/admin/products", description:"Manage product information, variants, pack sizes and pricing.", icon:Package, roles:["owner","store_manager"] },
-    ]},
-    { title:"Inventory control", description:"Monitor stock availability and movements.", tools:[
-      { label:"Inventory & stock movements", href:"/admin/inventory", description:"Review stock levels, stock adjustments and movement history.", icon:Boxes, roles:["owner","store_manager","analyst"] },
-    ]},
-    { title:"Procurement & production", description:"Coordinate raw materials, suppliers and manufacturing activity.", tools:[
-      { label:"Procurement & suppliers", href:"/admin/procurement", description:"Record purchases, manage suppliers and monitor supplier balances.", icon:ShoppingBag, roles:["owner","store_manager","finance_officer","analyst"] },
-      { label:"Production & batches", href:"/admin/production", description:"Plan and record production batches, ingredient usage and output.", icon:Factory, roles:["owner","store_manager","analyst"] },
-    ]},
-  ]},
-  { slug:"growth-brand", href:"/admin/sections/growth-brand", label:"Growth & Brand", shortDescription:"Marketing, storefront and customer engagement", description:"Manage how customers discover, understand and engage with the brand across the online storefront and marketing channels.", icon:Megaphone, accent:"purple", groups:[
-    { title:"Storefront & brand content", description:"Keep the online storefront and brand information current.", tools:[
-      { label:"Storefront editor", href:"/admin/storefront", description:"Manage key storefront content and presentation.", icon:LayoutDashboard, roles:["owner","store_manager"] },
-      { label:"Media library", href:"/admin/storefront/media", description:"Organise images and other media used across the storefront.", icon:ImageIcon, roles:["owner","store_manager","marketing_manager"] },
-      { label:"Our Story editor", href:"/admin/story", description:"Manage the brand story and related website content.", icon:BookOpen, roles:["owner","store_manager"] },
-    ]},
-    { title:"Marketing & promotions", description:"Manage promotional activity and customer offers.", tools:[
-      { label:"Promotions & banners", href:"/admin/promotions", description:"Create and manage promotional content shown to customers.", icon:Megaphone, roles:["owner","marketing_manager"] },
-      { label:"Coupons & offers", href:"/admin/coupons", description:"Manage discount codes and customer offers.", icon:TicketPercent, roles:["owner","marketing_manager"] },
-    ]},
-    { title:"Customer relationships", description:"Review customer feedback and incoming business enquiries.", tools:[
-      { label:"Customer reviews", href:"/admin/reviews", description:"Review and manage customer feedback submitted through the website.", icon:MessageSquare, roles:allStaffRoles },
-      { label:"Partnership enquiries", href:"/admin/partnerships", description:"Review partnership and collaboration enquiries.", icon:Handshake, roles:["owner","store_manager","marketing_manager"] },
-    ]},
-  ]},
-  { slug:"affiliate-programme", href:"/admin/sections/affiliate-programme", label:"Affiliate Programme", shortDescription:"Affiliate onboarding, sales and performance", description:"Run the affiliate programme from one dedicated workspace, including applications, affiliate accounts, verified sales, performance, settlements and programme settings.", icon:Users, accent:"gold", groups:[
-    { title:"Applications & onboarding", description:"Review applicants and manage programme entry.", tools:[
-      { label:"Applications & approvals", href:"/admin/affiliates", description:"Review affiliate applications and approve eligible applicants.", icon:ClipboardList, roles:["owner","store_manager","marketing_manager"] },
-    ]},
-    { title:"Affiliate management", description:"Manage affiliate accounts, support cases and programme configuration.", tools:[
-      { label:"Affiliate team & account controls", href:"/admin/affiliate-manager", description:"Manage affiliate profiles, account status and operational details.", icon:Users, roles:["owner","affiliate_manager"] },
-      { label:"Appeals & account history", href:"/admin/affiliate-appeals", description:"Review affiliate appeals and account history.", icon:ShieldCheck, roles:["owner","store_manager","marketing_manager"] },
-      { label:"Portal & programme settings", href:"/admin/affiliate-community", description:"Manage affiliate portal settings, announcements and programme resources.", icon:Settings, roles:["owner"] },
-    ]},
-    { title:"Sales & performance", description:"Verify sales activity and manage performance targets.", tools:[
-      { label:"Sales verification", href:"/admin/affiliate-sales", description:"Review evidence and verify affiliate-reported customer sales.", icon:Receipt, roles:["owner"] },
-      { label:"Targets & rewards", href:"/admin/affiliate-performance", description:"Manage performance levels, targets and reward tracking.", icon:Trophy, roles:["owner"] },
-      { label:"Stock transfers", href:"/admin/affiliate-stock", description:"Review and record stock transfers to affiliates.", icon:Boxes, roles:["owner"] },
-    ]},
-    { title:"Commissions & settlement", description:"Monitor earnings, settlements and payout administration.", tools:[
-      { label:"Commissions & settlement", href:"/admin/affiliates/commissions", description:"Review commission and settlement records.", icon:Wallet, roles:["owner","store_manager","marketing_manager","finance_officer","analyst"] },
-      { label:"Payout administration", href:"/admin/affiliate-payouts", description:"Manage affiliate payout records and processing.", icon:Wallet, roles:["owner"] },
-    ]},
-  ]},
-  { slug:"finance-insights", href:"/admin/sections/finance-insights", label:"Finance & Insights", shortDescription:"Financial records, reporting and business performance", description:"Understand the financial position of the business, manage financial records and use reporting tools to make informed operating decisions.", icon:Wallet, accent:"blue", groups:[
-    { title:"Financial management", description:"Record and review approved financial activity.", tools:[
-      { label:"Financial records", href:"/admin/finance", description:"Manage income, expenses, accounts, transfers and transaction approvals.", icon:Wallet, roles:["owner","finance_officer","analyst"] },
-    ]},
-    { title:"Business performance & reporting", description:"Review sales performance and historical business figures.", tools:[
-      { label:"Business analytics", href:"/admin/analytics", description:"Explore sales, operational and business performance reports.", icon:BarChart3, roles:["owner","store_manager","finance_officer","analyst"] },
-      { label:"Historical sales counter", href:"/admin/sales-counter", description:"Maintain and review the historical sales baseline.", icon:TrendingUp, roles:["owner"] },
-    ]},
-    { title:"Data management", description:"Export business records and data extracts.", tools:[
-      { label:"Data exports & backup", href:"/admin/exports", description:"Download supported business records and data exports.", icon:Database, roles:["owner"] },
-    ]},
-  ]},
-  { slug:"people-system", href:"/admin/sections/people-system", label:"People & System", shortDescription:"Team access, activities and business tools", description:"Manage authorised access to the admin workspace, review staff activity and use internal tools that support business operations.", icon:ShieldCheck, accent:"slate", groups:[
-    { title:"People & access", description:"Review work activity and manage team permissions.", tools:[
-      { label:"Staff activities & tasks", href:"/admin/activities", description:"Review assigned activities, operational tasks and completion records.", icon:CalendarDays, roles:allStaffRoles },
-      { label:"Team & permissions", href:"/admin/team", description:"Manage admin team members, roles and access permissions.", icon:ShieldCheck, roles:["owner"] },
-    ]},
-    { title:"Business tools", description:"Access the internal assistant and its reference materials.", tools:[
-      { label:"AI assistant", href:"/admin/assistant", description:"Use the internal assistant for supported business tasks.", icon:Bot, roles:["owner","store_manager","order_officer"] },
-      { label:"AI knowledge library", href:"/admin/assistant/knowledge", description:"Manage reference information available to the internal assistant.", icon:BookOpen, roles:["owner","store_manager"] },
-    ]},
-  ]},
+  {
+    slug: "sales-fulfilment",
+    href: "/admin/sections/sales-fulfilment",
+    label: "Sales & Fulfilment",
+    shortDescription: "Orders, offline sales, delivery and customer collections",
+    description: "Manage customer orders from the website, record sales made outside the website, and coordinate how customers receive and pay for their purchases.",
+    icon: ShoppingBag,
+    groups: [
+      {
+        title: "Website orders",
+        description: "Review customer orders submitted through the online store.",
+        tools: [
+          {
+            label: "Customer orders",
+            href: "/admin/orders",
+            description: "View incoming orders, confirm order details, update fulfilment status and track each order through completion.",
+            action: "Open customer orders",
+            icon: ClipboardList,
+            roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"],
+          },
+        ],
+      },
+      {
+        title: "Offline sales",
+        description: "Record and review sales completed through channels outside the website.",
+        tools: [
+          {
+            label: "Manual sales records",
+            href: "/admin/manual-sales",
+            description: "Record walk-in, WhatsApp, agent, retailer and other offline sales, including payment and outstanding balances.",
+            action: "Open manual sales",
+            icon: Receipt,
+            roles: ["owner", "store_manager", "order_officer", "finance_officer", "analyst"],
+          },
+        ],
+      },
+      {
+        title: "Retail and stockist network",
+        description: "Maintain the business directory of approved stockists and retail partners.",
+        tools: [
+          {
+            label: "Stockist directory",
+            href: "/admin/stockists",
+            description: "Add, update and review stockist details and the locations they serve.",
+            action: "Manage stockists",
+            icon: Store,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+      {
+        title: "Delivery and collection",
+        description: "Set the available ways customers can receive their orders.",
+        tools: [
+          {
+            label: "Delivery settings",
+            href: "/admin/delivery",
+            description: "Configure delivery arrangements and the options available to customers.",
+            action: "Manage delivery",
+            icon: Truck,
+            roles: ["owner", "store_manager"],
+          },
+          {
+            label: "Pickup locations",
+            href: "/admin/pickups",
+            description: "Manage approved pickup points and the details customers need for collection.",
+            action: "Manage pickup locations",
+            icon: MapPin,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+      {
+        title: "Checkout and payment settings",
+        description: "Control the payment methods customers can select when placing an order.",
+        tools: [
+          {
+            label: "Checkout and payments",
+            href: "/admin/payments",
+            description: "Manage checkout payment options and related payment settings.",
+            action: "Open payment settings",
+            icon: CreditCard,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "products-supply",
+    href: "/admin/sections/products-supply",
+    label: "Products & Supply",
+    shortDescription: "Product catalogue, stock, suppliers and production",
+    description: "Manage the products customers can buy and the supply process behind them—from product details and stock levels to supplier purchases and production batches.",
+    icon: Boxes,
+    groups: [
+      {
+        title: "Product catalogue",
+        description: "Maintain the product information and pack sizes displayed in the online store.",
+        tools: [
+          {
+            label: "Products and pack sizes",
+            href: "/admin/products",
+            description: "Create and update product listings, product variants, pack sizes, prices and availability.",
+            action: "Manage products",
+            icon: Package,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+      {
+        title: "Inventory management",
+        description: "Monitor available stock and keep a clear record of stock changes.",
+        tools: [
+          {
+            label: "Stock levels and movements",
+            href: "/admin/inventory",
+            description: "Review current stock, record permitted adjustments and trace stock movement history.",
+            action: "Manage inventory",
+            icon: Boxes,
+            roles: ["owner", "store_manager", "analyst"],
+          },
+        ],
+      },
+      {
+        title: "Suppliers and procurement",
+        description: "Keep supplier information and purchasing activity organised.",
+        tools: [
+          {
+            label: "Suppliers and purchases",
+            href: "/admin/procurement",
+            description: "Maintain supplier records and record purchases of ingredients, packaging and other business supplies.",
+            action: "Manage procurement",
+            icon: ShoppingBag,
+            roles: ["owner", "store_manager", "finance_officer", "analyst"],
+          },
+        ],
+      },
+      {
+        title: "Production management",
+        description: "Record how products are produced and what each production batch yields.",
+        tools: [
+          {
+            label: "Production batches",
+            href: "/admin/production",
+            description: "Create and review production batch records, material usage and finished output.",
+            action: "Manage production",
+            icon: Factory,
+            roles: ["owner", "store_manager", "analyst"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "growth-brand",
+    href: "/admin/sections/growth-brand",
+    label: "Growth & Brand",
+    shortDescription: "Website content, marketing and customer relationships",
+    description: "Manage the way customers experience the brand—from the online storefront and brand information to promotions, customer feedback and partnership enquiries.",
+    icon: Megaphone,
+    groups: [
+      {
+        title: "Website and brand content",
+        description: "Keep the online storefront and official brand information accurate and current.",
+        tools: [
+          {
+            label: "Storefront content",
+            href: "/admin/storefront",
+            description: "Edit the main content and presentation of the online storefront.",
+            action: "Edit storefront",
+            icon: LayoutDashboard,
+            roles: ["owner", "store_manager"],
+          },
+          {
+            label: "Media library",
+            href: "/admin/storefront/media",
+            description: "Organise and manage images and other media used on the website.",
+            action: "Open media library",
+            icon: ImageIcon,
+            roles: ["owner", "store_manager", "marketing_manager"],
+          },
+          {
+            label: "Brand story",
+            href: "/admin/story",
+            description: "Edit the brand story and the related information shown to customers.",
+            action: "Edit brand story",
+            icon: BookOpen,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+      {
+        title: "Marketing and promotions",
+        description: "Manage promotional messages and customer offers.",
+        tools: [
+          {
+            label: "Promotions and banners",
+            href: "/admin/promotions",
+            description: "Create and manage promotional campaigns and banners shown across the store.",
+            action: "Manage promotions",
+            icon: Megaphone,
+            roles: ["owner", "marketing_manager"],
+          },
+          {
+            label: "Discount codes and offers",
+            href: "/admin/coupons",
+            description: "Create and manage coupon codes, discounts and customer offers.",
+            action: "Manage offers",
+            icon: TicketPercent,
+            roles: ["owner", "marketing_manager"],
+          },
+        ],
+      },
+      {
+        title: "Customer and business relationships",
+        description: "Review feedback from customers and enquiries from potential partners.",
+        tools: [
+          {
+            label: "Customer reviews",
+            href: "/admin/reviews",
+            description: "Review and manage feedback submitted by customers.",
+            action: "Review customer feedback",
+            icon: MessageSquare,
+            roles: allStaffRoles,
+          },
+          {
+            label: "Partnership enquiries",
+            href: "/admin/partnerships",
+            description: "Review and respond to business partnership and collaboration enquiries.",
+            action: "View partnership enquiries",
+            icon: Handshake,
+            roles: ["owner", "store_manager", "marketing_manager"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "affiliate-programme",
+    href: "/admin/sections/affiliate-programme",
+    label: "Affiliate Programme",
+    shortDescription: "Applications, affiliate accounts, verified sales and payouts",
+    description: "Manage the affiliate programme from application review and account administration to sales verification, performance tracking, commissions and payouts.",
+    icon: Users,
+    groups: [
+      {
+        title: "Applications and onboarding",
+        description: "Review people applying to join the affiliate programme.",
+        tools: [
+          {
+            label: "Affiliate applications",
+            href: "/admin/affiliates",
+            description: "Review submitted applications and approve or decline applicants.",
+            action: "Review applications",
+            icon: ClipboardList,
+            roles: ["owner", "store_manager", "marketing_manager"],
+          },
+        ],
+      },
+      {
+        title: "Affiliate accounts and support",
+        description: "Manage affiliate profiles, account status, appeals and programme information.",
+        tools: [
+          {
+            label: "Affiliate accounts",
+            href: "/admin/affiliate-manager",
+            description: "View affiliate profiles and manage account status and operational details.",
+            action: "Manage affiliate accounts",
+            icon: Users,
+            roles: ["owner", "affiliate_manager"],
+          },
+          {
+            label: "Appeals and account history",
+            href: "/admin/affiliate-appeals",
+            description: "Review affiliate appeals and access relevant account history.",
+            action: "Review appeals",
+            icon: ShieldCheck,
+            roles: ["owner", "store_manager", "marketing_manager"],
+          },
+          {
+            label: "Programme settings and resources",
+            href: "/admin/affiliate-community",
+            description: "Manage affiliate programme settings, announcements and shared training resources.",
+            action: "Manage programme settings",
+            icon: Settings,
+            roles: ["owner"],
+          },
+        ],
+      },
+      {
+        title: "Sales and performance",
+        description: "Verify affiliate sales and monitor performance against programme targets.",
+        tools: [
+          {
+            label: "Affiliate sales verification",
+            href: "/admin/affiliate-sales",
+            description: "Review sales submitted by affiliates and verify the supporting evidence.",
+            action: "Verify affiliate sales",
+            icon: Receipt,
+            roles: ["owner"],
+          },
+          {
+            label: "Targets and rewards",
+            href: "/admin/affiliate-performance",
+            description: "Set and monitor performance targets, levels and reward records.",
+            action: "Manage targets and rewards",
+            icon: Trophy,
+            roles: ["owner"],
+          },
+          {
+            label: "Affiliate stock transfers",
+            href: "/admin/affiliate-stock",
+            description: "Record and review product stock transferred to affiliates.",
+            action: "Manage stock transfers",
+            icon: Boxes,
+            roles: ["owner"],
+          },
+        ],
+      },
+      {
+        title: "Commissions and payouts",
+        description: "Review affiliate earnings and manage payout records.",
+        tools: [
+          {
+            label: "Commissions and settlements",
+            href: "/admin/affiliates/commissions",
+            description: "Review commission calculations, settlement records and outstanding amounts.",
+            action: "Review commissions",
+            icon: Wallet,
+            roles: ["owner", "store_manager", "marketing_manager", "finance_officer", "analyst"],
+          },
+          {
+            label: "Payout administration",
+            href: "/admin/affiliate-payouts",
+            description: "Manage affiliate payout records and payment processing.",
+            action: "Manage payouts",
+            icon: CreditCard,
+            roles: ["owner"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "finance-insights",
+    href: "/admin/sections/finance-insights",
+    label: "Finance & Insights",
+    shortDescription: "Financial records, reporting and business performance",
+    description: "Record and review business financial activity, understand sales performance and access the reports used to monitor the financial health of the business.",
+    icon: Wallet,
+    groups: [
+      {
+        title: "Financial records",
+        description: "Access the main finance workspace for recording and reviewing business money movement.",
+        tools: [
+          {
+            label: "Financial management",
+            href: "/admin/finance",
+            description: "Record and review income, expenses, transfers, balances and financial approvals.",
+            action: "Open financial management",
+            icon: Wallet,
+            roles: ["owner", "finance_officer", "analyst"],
+          },
+        ],
+      },
+      {
+        title: "Reporting and analysis",
+        description: "Review business performance and historical sales information.",
+        tools: [
+          {
+            label: "Business performance analytics",
+            href: "/admin/analytics",
+            description: "Analyse sales and other available business performance information.",
+            action: "View business analytics",
+            icon: BarChart3,
+            roles: ["owner", "store_manager", "finance_officer", "analyst"],
+          },
+          {
+            label: "Historical sales records",
+            href: "/admin/sales-counter",
+            description: "Review and manage the historical sales figures recorded for the business.",
+            action: "View historical sales",
+            icon: TrendingUp,
+            roles: ["owner"],
+          },
+        ],
+      },
+      {
+        title: "Data exports and backups",
+        description: "Download supported business information for reporting and record keeping.",
+        tools: [
+          {
+            label: "Data exports and backups",
+            href: "/admin/exports",
+            description: "Export available business records and access supported backup tools.",
+            action: "Open data exports",
+            icon: Database,
+            roles: ["owner"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "people-system",
+    href: "/admin/sections/people-system",
+    label: "People & System",
+    shortDescription: "Staff activities, team permissions and internal tools",
+    description: "Manage the people and internal systems that support daily operations, including staff tasks, admin access and business knowledge resources.",
+    icon: ShieldCheck,
+    groups: [
+      {
+        title: "Staff activities and tasks",
+        description: "View and coordinate work assigned across the business.",
+        tools: [
+          {
+            label: "Staff tasks and activities",
+            href: "/admin/activities",
+            description: "Review assigned tasks, activity updates and completion records.",
+            action: "Open staff activities",
+            icon: CalendarDays,
+            roles: allStaffRoles,
+          },
+        ],
+      },
+      {
+        title: "Team access and permissions",
+        description: "Control who can sign in to the admin workspace and what each role can access.",
+        tools: [
+          {
+            label: "Team members and permissions",
+            href: "/admin/team",
+            description: "Manage admin team members, assigned roles and access permissions.",
+            action: "Manage team access",
+            icon: ShieldCheck,
+            roles: ["owner"],
+          },
+        ],
+      },
+      {
+        title: "Internal business tools",
+        description: "Access the internal assistant and the reference information it can use.",
+        tools: [
+          {
+            label: "Internal AI assistant",
+            href: "/admin/assistant",
+            description: "Open the internal assistant for supported business tasks.",
+            action: "Open AI assistant",
+            icon: Bot,
+            roles: ["owner", "store_manager", "order_officer"],
+          },
+          {
+            label: "AI knowledge library",
+            href: "/admin/assistant/knowledge",
+            description: "Manage reference information available to the internal assistant.",
+            action: "Manage knowledge library",
+            icon: BookOpen,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getVisibleAdminSections(role: string): AdminSection[] {
   if (!role) return [];
-  return adminSections.filter(section => section.groups.some(group => group.tools.some(tool => tool.roles.includes(role))));
+  return adminSections.filter(section =>
+    section.groups.some(group =>
+      group.tools.some(tool => tool.roles.includes(role))
+    )
+  );
 }
 
 export function getVisibleAdminTools(section: AdminSection, role: string): AdminToolGroup[] {
-  return section.groups.map(group => ({ ...group, tools: group.tools.filter(tool => tool.roles.includes(role)) }))
+  return section.groups
+    .map(group => ({
+      ...group,
+      tools: group.tools.filter(tool => tool.roles.includes(role)),
+    }))
     .filter(group => group.tools.length > 0);
 }
 
 export function getRoleLabel(role: string): string {
-  const labels: Record<string,string> = { owner:"Founder", store_manager:"Store manager", finance_officer:"Finance officer", marketing_manager:"Marketing manager", order_officer:"Order officer", analyst:"Business analyst", affiliate_manager:"Affiliate manager" };
-  return labels[role] || role.replaceAll("_"," ");
+  const labels: Record<string, string> = {
+    owner: "Founder",
+    store_manager: "Store manager",
+    finance_officer: "Finance officer",
+    marketing_manager: "Marketing manager",
+    order_officer: "Order officer",
+    analyst: "Business analyst",
+    affiliate_manager: "Affiliate manager",
+  };
+  return labels[role] || role.replaceAll("_", " ");
 }
