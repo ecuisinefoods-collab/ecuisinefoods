@@ -54,6 +54,8 @@ export default function AffiliateRegistrationsPage() {
   const [notice,setNotice]=useState("");
   const [role,setRole]=useState("");
     const [activationLinks,setActivationLinks]=useState<Record<string,string>>({});
+  const [search,setSearch]=useState("");
+  const [view,setView]=useState<"pending"|"all"|"approved"|"closed"|"duplicates">("pending");
 
   const load=useCallback(async()=>{
     if(!supabase){setError("Database connection is not configured.");setLoading(false);return;}
@@ -76,6 +78,16 @@ export default function AffiliateRegistrationsPage() {
   },[]);
 
   useEffect(()=>{void load();},[load]);
+
+  const visibleItems=items.filter(item=>{
+    const term=search.trim().toLowerCase();
+    const matchesSearch=!term||[item.full_name,item.email,item.phone,item.location||"",item.id].join(" ").toLowerCase().includes(term);
+    const matchesView=view==="all"?true:view==="pending"?!item.is_duplicate&&["submitted","under_review"].includes(item.status):view==="approved"?!item.is_duplicate&&item.status==="approved":view==="closed"?!item.is_duplicate&&["rejected","withdrawn"].includes(item.status):item.is_duplicate;
+    return matchesSearch&&matchesView;
+  }).sort((a,b)=>{
+    const priority=(item:Application)=>!item.is_duplicate&&["submitted","under_review"].includes(item.status)?0:1;
+    return priority(a)-priority(b)||new Date(b.created_at).getTime()-new Date(a.created_at).getTime();
+  });
 
   function membershipFor(item:Application){
     return members.find(member=>member.application_id===item.id)
@@ -151,8 +163,21 @@ export default function AffiliateRegistrationsPage() {
         {(["submitted","under_review","approved"] as const).map(status=><article key={status} className="rounded-2xl border border-white/80 bg-white/85 p-4 shadow-lg shadow-[#183d2b]/[.04]"><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#819085]">{label(status)}</p><p className="mt-2 text-3xl font-black tabular-nums text-[#1d3d2c]">{items.filter(item=>!item.is_duplicate&&item.status===status).length}</p></article>)}
         <article className="rounded-2xl border border-amber-100 bg-amber-50/80 p-4 shadow-lg shadow-[#183d2b]/[.04]"><p className="text-[10px] font-black uppercase tracking-[.16em] text-amber-800">Duplicate flags</p><p className="mt-2 text-3xl font-black tabular-nums text-amber-900">{items.filter(item=>item.is_duplicate).length+duplicateAttempts.length}</p></article>
       </div>
+      <section className="mt-6 rounded-2xl border border-[#e2e9df] bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="text-sm font-black text-[#203b2b]">Find an application</h2><p className="mt-1 text-xs text-[#7b897d]">Pending applications appear first. Search by applicant name, email, phone, location or application ID.</p></div>
+          <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+            {([{id:"pending",label:"Pending"},{id:"all",label:"All applications"},{id:"approved",label:"Approved"},{id:"closed",label:"Closed"},{id:"duplicates",label:"Duplicates"}] as const).map(option=><button key={option.id} type="button" onClick={()=>setView(option.id)} className={"rounded-xl px-3 py-2.5 transition "+(view===option.id?"bg-[#174c35] text-white shadow-sm":"border border-[#dfe7dc] bg-[#f8faf7] text-[#526b58] hover:bg-[#edf4e9]")}>{option.label}{option.id==="pending"?" ("+items.filter(item=>!item.is_duplicate&&["submitted","under_review"].includes(item.status)).length+")":""}</button>)}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search name, email, phone or application ID…" aria-label="Search affiliate applications" className="min-w-0 flex-1 rounded-xl border border-[#dce5dc] bg-[#fbfcfa] px-4 py-3 text-sm text-[#203b2b] outline-none transition placeholder:text-[#a0aaa0] focus:border-[#5c8b67] focus:ring-2 focus:ring-[#5c8b67]/15"/>
+          <button type="button" onClick={()=>{setSearch("");setView("pending");}} className="rounded-xl border border-[#dce5dc] px-4 py-3 text-xs font-bold text-[#526b58] hover:bg-[#f5f8f2]">Reset filters</button>
+        </div>
+        <p className="mt-3 text-[11px] font-semibold text-[#7b897d]">Showing {visibleItems.length} of {items.length} applications</p>
+      </section>
       {!error&&items.length===0&&duplicateAttempts.length===0?<div className="mt-7 rounded-3xl border border-white/80 bg-white/85 px-6 py-14 text-center shadow-xl"><Users size={30} className="mx-auto text-[#93a394]"/><h2 className="mt-4 text-lg font-bold text-[#294232]">No affiliate applications yet</h2><p className="mt-2 text-sm text-[#879487]">New registrations will appear here.</p></div>:null}
-      {!error&&items.length>0?<div className="mt-7 space-y-4">{items.map(item=>{
+      {!error&&items.length>0?<div className="mt-7 space-y-4">{visibleItems.map(item=>{
         const member=item.is_duplicate?undefined:membershipFor(item);
         const active=member?.status==="active";
         const needsSetup=!item.is_duplicate&&item.status==="approved"&&!member;
@@ -183,6 +208,7 @@ export default function AffiliateRegistrationsPage() {
           {!item.responsibilities_accepted?<p className="mt-3 text-xs text-[#9b7835]">Approval is disabled until the applicant accepts the current Affiliate Responsibilities & Commitment.</p>:null}
         </article>;
       })}</div>:null}
+      {!error&&items.length>0&&visibleItems.length===0?<div className="mt-7 rounded-2xl border border-dashed border-[#d7e2d4] bg-white/80 px-6 py-12 text-center"><h2 className="text-base font-bold text-[#294232]">No matching applications</h2><p className="mt-2 text-sm text-[#879487]">Try another search term or change the application filter.</p></div>:null}
       <p className="mt-7 flex items-center gap-2 text-[10px] leading-5 text-[#93a092]"><ShieldCheck size={13}/> Application approval and rejection are owner-only. Bank details are not collected or displayed here.</p>
       {!error&&duplicateAttempts.length>0?<section className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
