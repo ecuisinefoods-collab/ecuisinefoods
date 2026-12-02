@@ -12,12 +12,80 @@ import { supabase } from "@/lib/supabase";
 import { getVisibleAdminSections } from "@/lib/admin-section-config";
 
 type AdminIdentity = { user_id: string; role: string; display_name: string | null; is_active: boolean; department?: string | null };
+
 function roleName(role: string) {
   return role === "owner" ? "Founder" : role.replaceAll("_", " ");
 }
 
 export default function AdminWorkspaceChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [identity, setIdentity] = useState<AdminIdentity | null>(null);
+  const [ready, setReady] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuSearch, setMenuSearch] = useState("");
+  const [newOrderCount, setNewOrderCount] = useState(0);
+  const [newOrderAlert, setNewOrderAlert] = useState<{ id: string; orderNumber: number } | null>(null);
+
+  const loadIdentity = useCallback(async (userId: string) => {
+    if (!supabase) { setIdentity(null); setReady(true); return; }
+    const { data } = await supabase
+      .from("admin_profiles")
+      .select("user_id,role,display_name,is_active,department")
+      .eq("user_id", userId)
+      .maybeSingle();
+    setIdentity(data?.is_active ? data as AdminIdentity : null);
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (!supabase) { if (mounted) setReady(true); return; }
+      const { data: { user } } = await supabase.auth.getUser();
+      if (mounted) {
+        if (user) await loadIdentity(user.id);
+        else { setIdentity(null); setReady(true); }
+      }
+    };
+    void load();
+    const { data: listener } = supabase?.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        setIdentity(null);
+        setReady(true);
+      } else {
+        window.setTimeout(() => { void loadIdentity(session.user.id); }, 0);
+      }
+    }) ?? { data: { subscription: { unsubscribe: () => undefined } } };
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
+  }, [loadIdentity]);
+
+  useEffect(() => {
+    const client = supabase;
+    const orderRoles = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"];
+    if (!client || !identity?.is_active || !orderRoles.includes(identity.role)) {
+      setNewOrderCount(0);
+      return;
+    }
+
+    let active = true;
+    const refreshNewOrderCount = async () => {
+      const { count, error } = await client
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "New");
+      if (active && !error) setNewOrderCount(count ?? 0);
+    };
+
+    void refreshNewOrderCount();
+    const channel = client
+      .channel(`admin-order-alerts-${identity.user_id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
+        const order = payload.new as { id?: string; order_number?: number; status?: string };
+        if (order.status === "New") {
+          setNewOrderAlert({
+            id: order.id || `new-order-${Date.now()}`,
+            orderNumber: Number(order.order_number) || 0,
+          });
         }
         void refreshNewOrderCount();
       })
