@@ -7888,6 +7888,7 @@ html:fullscreen .bfd-breadcrumb { display:none; }
 }
 .affiliate-public-light form button[type="submit"],
 .affiliate-public-light button[class~="bg-white"],
+.affiliate-public-light a[class~="bg-white"],
 .affiliate-public-light a[href="/affiliates/register"] {
   border-color:#1F4EAD!important;
   background:#1F4EAD!important;
@@ -7896,6 +7897,7 @@ html:fullscreen .bfd-breadcrumb { display:none; }
 }
 .affiliate-public-light form button[type="submit"]:hover,
 .affiliate-public-light button[class~="bg-white"]:hover,
+.affiliate-public-light a[class~="bg-white"]:hover,
 .affiliate-public-light a[href="/affiliates/register"]:hover {
   background:#173F91!important;
   color:#FFFFFF!important;
