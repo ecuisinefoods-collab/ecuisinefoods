@@ -91,11 +91,16 @@ function makeBuckets(period: PeriodKey, today: string): TrendBucket[] {
     });
   }
   if (period === "90d") {
-    const currentWeek = monday(today);
-    return Array.from({ length: 13 }, (_, index) => {
-      const key = shiftDays(currentWeek, (index - 12) * 7);
-      return { key, label: labelDate(key), start: key, end: shiftDays(key, 7), website: 0, offline: 0, affiliate: 0 };
-    }).filter(item => item.end > bounds.start && item.start < bounds.end);
+    const weeks: TrendBucket[] = [];
+    let cursor = monday(bounds.start);
+    while (cursor <= today) {
+      weeks.push({
+        key: cursor, label: labelDate(cursor), start: cursor,
+        end: shiftDays(cursor, 7), website: 0, offline: 0, affiliate: 0,
+      });
+      cursor = shiftDays(cursor, 7);
+    }
+    return weeks;
   }
   const firstMonth = bounds.start.slice(0, 7);
   const lastMonth = today.slice(0, 7);
@@ -408,12 +413,11 @@ export default function BoardFinancialDashboard() {
     const postedRows = financeRows.filter(item => item.status === "posted");
     const postedIncome = postedRows.filter(item => item.transaction_type === "income").reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const postedExpenses = postedRows.filter(item => item.transaction_type === "expense").reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    const expenseByCategory = Array.from(postedRows.filter(item => item.transaction_type === "expense").reduce((map, row) => {
+    const financeRowsInPeriod = postedRows.filter(item => isBetween(item.transaction_date, bounds.start, bounds.end));
+    const expenseByCategory = Array.from(financeRowsInPeriod.filter(item => item.transaction_type === "expense").reduce((map, row) => {
       map.set(row.category, (map.get(row.category) || 0) + Number(row.amount || 0));
       return map;
     }, new Map<string, number>()).entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 6);
-
-    const financeRowsInPeriod = postedRows.filter(item => isBetween(item.transaction_date, bounds.start, bounds.end));
     const periodIncome = financeRowsInPeriod.filter(item => item.transaction_type === "income").reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const periodExpenses = financeRowsInPeriod.filter(item => item.transaction_type === "expense").reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const dailyBuckets = buckets.map(item => ({ ...item, income: 0, expenses: 0 }));
