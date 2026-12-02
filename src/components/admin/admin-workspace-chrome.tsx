@@ -551,7 +551,8 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
               <span className="admin-order-alert-icon">
                 {importantAlert.kind === "order" ? <ShoppingBag size={18}/> :
                   importantAlert.kind === "application" ? <UserPlus size={18}/> :
-                    importantAlert.kind === "affiliate_sale" ? <ClipboardCheck size={18}/> : <Wallet size={18}/>}
+                    importantAlert.kind === "affiliate_sale" ? <ClipboardCheck size={18}/> :
+                      importantAlert.kind === "customer_review" ? <Star size={18}/> : <Wallet size={18}/>}
               </span>
               <div className="admin-order-alert-copy">
                 <strong>{importantAlert.title}</strong>
