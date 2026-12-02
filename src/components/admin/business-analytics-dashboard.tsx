@@ -301,7 +301,9 @@ export default function BusinessAnalyticsDashboard() {
     const today = dateKey(new Date());
     const buckets = bucketsFor(range, today);
     const start = buckets[0]?.start || today;
-    const end = buckets[buckets.length - 1]?.end || addDays(today, 1);
+    const lastBucketEnd = buckets[buckets.length - 1]?.end || addDays(today, 1);
+    const todayEnd = addDays(today, 1);
+    const end = lastBucketEnd < todayEnd ? lastBucketEnd : todayEnd;
 
     const ordersInRange = data.orders.filter(item => isInRange(item.created_at, start, end));
     const completedOrders = data.orders.filter(item => item.status === "Completed" && isInRange(item.completed_at || item.created_at, start, end));
@@ -352,9 +354,29 @@ export default function BusinessAnalyticsDashboard() {
     }, 0);
     const salesTotal = websiteSales + offlineSales + affiliateSalesValue;
     const salesCount = completedOrders.length + completedManual.length + affiliateInRange.length;
+    const offlineChannelColors = ["#a78bfa", "#d49aee", "#82b7ed", "#df9c83", "#c4ad79", "#81c8aa", "#b0a1d9", "#d0a2a2"];
+    const offlineChannelMap = completedManual.reduce((map, sale) => {
+      const rawChannel = sale.sales_channel?.trim() || "other";
+      const key = rawChannel.toLowerCase();
+      const existing = map.get(key) || { label: key.split("_").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" "), count: 0, value: 0 };
+      existing.count += 1;
+      existing.value += Number(sale.total_amount || 0);
+      map.set(key, existing);
+      return map;
+    }, new Map<string, { label: string; count: number; value: number }>());
+    const offlineChannelSources: SourcePerformance[] = Array.from(offlineChannelMap.entries())
+      .map(([key, item], index) => ({
+        key: "offline-" + key,
+        label: item.label,
+        count: item.count,
+        value: item.value,
+        color: offlineChannelColors[index % offlineChannelColors.length],
+      }))
+      .sort((a, b) => b.value - a.value);
+
     const sources: SourcePerformance[] = [
       { key: "website", label: "Website orders", count: completedOrders.length, value: websiteSales, color: "#6fd6a4" },
-      { key: "offline", label: "Offline sales", count: completedManual.length, value: offlineSales, color: "#a78bfa" },
+      ...offlineChannelSources,
       { key: "affiliate", label: "Verified affiliate sales", count: affiliateInRange.length, value: affiliateSalesValue, color: "#e8bd68" },
     ].filter(item => item.value > 0 || item.count > 0);
 
@@ -484,7 +506,7 @@ export default function BusinessAnalyticsDashboard() {
               <article className="biz-panel biz-panel-trend">
                 <PanelHeading eyebrow="COMMERCIAL PERFORMANCE" title="Sales performance" note="Track completed sales across the website, offline records and verified affiliate transactions." right={<span className="biz-period-chip">{rangeLabel}</span>}/>
                 <div className="biz-chart-legend">
-                  {[{ label: "Website orders", color: "#6fd6a4" }, { label: "Offline sales", color: "#a78bfa" }, { label: "Affiliate sales", color: "#e8bd68" }].map(item => <span key={item.label}><i style={{ background: item.color }}/>{item.label}</span>)}
+                  {[{ label: "Website orders", color: "#6fd6a4" }, { label: "Offline channels", color: "#a78bfa" }, { label: "Affiliate sales", color: "#e8bd68" }].map(item => <span key={item.label}><i style={{ background: item.color }}/>{item.label}</span>)}
                 </div>
                 <AreaTrendChart data={derived.trend} id="sales-trend" valueLabel="Sales value" series={[
                   { key: "website", label: "Website orders", color: "#6fd6a4", gradient: "web" },
@@ -499,7 +521,7 @@ export default function BusinessAnalyticsDashboard() {
               </article>
 
               <article className="biz-panel biz-panel-source">
-                <PanelHeading eyebrow="SALES COMPOSITION" title="Where sales come from" note="Value share by recorded sales source."/>
+                <PanelHeading eyebrow="SALES COMPOSITION" title="Where sales come from" note="Website orders, individual offline channels and verified affiliate sales."/>
                 <div className="biz-source-content">
                   <Donut segments={derived.sources.map(item => ({ label: item.label, value: item.value, color: item.color }))} total={donutTotal} centerLabel="SALES VALUE"/>
                   <div className="biz-source-legend">
