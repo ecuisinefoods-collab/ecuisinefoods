@@ -545,6 +545,11 @@ export default function AffiliatePortalPage() {
   }, []);
 
   useEffect(() => {
+    const requestedEmail = new URLSearchParams(window.location.search).get("email");
+    if (requestedEmail) setEmail(requestedEmail.trim().toLowerCase());
+  }, []);
+
+  useEffect(() => {
     if (!supabase) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
       if (event === "PASSWORD_RECOVERY") {
