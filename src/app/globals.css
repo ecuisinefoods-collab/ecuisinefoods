@@ -5919,3 +5919,100 @@ html:not([data-theme="dark"]) .ec-category-section .ec-category-word--coming .ec
 @media (prefers-reduced-motion:reduce) {
   .admin-workspace .admin-global-section-link,.admin-navigation-portal .admin-mobile-section-link { transition:none !important; }
 }
+
+/* Admin navigation refinements: contextual back navigation and true-black search fields. */
+.admin-workspace-return-bar {
+  display:flex;
+  min-height:48px;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 22px;
+  border-bottom:1px solid #202b3d;
+  background:rgba(3,8,23,.96);
+}
+.admin-workspace-return-button {
+  display:inline-flex;
+  min-height:36px;
+  flex:none;
+  align-items:center;
+  gap:8px;
+  border:1px solid #354052;
+  border-radius:10px;
+  padding:7px 12px;
+  background:#080d17;
+  color:#f3f5f8;
+  font-size:12px;
+  font-weight:750;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.admin-workspace-return-button:hover {
+  transform:translateX(-1px);
+  border-color:#9c8958;
+  background:#111a28;
+}
+.admin-workspace-return-button:focus-visible {
+  outline:2px solid #d5bd78;
+  outline-offset:2px;
+}
+.admin-workspace-return-context {
+  display:flex;
+  min-width:0;
+  align-items:center;
+  gap:7px;
+  overflow:hidden;
+  color:#9ca8b9;
+  font-size:11px;
+}
+.admin-workspace-return-context strong {
+  overflow:hidden;
+  color:#e4e9f0;
+  font-weight:700;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.admin-workspace .admin-tool-search,
+.admin-navigation-portal .admin-tool-search {
+  background:#000 !important;
+  border-color:#353535 !important;
+  color:#d5d5d5 !important;
+}
+.admin-workspace .admin-tool-search input,
+.admin-navigation-portal .admin-tool-search input {
+  background:#000 !important;
+  color:#fff !important;
+  color-scheme:dark;
+  -webkit-appearance:none;
+  appearance:none;
+  box-shadow:none !important;
+}
+.admin-workspace .admin-tool-search input::placeholder,
+.admin-navigation-portal .admin-tool-search input::placeholder {
+  color:#929292 !important;
+  opacity:1 !important;
+}
+.admin-navigation-portal .admin-tool-search {
+  background:#000 !important;
+  border-color:#353535 !important;
+}
+@media(max-width:1023px) {
+  .admin-workspace-return-bar {
+    min-height:46px;
+    padding:6px 12px;
+    gap:8px;
+  }
+  .admin-workspace-return-button {
+    min-height:38px;
+    gap:7px;
+    padding:7px 10px;
+    font-size:11px;
+  }
+  .admin-workspace-return-context {
+    gap:5px;
+    font-size:10px;
+  }
+}
+@media(max-width:420px) {
+  .admin-workspace-return-context span,
+  .admin-workspace-return-context svg { display:none; }
+}

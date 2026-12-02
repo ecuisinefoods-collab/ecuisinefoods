@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  CalendarDays, ChevronRight, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
+  ArrowLeft, CalendarDays, ChevronRight, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
   Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, Users, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -19,6 +19,9 @@ function roleName(role: string) {
 
 export default function AdminWorkspaceChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const lastAdminPathRef = useRef<string | null>(null);
+  const [previousAdminPath, setPreviousAdminPath] = useState<string | null>(null);
   const [identity, setIdentity] = useState<AdminIdentity | null>(null);
   const [ready, setReady] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -115,6 +118,12 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
   }, [newOrderAlert]);
 
   useEffect(() => {
+    const previousPath = lastAdminPathRef.current;
+    if (previousPath && previousPath !== pathname) setPreviousAdminPath(previousPath);
+    lastAdminPathRef.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
     setMobileMenuOpen(false);
     setMenuSearch("");
   }, [pathname]);
@@ -170,6 +179,25 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
     ...(identity?.role === "affiliate_manager" ? ["/admin/affiliate-manager", "/admin/activities"] : []),
   ];
   const moreIsActive = !primaryMobilePaths.some(isActive);
+  const currentToolMatch = visibleSections
+    .flatMap(section => section.groups.flatMap(group => group.tools.map(tool => ({ section, tool }))))
+    .filter(({ tool }) => pathname === tool.href || pathname.startsWith(tool.href + "/"))
+    .sort((a, b) => b.tool.href.length - a.tool.href.length)[0];
+  const parentSection = currentToolMatch?.section;
+  const showReturnNavigation = Boolean(parentSection && pathname !== parentSection.href);
+  const previousRouteLabel = previousAdminPath === "/admin"
+    ? "Admin overview"
+    : visibleSections.find(section => section.href === previousAdminPath)?.label ||
+      visibleSections
+        .flatMap(section => section.groups.flatMap(group => group.tools.map(tool => ({ section, tool }))))
+        .filter(({ tool }) => previousAdminPath && (previousAdminPath === tool.href || previousAdminPath.startsWith(tool.href + "/")))
+        .sort((a, b) => b.tool.href.length - a.tool.href.length)[0]?.tool.label;
+  const backDestination = previousAdminPath && previousAdminPath !== pathname && previousAdminPath.startsWith("/admin")
+    ? previousAdminPath
+    : parentSection?.href || "/admin";
+  const backButtonLabel = previousAdminPath && previousAdminPath !== pathname
+    ? previousRouteLabel ? `Back to ${previousRouteLabel}` : "Back"
+    : parentSection ? `Back to ${parentSection.label}` : "Back";
 
   const openMobileMenu = () => {
     setMenuSearch("");
@@ -198,9 +226,9 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 <LayoutDashboard size={16}/> Overview
               </Link>
             </div>
-            <label className="mx-3 my-3 flex items-center gap-2 rounded-xl border border-[#34383c] bg-[#17191b] px-3 py-2.5 text-[#aeb4ba]">
+            <label className="admin-tool-search mx-3 my-3 flex items-center gap-2 rounded-xl border border-[#34383c] !bg-black px-3 py-2.5 text-[#d5d5d5]">
               <Search size={15}/>
-              <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools" className="min-w-0 w-full bg-transparent text-xs text-white outline-none placeholder:text-[#7e858c]"/>
+              <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools" className="admin-tool-search-input min-w-0 w-full !bg-black text-xs !text-white outline-none placeholder:!text-[#929292]"/>
             </label>
             <nav className="admin-global-dropdown-groups admin-workspace-section-nav" aria-label="Business workspaces">
               {!query ? visibleSections.map(section => (
@@ -265,7 +293,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                               <span className="admin-more-drawer-profile-copy"><strong>{identity?.display_name || "eCuisinefoods Admin"}</strong><small>{roleName(identity?.role || "admin")} access</small></span>
                               <span className="admin-more-drawer-secure"><ShieldCheck size={13}/> Secure</span>
                             </div>
-                            <label className="admin-mobile-menu-search admin-more-drawer-search">
+                            <label className="admin-tool-search admin-mobile-menu-search admin-more-drawer-search">
                               <Search size={16}/>
                               <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Find a tool or setting…" aria-label="Search admin tools"/>
                             </label>
@@ -367,7 +395,27 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
           </nav>
         </>
       )}
-      <div className="admin-layout-content">{children}</div>
+      <div className="admin-layout-content">
+        {hasAccess && showReturnNavigation && parentSection && currentToolMatch && (
+          <div className="admin-workspace-return-bar">
+            <button
+              type="button"
+              onClick={() => router.push(backDestination)}
+              aria-label={backButtonLabel}
+              className="admin-workspace-return-button"
+            >
+              <ArrowLeft size={16} aria-hidden="true"/>
+              <span>{backButtonLabel}</span>
+            </button>
+            <div className="admin-workspace-return-context" aria-label="Current location">
+              <span>{parentSection.label}</span>
+              <ChevronRight size={13} aria-hidden="true"/>
+              <strong>{currentToolMatch.tool.label}</strong>
+            </div>
+          </div>
+        )}
+        {children}
+      </div>
       {!ready && <span className="admin-layout-auth-loading" aria-hidden="true"/>}
     </div>
   );
