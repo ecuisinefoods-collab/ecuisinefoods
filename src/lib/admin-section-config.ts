@@ -484,6 +484,20 @@ export const adminSections: AdminSection[] = [
     icon: ShieldCheck,
     groups: [
       {
+        title: "Data governance and maintenance",
+        description: "Correct accidental operational entries and manage controlled business-data maintenance.",
+        tools: [
+          {
+            label: "Data Management",
+            href: "/admin/data-management",
+            description: "Review and delete eligible mistaken orders or offline sales, inspect reset scope, and securely archive operational data before a Founder-only reset.",
+            action: "Manage business data",
+            icon: Database,
+            roles: ["owner"],
+          },
+        ],
+      },
+      {
         title: "Staff activities and tasks",
         description: "View and coordinate work assigned across the business.",
         tools: [
