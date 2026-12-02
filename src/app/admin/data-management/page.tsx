@@ -18,6 +18,7 @@ type OrderRecord = {
   total: number;
   created_at: string;
   hasAffiliateCommission: boolean;
+  hasCustomerReview: boolean;
 };
 type ManualSaleRecord = {
   id: string;
@@ -190,10 +191,11 @@ export default function DataManagementPage() {
   }
 
   const deleteOrderAllowed = (order: OrderRecord) =>
-    ["New", "Cancelled"].includes(order.status) &&
-    !order.stock_committed &&
-    order.payment_status !== "paid" &&
-    !order.hasAffiliateCommission;
+    !["Completed", "Out for delivery"].includes(order.status) &&
+    !["paid", "refunded"].includes(order.payment_status) &&
+    !(order.status === "Cancelled" && order.stock_committed) &&
+    !order.hasAffiliateCommission &&
+    !order.hasCustomerReview;
 
   const deleteSaleAllowed = (sale: ManualSaleRecord) =>
     ["draft", "pending_approval"].includes(sale.status) && !sale.hasRelatedActivity;
@@ -251,11 +253,11 @@ export default function DataManagementPage() {
                     const allowed = deleteOrderAllowed(order);
                     return <tr key={order.id}>
                       <td className="py-3 pr-4 font-bold text-[#243b2b]">#{order.order_number}</td>
-                      <td className="py-3 pr-4"><span className="font-semibold text-[#314c37]">{order.customer_name}</span><span className="mt-1 block text-[10px] text-[#7a897b]">{order.stock_committed ? "Stock committed" : "No stock committed"}</span></td>
+                      <td className="py-3 pr-4"><span className="font-semibold text-[#314c37]">{order.customer_name}</span><span className="mt-1 block text-[10px] text-[#7a897b]">{order.hasCustomerReview ? "Customer review linked" : order.stock_committed ? "Stock will be restored first" : "No stock committed"}</span></td>
                       <td className="py-3 pr-4 text-[#697a6c]">{new Date(order.created_at).toLocaleDateString("en-NG")}</td>
                       <td className="py-3 pr-4"><span className="font-semibold text-[#364f3b]">{order.status}</span><span className="mt-1 block text-[10px] capitalize text-[#7a897b]">{order.payment_status.replaceAll("_", " ")}</span></td>
                       <td className="py-3 pr-4 text-right font-semibold text-[#243b2b]">{money(order.total)}</td>
-                      <td className="py-3 text-right">{allowed ? <button disabled={busyId === order.id} onClick={() => void deleteRecord("order", order)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[10px] font-bold text-red-700 disabled:opacity-50"><Trash2 size={13} />{busyId === order.id ? "Deleting…" : "Delete"}</button> : <span className="inline-block max-w-[160px] text-[10px] text-[#8a9389]">Protected: linked fulfilment, payment or commission activity</span>}</td>
+                      <td className="py-3 text-right">{allowed ? <button disabled={busyId === order.id} onClick={() => void deleteRecord("order", order)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[10px] font-bold text-red-700 disabled:opacity-50"><Trash2 size={13} />{busyId === order.id ? "Deleting…" : "Delete"}</button> : <span className="inline-block max-w-[160px] text-[10px] text-[#8a9389]">Protected: completed, paid, reviewed or linked commission activity</span>}</td>
                     </tr>;
                   })}
                 </tbody>
