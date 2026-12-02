@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpen, Boxes, Bot, CalendarDays, ClipboardList, CreditCard,
-  Database, Factory, Handshake, Image as ImageIcon, LayoutDashboard, MapPin,
+  Database, Factory, Handshake, Image as ImageIcon, LayoutDashboard, MapPin, PanelsTopLeft,
   Megaphone, MessageSquare, Package, Receipt, Settings, ShieldCheck, ShoppingBag,
   Store, TicketPercent, TrendingUp, Trophy, Truck, Users, Wallet, type LucideIcon,
 } from "lucide-react";
@@ -133,32 +133,18 @@ export const adminSections: AdminSection[] = [
     slug: "products-supply",
     href: "/admin/sections/products-supply",
     label: "Products & Supply",
-    shortDescription: "Product catalogue, stock, suppliers and production",
-    description: "Manage the products customers can buy and the supply process behind them—from product details and stock levels to supplier purchases and production batches.",
+    shortDescription: "Inventory, suppliers, procurement and production",
+    description: "Manage product availability and the supply operations behind the business—from stock control and supplier purchases to production batches and finished output.",
     icon: Boxes,
     groups: [
       {
-        title: "Product catalogue",
-        description: "Maintain the product information and pack sizes displayed in the online store.",
-        tools: [
-          {
-            label: "Products and pack sizes",
-            href: "/admin/products",
-            description: "Create and update product listings, product variants, pack sizes, prices and availability.",
-            action: "Manage products",
-            icon: Package,
-            roles: ["owner", "store_manager"],
-          },
-        ],
-      },
-      {
         title: "Inventory management",
-        description: "Monitor available stock and keep a clear record of stock changes.",
+        description: "Monitor available product stock and keep an accurate record of stock changes.",
         tools: [
           {
             label: "Stock levels and movements",
             href: "/admin/inventory",
-            description: "Review current stock, record permitted adjustments and trace stock movement history.",
+            description: "Review current inventory, record permitted stock adjustments and trace product movements.",
             action: "Manage inventory",
             icon: Boxes,
             roles: ["owner", "store_manager", "analyst"],
@@ -167,12 +153,12 @@ export const adminSections: AdminSection[] = [
       },
       {
         title: "Suppliers and procurement",
-        description: "Keep supplier information and purchasing activity organised.",
+        description: "Maintain supplier information and record purchases of ingredients, packaging and other supplies.",
         tools: [
           {
             label: "Suppliers and purchases",
             href: "/admin/procurement",
-            description: "Maintain supplier records and record purchases of ingredients, packaging and other business supplies.",
+            description: "Manage supplier records, purchasing activity, received supplies and supplier balances.",
             action: "Manage procurement",
             icon: ShoppingBag,
             roles: ["owner", "store_manager", "finance_officer", "analyst"],
@@ -181,12 +167,12 @@ export const adminSections: AdminSection[] = [
       },
       {
         title: "Production management",
-        description: "Record how products are produced and what each production batch yields.",
+        description: "Record production activity, material usage and finished batch output.",
         tools: [
           {
             label: "Production batches",
             href: "/admin/production",
-            description: "Create and review production batch records, material usage and finished output.",
+            description: "Create and review production batch records, material usage, yield and finished output.",
             action: "Manage production",
             icon: Factory,
             roles: ["owner", "store_manager", "analyst"],
@@ -196,68 +182,98 @@ export const adminSections: AdminSection[] = [
     ],
   },
   {
-    slug: "growth-brand",
-    href: "/admin/sections/growth-brand",
-    label: "Growth & Brand",
-    shortDescription: "Website content, marketing and customer relationships",
-    description: "Manage the way customers experience the brand—from the online storefront and brand information to promotions, customer feedback and partnership enquiries.",
-    icon: Megaphone,
+    slug: "content-studio",
+    href: "/admin/sections/content-studio",
+    label: "Content Studio",
+    shortDescription: "Website content, product listings, media and campaigns",
+    description: "Create and maintain the content customers see across the eCuisinefoods website—from product information and brand pages to website media, promotions and customer offers.",
+    icon: PanelsTopLeft,
     groups: [
       {
-        title: "Website and brand content",
-        description: "Keep the online storefront and official brand information accurate and current.",
+        title: "Website pages and brand content",
+        description: "Manage the main website messaging and the information customers use to understand the brand.",
         tools: [
           {
-            label: "Storefront content",
+            label: "Storefront content editor",
             href: "/admin/storefront",
-            description: "Edit the main content and presentation of the online storefront.",
-            action: "Edit storefront",
+            description: "Update homepage wording, announcements, website content fields and social media links.",
+            action: "Manage storefront content",
             icon: LayoutDashboard,
             roles: ["owner", "store_manager"],
           },
           {
-            label: "Media library",
-            href: "/admin/storefront/media",
-            description: "Organise and manage images and other media used on the website.",
-            action: "Open media library",
-            icon: ImageIcon,
-            roles: ["owner", "store_manager", "marketing_manager"],
-          },
-          {
-            label: "Brand story",
+            label: "Our Story page editor",
             href: "/admin/story",
-            description: "Edit the brand story and the related information shown to customers.",
-            action: "Edit brand story",
+            description: "Manage the public Our Story page, approved brand information, team details and page imagery.",
+            action: "Manage Our Story",
             icon: BookOpen,
             roles: ["owner", "store_manager"],
           },
         ],
       },
       {
-        title: "Marketing and promotions",
-        description: "Manage promotional messages and customer offers.",
+        title: "Website media and creative assets",
+        description: "Manage the images and videos displayed across the homepage and Shop experience.",
         tools: [
           {
-            label: "Promotions and banners",
-            href: "/admin/promotions",
-            description: "Create and manage promotional campaigns and banners shown across the store.",
-            action: "Manage promotions",
-            icon: Megaphone,
-            roles: ["owner", "marketing_manager"],
-          },
-          {
-            label: "Discount codes and offers",
-            href: "/admin/coupons",
-            description: "Create and manage coupon codes, discounts and customer offers.",
-            action: "Manage offers",
-            icon: TicketPercent,
+            label: "Website media library",
+            href: "/admin/storefront/media",
+            description: "Upload and organise homepage videos, mobile fallback imagery and Shop gallery images.",
+            action: "Manage website media",
+            icon: ImageIcon,
             roles: ["owner", "marketing_manager"],
           },
         ],
       },
       {
-        title: "Customer and business relationships",
-        description: "Review feedback from customers and enquiries from potential partners.",
+        title: "Product catalogue and listings",
+        description: "Manage the product information and catalogue details presented to customers.",
+        tools: [
+          {
+            label: "Product catalogue editor",
+            href: "/admin/products",
+            description: "Create and update product names, descriptions, images, categories, pack sizes, prices and product availability.",
+            action: "Manage product catalogue",
+            icon: Package,
+            roles: ["owner", "store_manager"],
+          },
+        ],
+      },
+      {
+        title: "Promotions and customer offers",
+        description: "Create and manage the promotional content and discount offers presented to customers.",
+        tools: [
+          {
+            label: "Promotions and banners",
+            href: "/admin/promotions",
+            description: "Create, update, schedule and arrange promotional banners and campaign slides displayed on the website.",
+            action: "Manage promotions",
+            icon: Megaphone,
+            roles: ["owner", "marketing_manager"],
+          },
+          {
+            label: "Coupons and offers",
+            href: "/admin/coupons",
+            description: "Create and update discount codes, offer rules, validity periods and customer eligibility.",
+            action: "Manage coupons and offers",
+            icon: TicketPercent,
+            roles: ["owner", "marketing_manager"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "growth-brand",
+    href: "/admin/sections/growth-brand",
+    label: "Growth & Brand",
+    shortDescription: "Customer feedback and business relationships",
+    description: "Manage customer feedback and incoming partnership opportunities that support trust, customer relationships and brand growth.",
+    icon: Megaphone,
+    groups: [
+      {
+        title: "Customer and partner relationships",
+        description: "Review customer feedback and respond to enquiries from potential business partners.",
         tools: [
           {
             label: "Customer reviews",

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays, ChevronRight, ClipboardList, Ellipsis, LayoutDashboard, LogOut,
-  Megaphone, Menu, Package, Receipt, Search, ShieldCheck, ShoppingBag, Users, Wallet, X,
+  Menu, PanelsTopLeft, Receipt, Search, ShieldCheck, ShoppingBag, Users, Wallet, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getVisibleAdminSections } from "@/lib/admin-section-config";
@@ -147,18 +147,26 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
       .map(tool => ({ ...tool, sectionLabel: section.label })))
   ) : [];
   const canViewOrders = ["owner", "store_manager", "order_officer", "finance_officer", "analyst"].includes(identity?.role || "");
-  const canManageProducts = ["owner", "store_manager"].includes(identity?.role || "");
   const canViewFinance = ["owner", "finance_officer", "analyst"].includes(identity?.role || "");
+  const canViewContentStudio = visibleSections.some(section => section.slug === "content-studio");
+  const contentStudioToolPaths = [
+    "/admin/products",
+    "/admin/storefront",
+    "/admin/storefront/media",
+    "/admin/story",
+    "/admin/promotions",
+    "/admin/coupons",
+  ];
   const isActive = (href: string) => href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(href + "/");
+  const isContentStudioActive = isActive("/admin/sections/content-studio") || contentStudioToolPaths.some(isActive);
   const primaryMobilePaths = [
     "/admin",
     ...(canViewOrders ? ["/admin/orders"] : []),
-    ...(canManageProducts ? ["/admin/products"] : []),
+    ...(canViewContentStudio ? ["/admin/sections/content-studio", ...contentStudioToolPaths] : []),
     ...(canViewFinance && identity?.role !== "owner" ? ["/admin/finance"] : []),
     ...(identity?.role === "order_officer" ? ["/admin/manual-sales"] : []),
-    ...(identity?.role === "marketing_manager" ? ["/admin/promotions"] : []),
     ...(identity?.role === "affiliate_manager" ? ["/admin/affiliate-manager", "/admin/activities"] : []),
   ];
   const moreIsActive = !primaryMobilePaths.some(isActive);
@@ -338,8 +346,8 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                   </span>
                   <span>Orders</span>
                 </Link>}
-                {canManageProducts && <Link href="/admin/products" className={isActive("/admin/products") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isActive("/admin/products") ? "page" : undefined}>
-                  <Package size={19}/><span>Products</span>
+                {canViewContentStudio && <Link href="/admin/sections/content-studio" className={isContentStudioActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-current={isContentStudioActive ? "page" : undefined}>
+                  <PanelsTopLeft size={19}/><span>Content</span>
                 </Link>}
             <button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
               <Ellipsis size={19}/><span>More</span>
@@ -350,9 +358,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
                 {identity?.role === "order_officer" && <Link href="/admin/manual-sales" className={isActive("/admin/manual-sales") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"}>
                   <Receipt size={19}/><span>Sales</span>
                 </Link>}
-                {identity?.role === "marketing_manager" && <Link href="/admin/promotions" className={isActive("/admin/promotions") ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"}>
-                  <Megaphone size={19}/><span>Growth</span>
-                </Link>}
+
               </>
             )}
             {identity?.role === "affiliate_manager" && (<button type="button" className={mobileMenuOpen || moreIsActive ? "admin-mobile-bottom-item is-active" : "admin-mobile-bottom-item"} aria-expanded={mobileMenuOpen} aria-controls="admin-mobile-navigation-drawer" onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : openMobileMenu()}>
