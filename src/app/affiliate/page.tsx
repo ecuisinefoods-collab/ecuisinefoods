@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  Award, BookOpen, CheckCircle2, ClipboardList, Copy, Crown, LayoutDashboard, Link2, LoaderCircle, LogOut,
-  MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Save, Send, Settings, ShieldCheck, Sparkles, Target,
-  TrendingUp, Users, Wallet, Clock3, Info, Trophy, X,
+  BookOpen, CheckCircle2, ClipboardList, Copy, LayoutDashboard, Link2, LoaderCircle, LogOut,
+  MessageCircle, Instagram, Facebook, ExternalLink, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet,
+  Clock3, Info, Trophy, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -216,26 +216,6 @@ export default function AffiliatePortalPage() {
   const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
   const ownMonthlyRow = monthlyLeaderboard.find(row => row.affiliate_code === member?.affiliate_code);
   const monthlyLeader = monthlyLeaderboard.find(row => Number(row.points_total) > 0) || null;
-  const monthlyScore = Number(ownMonthlyRow?.points_total || 0);
-  const monthlyPosition = ownMonthlyRow?.rank_position ?? null;
-  const nextRankAffiliate = monthlyPosition && monthlyPosition > 1
-    ? monthlyLeaderboard.find(row => Number(row.rank_position) === monthlyPosition - 1) || null
-    : null;
-  const pointsToNextRank = nextRankAffiliate
-    ? Math.max(0, Number(nextRankAffiliate.points_total) - monthlyScore + 1)
-    : null;
-  const nextRankTarget = nextRankAffiliate ? Number(nextRankAffiliate.points_total) + 1 : 0;
-  const rankProgressPercent = nextRankAffiliate
-    ? Math.min(100, Math.round((monthlyScore / Math.max(nextRankTarget, 1)) * 100))
-    : monthlyPosition === 1 ? 100 : 0;
-  const monthlyStandingLabel = monthlyPosition === 1
-    ? "Monthly leader"
-    : monthlyPosition && monthlyPosition <= 3
-      ? "Podium position"
-      : monthlyPosition && monthlyPosition <= 10
-        ? "Top 10 contender"
-        : monthlyScore > 0 ? "On the leaderboard" : "Ready to climb";
-  const affiliateFirstName = profileName.trim().split(/\s+/)[0] || "there";
   const competitionCountdownLabel = competitionClock.closed
     ? "Closed for this month"
     : `${competitionClock.days}d ${competitionClock.hours}h ${competitionClock.minutes}m`;
@@ -784,7 +764,7 @@ export default function AffiliatePortalPage() {
 
   if (recoveryMode) {
     return (
-      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
+      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-8">
           <header className="text-center"><p className="text-[10px] font-black uppercase tracking-[.2em]">Our Affiliate Program</p><p className="mt-1 text-[8px] uppercase tracking-[.18em] text-[#888]">Account security</p></header>
           <h1 className="mt-6 text-center text-xl font-black">Create a new password</h1>
@@ -805,7 +785,7 @@ export default function AffiliatePortalPage() {
   }
 
   if (loading) {
-    return <main className="affiliate-public-light affiliate-loading-page grid min-h-screen place-items-center text-sm font-semibold"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
+    return <main className="affiliate-loading-page grid min-h-screen place-items-center bg-black text-sm font-semibold text-white"><LoaderCircle className="mr-2 animate-spin"/>Loading affiliate portal…</main>;
   }
 
   if (applicant) {
@@ -817,7 +797,7 @@ export default function AffiliatePortalPage() {
           ? "Application withdrawn"
           : "Awaiting approval";
     return (
-      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
+      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-7">
           <header className="text-center">
             <p className="text-[15px] font-black tracking-tight text-white">eCuisine Foods</p>
@@ -847,7 +827,7 @@ export default function AffiliatePortalPage() {
 
   if (!member) {
     return (
-      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
+      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 shadow-2xl sm:p-8">
           <header className="text-center">
             <p className="text-[15px] font-black tracking-tight text-white sm:text-lg">eCuisine Foods</p>
@@ -882,7 +862,7 @@ export default function AffiliatePortalPage() {
 
   if (member.status !== "active") {
     return (
-      <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
+      <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-7">
           <header className="text-center">
             <p className="text-[10px] font-black uppercase tracking-[.2em] text-white">Our Affiliate Program</p>
@@ -949,7 +929,7 @@ export default function AffiliatePortalPage() {
 
   if (affiliateMaintenance.enabled) {
     return (
-      <main className="affiliate-public-light grid min-h-screen place-items-center px-4 py-10">
+      <main className="grid min-h-screen place-items-center bg-[#080909] px-4 py-10 text-white">
         <section className="w-full max-w-lg rounded-3xl border border-[#343434] bg-[#111313] p-6 text-center shadow-2xl sm:p-9">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-[#65552f] bg-[#211c10] text-[#e1c879]">
             <Settings size={25}/>
@@ -979,8 +959,8 @@ export default function AffiliatePortalPage() {
     "Follow programme guidance, campaign instructions and updates throughout your membership.",
   ];
   return (
-    <main className="affiliate-portal-shell affiliate-member-light min-h-screen pb-12">
-      <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+    <main className="affiliate-portal-shell min-h-screen bg-[#050505] pb-10 text-white">
+      <div className="mx-auto w-full max-w-5xl px-3 py-3 sm:px-6 sm:py-5">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[#292929] pb-3">
           <div aria-hidden="true" />
           <div className="text-center">
@@ -998,7 +978,7 @@ export default function AffiliatePortalPage() {
         </header>
 
         {activeSection === "overview" && (
-          <section className="affiliate-workspace-nav mt-3 flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[#343434] bg-[#080808] px-2 py-2 shadow-[0_8px_24px_rgba(0,0,0,.2)] sm:px-3" aria-label="Affiliate workspace navigation">
+          <section className="mt-3 flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-[#343434] bg-[#080808] px-2 py-2 shadow-[0_8px_24px_rgba(0,0,0,.2)] sm:px-3" aria-label="Affiliate workspace navigation">
             <div className="hidden shrink-0 items-center gap-1.5 border-r border-[#303030] pr-3 text-[9px] font-black uppercase tracking-[.14em] text-[#c6a969] lg:flex">
               <LayoutDashboard size={13}/> Workspace
             </div>
@@ -1024,41 +1004,16 @@ export default function AffiliatePortalPage() {
         {notice && <p role="status" className="mt-3 rounded-xl border border-[#315a3d] bg-[#0b170e] px-3 py-2.5 text-[11px] leading-5 text-[#d5f0da]">{notice}</p>}
 
         {activeSection === "overview" && (
-          <section className="mt-5">
-            <div className="affiliate-welcome-hero">
-              <div className="affiliate-welcome-copy">
-                <span className="affiliate-welcome-kicker"><Sparkles size={13}/> YOUR eCUISINE AFFILIATE JOURNEY</span>
-                <h1>Welcome back, {affiliateFirstName}!</h1>
-                <p>Every verified sale, successful referral and approved community activity helps you climb. Keep your momentum going.</p>
-                <div className="affiliate-welcome-tags">
-                  <span><Award size={13}/> {label(member.level)} level</span>
-                  <span><ShieldCheck size={13}/> Active member</span>
-                  <span>Code · {member.affiliate_code}</span>
-                </div>
-              </div>
-              <div className="affiliate-welcome-score">
-                <div className="affiliate-welcome-score-main">
-                  <span>YOUR MONTHLY POINTS</span>
-                  <strong>{monthlyScore}</strong>
-                  <small>verified points · {monthLabel()}</small>
-                </div>
-                <div className="affiliate-welcome-rank">
-                  <span>YOUR POSITION</span>
-                  <strong>{monthlyPosition ? "#" + monthlyPosition : "—"}</strong>
-                  <small>{monthlyStandingLabel}</small>
-                </div>
-              </div>
-            </div>
-            <div className="affiliate-overview-heading">
+          <section className="mt-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p>THE MONTHLY CHALLENGE</p>
-                <h2>Make your next move</h2>
-                <span>{leaderboardSubtitle} · Standings are ranked by verified points.</span>
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#b69b61]">Affiliate programme</p>
+                <h1 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">Affiliate leaderboard</h1>
+                <p className="mt-1 text-[10px] text-[#999]">{leaderboardSubtitle} · Ranked by verified points.</p>
               </div>
-              <span className="affiliate-live-pill"><i/> LIVE STANDINGS</span>
             </div>
 
-            <section className="affiliate-competition-card mt-4 overflow-hidden rounded-2xl border p-4 sm:p-5" aria-label="Monthly competition tracker">
+            <section className="mt-4 overflow-hidden rounded-2xl border border-[#705a32] bg-[radial-gradient(circle_at_top_right,_rgba(190,158,91,.2),_transparent_50%),#0c0c0c] p-4 shadow-[0_16px_50px_rgba(0,0,0,.3)] sm:p-5" aria-label="Monthly competition tracker">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.18em] text-[#dfc27f]"><Trophy size={13}/> {monthLabel()} · Monthly competition</p>
@@ -1068,7 +1023,7 @@ export default function AffiliatePortalPage() {
                 <span className="rounded-full border border-[#5b4b2d] bg-[#17130c] px-3 py-1.5 text-[8px] font-black uppercase tracking-wide text-[#e0c783]">Live monthly tracker</span>
               </div>
 
-              <div className="affiliate-countdown-panel mt-4 rounded-xl border p-3.5">
+              <div className="mt-4 rounded-xl border border-[#4b402b] bg-[#080808] p-3.5">
                 {competitionClock.closed ? (
                   <div className="flex items-center gap-2 text-sm font-black text-[#e4c77f]"><Clock3 size={17}/> Competition closed for this month</div>
                 ) : (
@@ -1083,7 +1038,7 @@ export default function AffiliatePortalPage() {
                         { value: competitionClock.hours, unit: "Hours" },
                         { value: competitionClock.minutes, unit: "Minutes" },
                       ].map(item => (
-                        <div key={item.unit} className="affiliate-countdown-digit rounded-lg border px-2 py-3 text-center">
+                        <div key={item.unit} className="rounded-lg border border-[#403724] bg-[#13110c] px-2 py-3 text-center">
                           <p className="text-2xl font-black tabular-nums leading-none text-[#e6ca84] sm:text-3xl">{String(item.value).padStart(2,"0")}</p>
                           <p className="mt-1.5 text-[8px] font-bold uppercase tracking-[.14em] text-[#a89a77]">{item.unit}</p>
                         </div>
@@ -1094,7 +1049,7 @@ export default function AffiliatePortalPage() {
               </div>
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <div className="affiliate-competition-stat flex min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3">
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
                   <div className="min-w-0">
                     <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Current leader</p>
                     <p className="mt-1 truncate text-sm font-black text-white">{monthlyLeader?.display_name || "No points recorded yet"}</p>
@@ -1104,7 +1059,7 @@ export default function AffiliatePortalPage() {
                     <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Total points</p>
                   </div>
                 </div>
-                <div className="affiliate-competition-stat flex min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3">
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
                   <div className="min-w-0">
                     <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Your monthly position</p>
                     <p className="mt-1 text-sm font-black text-white">{ownMonthlyRow ? "Rank " + ownMonthlyRow.rank_position : "Not ranked yet"}</p>
@@ -1113,64 +1068,24 @@ export default function AffiliatePortalPage() {
                 </div>
               </div>
 
-              <div className="affiliate-rank-up-card mt-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="affiliate-rank-up-kicker"><TrendingUp size={12}/> YOUR NEXT RANK-UP</span>
-                    <strong>{monthlyPosition === 1 ? "You’re leading the board!" : nextRankAffiliate ? "Rank #" + (monthlyPosition! - 1) + " is within reach" : "Your first points start your climb"}</strong>
-                    <p>{monthlyPosition === 1
-                      ? "Keep earning verified points to hold the number-one position."
-                      : nextRankAffiliate
-                        ? pointsToNextRank + " more " + (pointsToNextRank === 1 ? "point" : "points") + " to move ahead of " + nextRankAffiliate.display_name + "."
-                        : "Complete an eligible activity and have it verified to appear on the monthly standings."}</p>
-                  </div>
-                  <span className="affiliate-rank-up-icon">{monthlyPosition === 1 ? <Crown size={19}/> : <Target size={19}/>}</span>
-                </div>
-                <div className="affiliate-rank-progress-track" role="progressbar" aria-label="Progress toward next monthly rank" aria-valuemin={0} aria-valuemax={100} aria-valuenow={rankProgressPercent}>
-                  <span style={{ width: rankProgressPercent + "%" }}/>
-                </div>
-                <div className="affiliate-rank-progress-meta">
-                  <span>{monthlyPosition === 1 ? "Top position secured for now" : nextRankAffiliate ? rankProgressPercent + "% of the points needed to pass the next affiliate" : "Your journey starts with your first verified point"}</span>
-                  {nextRankAffiliate && <b>{pointsToNextRank} pts to go</b>}
-                </div>
-                {ownMonthlyRow && (
-                  <div className="affiliate-points-breakdown">
-                    {[
-                      { label: "Sales", value: ownMonthlyRow.sale_points, tone: "green" },
-                      { label: "Social", value: ownMonthlyRow.social_points, tone: "purple" },
-                      { label: "WhatsApp", value: ownMonthlyRow.whatsapp_points, tone: "gold" },
-                      { label: "Community", value: ownMonthlyRow.community_points, tone: "blue" },
-                      { label: "Referrals", value: ownMonthlyRow.referral_points, tone: "rose" },
-                    ].map(item => (
-                      <div key={item.label} className={"affiliate-points-chip " + item.tone}>
-                        <span>{item.label}</span><strong>{Number(item.value || 0)}</strong>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#e7d4a2] px-3 py-2 text-[10px] font-black text-[#17130a] transition hover:bg-[#f0dfb2]">View monthly standings</button>
                 <button type="button" onClick={() => setPointsGuideOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#50452f] px-3 py-2 text-[10px] font-bold text-[#e4d4ae] transition hover:bg-white/[.04]"><Info size={12}/> How monthly points work</button>
               </div>
             </section>
 
-            <div className="affiliate-member-stats mt-3 grid grid-cols-3 gap-2">
-              <article className="min-w-0 rounded-xl border p-3">
-                <p>MEMBERSHIP LEVEL</p>
-                <strong>{label(member.level)}</strong>
-                <small>Your current programme level</small>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
+                <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Your rank</p>
+                <p className="mt-1 text-xl font-black text-white">{ownLeaderboardRow ? "#" + ownLeaderboardRow.rank_position : "—"}</p>
               </article>
-              <article className="min-w-0 rounded-xl border p-3">
-                <p>APPROVED SALES</p>
-                <strong>{approvedSales}</strong>
-                <small>Verified reseller submissions</small>
+              <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
+                <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Your points</p>
+                <p className="mt-1 text-xl font-black text-[#e1c477]">{ownLeaderboardRow?.points_total ?? 0}</p>
               </article>
-              <article className="min-w-0 rounded-xl border p-3">
-                <p>REFERRED AFFILIATES</p>
-                <strong>{recruitmentReferralCount}</strong>
-                <small>Approved and activated</small>
+              <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
+                <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Sales awaiting review</p>
+                <p className="mt-1 text-xl font-black text-white">{pendingSales}</p>
               </article>
             </div>
 
@@ -1184,7 +1099,7 @@ export default function AffiliatePortalPage() {
               <span className="text-[9px] font-bold text-[#999]">{leaderboard.length} affiliates</span>
             </div>
 
-            <div className="affiliate-leaderboard-switch mt-3 grid grid-cols-3 gap-1.5 rounded-xl border p-1">
+            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl border border-[#303030] bg-[#080808] p-1">
               <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition " + (leaderboardView === "monthly" ? "bg-[#e7d4a2] text-[#17130a]" : "bg-transparent text-[#bdbdbd] hover:bg-[#171717]")}>Monthly</button>
               <button type="button" onClick={() => { setLeaderboardView("quarterly"); void loadLeaderboardView("quarterly", benchmarkPeriod); }} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition " + (leaderboardView === "quarterly" ? "bg-[#e7d4a2] text-[#17130a]" : "bg-transparent text-[#bdbdbd] hover:bg-[#171717]")}>Quarterly</button>
               <button type="button" onClick={() => { setLeaderboardView("all_time"); void loadLeaderboardView("all_time", benchmarkPeriod); }} className={"min-h-10 rounded-lg px-2 text-[9px] font-black transition " + (leaderboardView === "all_time" ? "bg-[#e7d4a2] text-[#17130a]" : "bg-transparent text-[#bdbdbd] hover:bg-[#171717]")}>All-time</button>
@@ -1193,7 +1108,7 @@ export default function AffiliatePortalPage() {
             {leaderboardLoading ? (
               <div className="mt-3 flex min-h-28 items-center justify-center gap-2 rounded-xl border border-[#303030] bg-[#090909] text-[10px] text-[#999]"><LoaderCircle size={14} className="animate-spin"/>Loading standings…</div>
             ) : leaderboard.length ? (
-              <div className="affiliate-leaderboard-table mt-3 overflow-hidden rounded-xl border">
+              <div className="mt-3 overflow-hidden rounded-xl border border-[#343434] bg-[#090909]">
                 <div className="overflow-x-auto">
                   <table className="w-full table-fixed border-collapse text-left">
                     <thead className="bg-[#171717]">
@@ -1239,7 +1154,7 @@ export default function AffiliatePortalPage() {
 
         {pointsGuideOpen && (
           <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-3 backdrop-blur-sm sm:items-center sm:p-5">
-            <section role="dialog" aria-modal="true" aria-labelledby="monthly-points-title" className="affiliate-points-modal max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border p-4 shadow-2xl sm:p-6">
+            <section role="dialog" aria-modal="true" aria-labelledby="monthly-points-title" className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#5b4b2d] bg-[#101010] p-4 text-white shadow-2xl sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#d4b975]">Monthly scoring guide</p>
@@ -1379,7 +1294,7 @@ export default function AffiliatePortalPage() {
             <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#b69b61]">Customer sales</p>
             <h1 className="mt-1 text-lg font-black text-white">Your customer sales link</h1>
             <p className="mt-1 text-[10px] leading-5 text-[#999]">Share this customer sales link with people who may want to order. An attributed order is automatically recorded as your sale when our team marks its status Completed in the order management dashboard. Points are based on pack size: 1kg earns 3 points and 500g earns 1.5 points. Customer purchases do not count as affiliate recruitment referrals.</p>
-            <div className="affiliate-referral-metrics mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-2">
               {[{label:"Clicks",value:referralSummary?.referral_clicks ?? 0},{label:"Customers",value:referralSummary?.attributed_customers ?? 0},{label:"Orders",value:referralSummary?.attributed_orders ?? 0}].map(item=><article key={item.label} className="min-w-0 rounded-lg border border-[#303030] bg-[#0c0c0c] p-2.5 text-center"><p className="text-[8px] font-bold uppercase text-[#888]">{item.label}</p><p className="mt-1 text-lg font-black text-white">{item.value}</p></article>)}
             </div>
             <div className="mt-3 rounded-xl border border-[#343434] bg-[#0b0b0b] p-3">
