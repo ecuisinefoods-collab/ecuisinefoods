@@ -7952,3 +7952,30 @@ html:fullscreen .bfd-breadcrumb { display:none; }
   background:#EDF3FF!important;
   color:#1F4EAD!important;
 }
+
+
+/* AFFILIATE PAGE CANVAS — force the full viewport to white, with no dark or tinted background. */
+html:has(.affiliate-member-light),
+body:has(.affiliate-member-light),
+html:has(.affiliate-public-light),
+body:has(.affiliate-public-light) {
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+}
+.affiliate-member-light,
+.affiliate-public-light,
+.affiliate-loading-page {
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  background-image:none!important;
+}
+.affiliate-member-light::before,
+.affiliate-member-light::after,
+.affiliate-public-light::before,
+.affiliate-public-light::after {
+  background:none!important;
+  background-image:none!important;
+}
+.affiliate-public-light > section {
+  background:#FFFFFF!important;
+}
