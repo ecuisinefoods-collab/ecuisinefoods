@@ -23,7 +23,7 @@ export default function AffiliateForgotPasswordPage() {
     setSent(true);
   }
 
-  return <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
+  return <main className="affiliate-public-light grid min-h-screen place-items-center px-3 py-6">
     <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-8">
       <header className="text-center">
         <p className="text-[10px] font-black uppercase tracking-[.2em]">Our Affiliate Program</p>
