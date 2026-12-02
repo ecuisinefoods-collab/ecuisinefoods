@@ -32,12 +32,22 @@ type Membership = {
   affiliate_code: string;
   status: "active" | "onboarding" | "inactive" | "suspended" | "exited";
 };
+type DuplicateAttempt = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  location: string | null;
+  duplicate_of: string;
+  created_at: string;
+};
 const reviewStatuses: Exclude<ApplicationStatus, "approved">[] = ["submitted","under_review","rejected","withdrawn"];
 const label = (value:string) => value.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 
 export default function AffiliateRegistrationsPage() {
   const [items,setItems]=useState<Application[]>([]);
   const [members,setMembers]=useState<Membership[]>([]);
+  const [duplicateAttempts,setDuplicateAttempts]=useState<DuplicateAttempt[]>([]);
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState("");
   const [error,setError]=useState("");
@@ -52,13 +62,15 @@ export default function AffiliateRegistrationsPage() {
     const {data:profile,error:profileError}=await supabase.from("admin_profiles").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
     if(profileError||!profile?.is_active||profile.role!=="owner"){setError("Only the account owner can review affiliate programme registrations.");setLoading(false);return;}
     setRole(profile.role);
-    const [applications,memberships]=await Promise.all([
+    const [applications,memberships,duplicateAttemptRows]=await Promise.all([
       supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verification_method,is_duplicate,duplicate_of,duplicate_detected_at").order("created_at",{ascending:false}).limit(250),
-      supabase.from("affiliate_program_members").select("application_id,user_id,affiliate_code,status")
+      supabase.from("affiliate_program_members").select("application_id,user_id,affiliate_code,status"),
+      supabase.from("affiliate_program_duplicate_application_attempts").select("id,full_name,email,phone,location,duplicate_of,created_at").order("created_at",{ascending:false}).limit(250)
     ]);
-    if(applications.error||memberships.error){setError(applications.error?.message||memberships.error?.message||"Affiliate applications could not be loaded.");setLoading(false);return;}
+    if(applications.error||memberships.error||duplicateAttemptRows.error){setError(applications.error?.message||memberships.error?.message||duplicateAttemptRows.error?.message||"Affiliate applications could not be loaded.");setLoading(false);return;}
     setItems((applications.data||[]) as Application[]);
     setMembers((memberships.data||[]) as Membership[]);
+    setDuplicateAttempts((duplicateAttemptRows.data||[]) as DuplicateAttempt[]);
     setError("");
     setLoading(false);
   },[]);
@@ -135,10 +147,11 @@ export default function AffiliateRegistrationsPage() {
       </div>
       {error?<p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>:null}
       {notice?<p role="status" className="mt-5 rounded-xl border border-[#dce9dc] bg-white px-4 py-3 text-sm font-semibold text-[#315b43]">{notice}</p>:null}
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid gap-3 sm:grid-cols-4">
         {(["submitted","under_review","approved"] as const).map(status=><article key={status} className="rounded-2xl border border-white/80 bg-white/85 p-4 shadow-lg shadow-[#183d2b]/[.04]"><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#819085]">{label(status)}</p><p className="mt-2 text-3xl font-black tabular-nums text-[#1d3d2c]">{items.filter(item=>!item.is_duplicate&&item.status===status).length}</p></article>)}
+        <article className="rounded-2xl border border-amber-100 bg-amber-50/80 p-4 shadow-lg shadow-[#183d2b]/[.04]"><p className="text-[10px] font-black uppercase tracking-[.16em] text-amber-800">Duplicate flags</p><p className="mt-2 text-3xl font-black tabular-nums text-amber-900">{items.filter(item=>item.is_duplicate).length+duplicateAttempts.length}</p></article>
       </div>
-      {!error&&items.length===0?<div className="mt-7 rounded-3xl border border-white/80 bg-white/85 px-6 py-14 text-center shadow-xl"><Users size={30} className="mx-auto text-[#93a394]"/><h2 className="mt-4 text-lg font-bold text-[#294232]">No affiliate applications yet</h2><p className="mt-2 text-sm text-[#879487]">New registrations will appear here.</p></div>:null}
+      {!error&&items.length===0&&duplicateAttempts.length===0?<div className="mt-7 rounded-3xl border border-white/80 bg-white/85 px-6 py-14 text-center shadow-xl"><Users size={30} className="mx-auto text-[#93a394]"/><h2 className="mt-4 text-lg font-bold text-[#294232]">No affiliate applications yet</h2><p className="mt-2 text-sm text-[#879487]">New registrations will appear here.</p></div>:null}
       {!error&&items.length>0?<div className="mt-7 space-y-4">{items.map(item=>{
         const member=item.is_duplicate?undefined:membershipFor(item);
         const active=member?.status==="active";
@@ -171,7 +184,23 @@ export default function AffiliateRegistrationsPage() {
         </article>;
       })}</div>:null}
       <p className="mt-7 flex items-center gap-2 text-[10px] leading-5 text-[#93a092]"><ShieldCheck size={13}/> Application approval and rejection are owner-only. Bank details are not collected or displayed here.</p>
-      <p className="mt-2 text-[10px] text-[#93a092]">Repeated-email applications remain visible with a duplicate flag for audit. The application linked to an existing affiliate membership is protected from being marked as a duplicate.</p>
+      {!error&&duplicateAttempts.length>0?<section className="mt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-[10px] font-black uppercase tracking-[.18em] text-amber-800">Repeat submissions</p><h2 className="mt-1 text-xl font-black text-[#203b2b]">Duplicate attempts flagged</h2><p className="mt-1 text-xs leading-5 text-[#758276]">These applicants tried to submit an email address already linked to an application. The repeat attempts are logged here for owner review.</p></div>
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900">{duplicateAttempts.length} logged</span>
+        </div>
+        <div className="mt-4 space-y-3">{duplicateAttempts.map(attempt=>{
+          const original=items.find(item=>item.id===attempt.duplicate_of);
+          return <article key={attempt.id} className="rounded-2xl border border-amber-100 bg-white/90 p-4 shadow-lg shadow-[#173d29]/[.04] sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[9px] font-black uppercase tracking-[.12em] text-amber-800">Repeat email attempt</span><h3 className="mt-3 text-base font-black text-[#203b2b]">{attempt.full_name}</h3><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#718174]"><a className="font-semibold hover:text-[#0b6849]" href={"mailto:"+attempt.email}>{attempt.email}</a><a href={"tel:"+attempt.phone.replace(/[^+0-9]/g,"")} className="font-semibold">{attempt.phone}</a>{attempt.location?<span>{attempt.location}</span>:null}</div></div>
+              <span className="text-[10px] font-semibold text-[#8a9787]">Attempted {new Date(attempt.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</span>
+            </div>
+            <p className="mt-3 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs leading-5 text-[#52695a]">Matches an application already on file{original?.full_name?" for "+original.full_name:""}. This repeat attempt has not been accepted as a separate application.</p>
+          </article>;
+        })}</div>
+      </section>:null}
+      <p className="mt-2 text-[10px] text-[#93a092]">Repeated-email applications remain visible with a duplicate flag for audit. New repeat attempts are logged separately for owner review. The application linked to an existing affiliate membership is protected from being marked as a duplicate.</p>
       <span className="sr-only">Signed in role: {role}</span>
     </div>
   </main>;
