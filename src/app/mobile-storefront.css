@@ -6916,3 +6916,19 @@ body:has(.affiliate-registration-page),
     transition: none !important;
   }
 }
+
+
+/* Affiliate member workspace outer canvas.
+   This must come after the legacy monochrome shell rules above because mobile-storefront.css
+   is imported after globals.css. Only the page-level wrapper is changed; inner panels remain untouched. */
+html:has(.affiliate-portal-shell.affiliate-member-light),
+body:has(.affiliate-portal-shell.affiliate-member-light) {
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  background-image:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light {
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  background-image:none!important;
+}
