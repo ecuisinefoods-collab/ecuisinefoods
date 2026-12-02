@@ -328,6 +328,7 @@ export default function AffiliatePortalPage() {
           .from("affiliate_program_applications")
           .select("id,full_name,email,requested_model,status,created_at")
           .eq("user_id", session.user.id)
+          .eq("is_duplicate", false)
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
