@@ -5751,6 +5751,65 @@ svg.lucide {
 }
 
 
+
+
+/* Keep every admin navigation item reachable when an accordion expands. */
+.admin-premium-shell aside.admin-global-sidebar {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden !important;
+}
+.admin-premium-shell aside.admin-global-sidebar > .admin-global-brand,
+.admin-premium-shell aside.admin-global-sidebar > .admin-global-overview,
+.admin-premium-shell aside.admin-global-sidebar > label,
+.admin-premium-shell aside.admin-global-sidebar > .admin-global-sidebar-footer {
+  flex: 0 0 auto;
+}
+.admin-premium-shell aside.admin-global-sidebar .admin-global-dropdown-groups {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 199, 207, .55) transparent;
+  padding: 0 4px 14px 0;
+  scroll-padding-block: 12px;
+}
+.admin-premium-shell aside.admin-global-sidebar .admin-global-nav-group {
+  flex: 0 0 auto;
+  overflow: visible !important;
+}
+.admin-premium-shell aside.admin-global-sidebar .admin-global-nav-group nav {
+  overflow: visible !important;
+}
+.admin-premium-shell aside.admin-global-sidebar .admin-global-sidebar-footer {
+  flex: 0 0 auto;
+}
+
+/* The mobile drawer uses the same rule: expanded groups remain in its scroll area. */
+.admin-navigation-portal .admin-more-drawer-menu {
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-navigation-portal .admin-more-drawer-group {
+  flex: 0 0 auto;
+  overflow: visible !important;
+}
+.admin-navigation-portal .admin-more-drawer-group-links {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 /* eCuisinefoods category palette — one calm, premium family across Home and Shop.
    Category cards keep their layout and destinations; only the colour language is unified. */
 html:not([data-theme="dark"]) .ec-category-section .ec-category-word {
