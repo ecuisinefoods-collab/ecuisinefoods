@@ -6932,3 +6932,44 @@ main.affiliate-portal-shell.affiliate-member-light {
   background-color:#FFFFFF!important;
   background-image:none!important;
 }
+
+
+/* Affiliate workspace — blend the page canvas and its main surfaces.
+   Keep the page continuous, then use only gentle tonal separation for navigation and cards. */
+html:has(.affiliate-portal-shell.affiliate-member-light),
+body:has(.affiliate-portal-shell.affiliate-member-light) {
+  background:
+    radial-gradient(ellipse at 8% 3%,rgba(222,237,224,.58),transparent 39%),
+    radial-gradient(ellipse at 94% 9%,rgba(231,226,244,.38),transparent 34%),
+    linear-gradient(145deg,#F3F6F2 0%,#F1F5F5 55%,#F7F5EF 100%)!important;
+  background-color:#F3F6F2!important;
+}
+main.affiliate-portal-shell.affiliate-member-light {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light > div {
+  background:transparent!important;
+}
+main.affiliate-portal-shell.affiliate-member-light > div > header,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav {
+  border-color:rgba(190,204,191,.62)!important;
+  background:rgba(255,255,255,.62)!important;
+  box-shadow:0 8px 26px rgba(40,64,48,.045)!important;
+  backdrop-filter:blur(16px) saturate(125%);
+  -webkit-backdrop-filter:blur(16px) saturate(125%);
+}
+main.affiliate-portal-shell.affiliate-member-light article,
+main.affiliate-portal-shell.affiliate-member-light form {
+  border-color:rgba(190,204,191,.62)!important;
+  background:rgba(255,255,255,.74);
+  box-shadow:0 7px 22px rgba(40,64,48,.04)!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-member-stats article {
+  background:rgba(255,255,255,.78)!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-switch {
+  border-color:rgba(190,204,191,.62)!important;
+  background:rgba(255,255,255,.58)!important;
+}
