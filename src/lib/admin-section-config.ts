@@ -410,6 +410,20 @@ export const adminSections: AdminSection[] = [
     icon: Wallet,
     groups: [
       {
+        title: "Board reporting",
+        description: "Open a presentation-ready summary of recorded financial performance and the information still needed for complete board reporting.",
+        tools: [
+          {
+            label: "Board financial dashboard",
+            href: "/admin/finance-insights/dashboard",
+            description: "Present tracked sales, financial reporting coverage and the records required to complete a reliable board financial pack.",
+            action: "Open board dashboard",
+            icon: LayoutDashboard,
+            roles: ["owner", "finance_officer", "analyst"],
+          },
+        ],
+      },
+      {
         title: "Financial records",
         description: "Access the main finance workspace for recording and reviewing business money movement.",
         tools: [
