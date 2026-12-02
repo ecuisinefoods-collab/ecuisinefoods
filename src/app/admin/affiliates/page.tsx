@@ -120,33 +120,30 @@ export default function AffiliateRegistrationsPage() {
       setSaving("");
       return;
     }
-    const reviewedAt=new Date().toISOString();
-    const {data:updated,error:updateError}=await supabase
-      .from("affiliate_program_applications")
-      .update({
-        status:"approved",
-        reviewed_by:session.user.id,
-        reviewed_at:reviewedAt,
-        updated_at:reviewedAt
-      })
-      .eq("id",item.id)
-      .eq("is_duplicate",false)
-      .select("id,status")
-      .maybeSingle();
-    if(updateError){
-      setError(updateError.message||"The application could not be approved. Please refresh and try again.");
+    try {
+      const response=await fetch("/api/admin/affiliates/verify",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          Authorization:"Bearer "+session.access_token
+        },
+        body:JSON.stringify({applicationId:item.id})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.success){
+        setError(result.error||"The application could not be approved. Please refresh and try again.");
+        setSaving("");
+        return;
+      }
+      const reviewedAt=result.reviewedAt||new Date().toISOString();
+      setItems(current=>current.map(row=>row.id===item.id?{...row,status:"approved",reviewed_at:reviewedAt}:row));
+      setNotice(item.full_name+"'s application has been approved. The applicant will see the password setup form on their existing affiliate dashboard. No activation link is generated or required.");
+      await load();
+    } catch {
+      setError("We could not connect to the approval service. Please refresh the page and try again.");
+    } finally {
       setSaving("");
-      return;
     }
-    if(!updated){
-      setError("This application record was not updated. Refresh the page and open the application again.");
-      setSaving("");
-      return;
-    }
-    setItems(current=>current.map(row=>row.id===item.id?{...row,status:"approved",reviewed_at:reviewedAt}:row));
-    setNotice(item.full_name+"'s application has been approved. They can now sign in to the affiliate dashboard with their application email and set their password there. No activation link is required.");
-    setSaving("");
-    await load();
   }
 
   if(loading)return <main className="admin-glass-shell min-h-screen p-10 text-sm font-semibold text-[#42694b]">Loading programme applications…</main>;
