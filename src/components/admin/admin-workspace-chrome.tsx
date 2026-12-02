@@ -274,7 +274,7 @@ export default function AdminWorkspaceChrome({ children }: { children: React.Rea
               <Search size={15}/>
               <input type="search" value={menuSearch} onChange={event => setMenuSearch(event.target.value)} placeholder="Search admin tools…" aria-label="Search admin tools" className="min-w-0 w-full bg-transparent text-xs text-white outline-none placeholder:text-[#7e858c]"/>
             </label>
-            <div className="admin-global-dropdown-groups">
+            <div className="admin-global-dropdown-groups" role="region" aria-label="Admin navigation sections" tabIndex={0}>
               {desktopVisibleGroups.length ? desktopVisibleGroups.map(group => {
                 const expanded = expandedGroup === group.label;
                 return <section className="admin-global-nav-group" key={group.label}>
