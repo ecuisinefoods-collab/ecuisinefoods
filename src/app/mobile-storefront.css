@@ -6973,3 +6973,307 @@ main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-switch
   border-color:rgba(190,204,191,.62)!important;
   background:rgba(255,255,255,.58)!important;
 }
+
+
+/* AFFILIATE WORKSPACE — flat, page-native layout.
+   Remove card/container treatment entirely: no panel fills, outlines, shadows or framed sections.
+   Keep only the page canvas, typography, functional controls and the points-guide dialog. */
+html:has(main.affiliate-portal-shell.affiliate-member-light),
+body:has(main.affiliate-portal-shell.affiliate-member-light) {
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  background-image:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#14243D!important;
+}
+main.affiliate-portal-shell.affiliate-member-light > div {
+  max-width:1240px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+/* The page header and workspace navigation become part of the document flow. */
+main.affiliate-portal-shell.affiliate-member-light > div > header,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav {
+  margin-left:0!important;
+  margin-right:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light > div > header {
+  padding:10px 0 16px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav {
+  padding:8px 0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav > div {
+  border:0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav nav button {
+  min-height:38px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#52627A!important;
+  padding-left:12px!important;
+  padding-right:12px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav nav button[aria-current="page"] {
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#1F4EAD!important;
+  font-weight:900!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav nav button[aria-current="page"] :is(svg,span) {
+  color:#1F4EAD!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-workspace-nav nav button:hover:not([aria-current="page"]) {
+  border:0!important;
+  background:transparent!important;
+  color:#1F4EAD!important;
+}
+
+/* Strip backgrounds, outlines and shadows from every content panel in the member pages. */
+main.affiliate-portal-shell.affiliate-member-light :is(
+  .affiliate-welcome-hero,
+  .affiliate-welcome-score-main,
+  .affiliate-welcome-rank,
+  .affiliate-competition-card,
+  .affiliate-countdown-panel,
+  .affiliate-countdown-digit,
+  .affiliate-competition-stat,
+  .affiliate-rank-up-card,
+  .affiliate-points-chip,
+  .affiliate-member-stats article,
+  .affiliate-leaderboard-switch,
+  .affiliate-leaderboard-table,
+  .affiliate-referral-metrics article,
+  .affiliate-referral-metrics + div
+) {
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-hero {
+  display:grid;
+  overflow:visible!important;
+  padding:18px 0 20px!important;
+  gap:26px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-hero:after {
+  display:none!important;
+  content:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-score {
+  gap:24px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-score-main,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-rank {
+  min-height:0!important;
+  padding:8px 0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-tags {
+  gap:12px 18px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-tags span,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-tags span:first-child,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-live-pill {
+  min-height:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#52627A!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-overview-heading {
+  margin-top:24px!important;
+  padding:0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-competition-card {
+  padding:18px 0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-countdown-digit {
+  padding:8px 2px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-rank-up-card {
+  padding:16px 0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-rank-up-icon {
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-points-breakdown {
+  gap:12px 22px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-points-chip {
+  padding:7px 0!important;
+  gap:8px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-member-stats {
+  gap:22px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-member-stats article {
+  padding:12px 0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-member-stats article:nth-child(n) {
+  border-top:0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-switch {
+  padding:0!important;
+  gap:14px!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-switch button {
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-switch button[aria-pressed="true"],
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-switch button[class~="bg-[#e7d4a2]"] {
+  background:transparent!important;
+  color:#1F4EAD!important;
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table {
+  overflow:visible!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table thead,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table tbody tr,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table tbody tr:hover,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table tbody tr[class*="bg-[#19150c]"] {
+  background:transparent!important;
+  border:0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table th,
+main.affiliate-portal-shell.affiliate-member-light .affiliate-leaderboard-table td {
+  border:0!important;
+  background:transparent!important;
+  padding-top:14px!important;
+  padding-bottom:14px!important;
+}
+
+/* Remove residual utility-driven cards on secondary workspace tabs, but not the dialog. */
+main.affiliate-portal-shell.affiliate-member-light :is(section,article,form,details,aside):not(.affiliate-points-modal):not(.affiliate-points-modal *) {
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light [class*="bg-"]:not(button):not(a):not(input):not(select):not(textarea):not(.affiliate-points-modal):not(.affiliate-points-modal *) {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light [class~="border"],
+main.affiliate-portal-shell.affiliate-member-light [class*="border-"]:not(button):not(input):not(select):not(textarea):not(.affiliate-points-modal):not(.affiliate-points-modal *) {
+  border:0!important;
+  border-color:transparent!important;
+}
+main.affiliate-portal-shell.affiliate-member-light [class*="shadow-"]:not(.affiliate-points-modal):not(.affiliate-points-modal *) {
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light [role="alert"],
+main.affiliate-portal-shell.affiliate-member-light [role="status"] {
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+
+/* Flat form fields: clear, usable inputs without boxed cards around the form. */
+main.affiliate-portal-shell.affiliate-member-light form {
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+main.affiliate-portal-shell.affiliate-member-light input:not([type="checkbox"]):not([type="radio"]),
+main.affiliate-portal-shell.affiliate-member-light select,
+main.affiliate-portal-shell.affiliate-member-light textarea,
+main.affiliate-portal-shell.affiliate-member-light input[type="file"] {
+  border:0!important;
+  border-bottom:1px solid #D8E1EE!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  color:#14243D!important;
+  -webkit-text-fill-color:#14243D!important;
+}
+main.affiliate-portal-shell.affiliate-member-light input:focus,
+main.affiliate-portal-shell.affiliate-member-light select:focus,
+main.affiliate-portal-shell.affiliate-member-light textarea:focus {
+  border-bottom:2px solid #1F4EAD!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light input::placeholder,
+main.affiliate-portal-shell.affiliate-member-light textarea::placeholder {
+  color:#738197!important;
+  -webkit-text-fill-color:#738197!important;
+}
+
+/* Keep primary actions obvious; make secondary actions text-led rather than boxed. */
+main.affiliate-portal-shell.affiliate-member-light button {
+  box-shadow:none!important;
+}
+main.affiliate-portal-shell.affiliate-member-light button:not([class~="bg-white"]):not([class~="bg-[#e7d4a2]"]):not([class~="bg-[#1b6b43]"]):not([type="submit"]) {
+  border-color:transparent!important;
+  background:transparent!important;
+}
+main.affiliate-portal-shell.affiliate-member-light button[class~="bg-white"],
+main.affiliate-portal-shell.affiliate-member-light button[class~="bg-[#e7d4a2]"],
+main.affiliate-portal-shell.affiliate-member-light button[class~="bg-[#1b6b43]"],
+main.affiliate-portal-shell.affiliate-member-light button[type="submit"] {
+  border:0!important;
+  box-shadow:none!important;
+}
+
+/* The points guide remains a real dialog, distinct from the flat page underneath. */
+main.affiliate-portal-shell.affiliate-member-light .affiliate-points-modal {
+  border:1px solid #D8E1EE!important;
+  border-radius:20px!important;
+  background:#FFFFFF!important;
+  box-shadow:0 18px 48px rgba(20,36,61,.14)!important;
+}
+main.affiliate-portal-shell.affiliate-member-light .affiliate-points-modal article {
+  border:0!important;
+  border-radius:0!important;
+  background:#F4F7FB!important;
+  box-shadow:none!important;
+}
+
+@media (max-width:760px) {
+  main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-hero {
+    grid-template-columns:1fr!important;
+    padding:12px 0 18px!important;
+    gap:16px!important;
+  }
+  main.affiliate-portal-shell.affiliate-member-light .affiliate-welcome-score {
+    grid-template-columns:1fr 1fr!important;
+    gap:18px!important;
+  }
+}
