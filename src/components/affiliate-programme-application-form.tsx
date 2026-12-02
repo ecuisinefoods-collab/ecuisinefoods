@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
@@ -49,6 +50,7 @@ export function AffiliateProgrammeApplicationForm() {
     const referredByCode = referral && /^[A-Z0-9-]{4,24}$/.test(referral) ? referral : null;
     const { error: submitError } = await supabase.from("affiliate_program_applications").insert({
       referred_by_code: referredByCode,
+      status: "under_review",
       full_name: fullName.trim(),
       email: normalizedEmail,
       phone: phone.trim(),
@@ -78,10 +80,6 @@ export function AffiliateProgrammeApplicationForm() {
 
     sessionStorage.removeItem(ACK_KEY);
     setSuccess(true);
-    setFullName("");
-    setEmail("");
-    setPhone("");
-    setLocation("");
   }
 
   if (!guidelinesVerified) return null;
@@ -89,8 +87,12 @@ export function AffiliateProgrammeApplicationForm() {
   if (success) return (
     <div role="status" className="affiliate-form-success rounded-2xl border border-[#333] bg-black p-5 shadow-2xl sm:p-8">
       <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#444] bg-black text-white"><CheckCircle2 size={22}/></span>
-      <h2 className="mt-4 text-xl font-black text-white sm:text-2xl">Your application has been received.</h2>
-      <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Thank you for your interest in the eCuisinefoods Affiliate Programme. Our team will review your application and contact you through the phone or WhatsApp number you provided. If approved, you will receive a secure activation link after the review process.</p>
+      <h2 className="mt-4 text-xl font-black text-white sm:text-2xl">Your application is under review.</h2>
+      <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Your application has been received successfully. Use the same email address you submitted to sign in to your applicant dashboard, where you can follow your application status. Once approved, you will set your password directly on that dashboard. No activation link will be needed.</p>
+      <p className="mt-3 text-xs font-bold text-[#d8c28f]">Application email: {email.trim().toLowerCase()}</p>
+      <Link href={"/affiliate?email="+encodeURIComponent(email.trim().toLowerCase())} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#c8b27c] px-5 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98]">
+        Open applicant dashboard
+      </Link>
     </div>
   );
 
