@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import {
   BookOpen, CheckCircle2, ClipboardList, Copy, LayoutDashboard, Link2, LoaderCircle, LogOut,
-  MessageCircle, Instagram, Facebook, ExternalLink, Fingerprint, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet,
+  MessageCircle, Instagram, Facebook, ExternalLink, Fingerprint, RefreshCw, Save, Send, Settings, ShieldCheck, Users, Wallet, Mail, KeyRound,
   Clock3, Info, Trophy, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -144,6 +144,8 @@ export default function AffiliatePortalPage() {
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [recoveryPassword, setRecoveryPassword] = useState("");
   const [recoveryConfirm, setRecoveryConfirm] = useState("");
+  const [applicantPassword, setApplicantPassword] = useState("");
+  const [applicantPasswordConfirm, setApplicantPasswordConfirm] = useState("");
 
   const [member, setMember] = useState<Member | null>(null);
   const [applicant, setApplicant] = useState<Application | null>(null);
@@ -524,6 +526,12 @@ export default function AffiliatePortalPage() {
     return () => window.clearTimeout(timer);
   }, [member?.status, member?.restricted_until, load]);
 
+  useEffect(() => {
+    if (!applicant) return;
+    const timer = window.setInterval(() => { void load(); }, 20000);
+    return () => window.clearInterval(timer);
+  }, [applicant?.id, applicant?.status, load]);
+
 
   useEffect(() => {
     const syncSectionFromUrl = () => {
@@ -545,9 +553,16 @@ export default function AffiliatePortalPage() {
         setError("");
         setNotice("");
       }
+      if (event === "SIGNED_IN") {
+        signInAttemptedRef.current = true;
+        window.setTimeout(() => {
+          setLoading(true);
+          void load();
+        }, 0);
+      }
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [load]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -574,6 +589,72 @@ export default function AffiliatePortalPage() {
     signInAttemptedRef.current = true;
     setLoading(true);
     await load();
+    setBusy(false);
+  }
+
+  async function sendApplicantSignInLink() {
+    if (!supabase) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setError("Enter the same email address you used on your affiliate application.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: linkError } = await supabase.auth.signInWithOtp({
+      email: normalizedEmail,
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin + "/affiliate",
+      },
+    });
+    if (linkError) {
+      setError("We could not send the secure sign-in email. Please wait a moment and try again. If the problem continues, contact the programme team.");
+    } else {
+      setNotice("A secure sign-in link has been sent to " + normalizedEmail + ". Open the email on this device to view your application dashboard. Check your spam folder if it does not arrive.");
+    }
+    setBusy(false);
+  }
+
+  async function completeApplicantSetup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !applicant || applicant.status !== "approved") return;
+    if (applicantPassword.length < 10) {
+      setError("Choose a password with at least 10 characters.");
+      return;
+    }
+    if (applicantPassword !== applicantPasswordConfirm) {
+      setError("The passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session || session.user.email?.trim().toLowerCase() !== applicant.email.trim().toLowerCase()) {
+      setError("Please sign in again using the same verified email address you used on this application.");
+      setBusy(false);
+      return;
+    }
+    const { error: passwordError } = await supabase.auth.updateUser({ password: applicantPassword });
+    if (passwordError) {
+      setError("We could not save your password. Please try again.");
+      setBusy(false);
+      return;
+    }
+    const { error: activationError } = await supabase.rpc("affiliate_program_activate_own_application");
+    if (activationError) {
+      setError("Your password has been saved, but we could not finish activating your affiliate account. Please try again or contact the programme team.");
+      setBusy(false);
+      return;
+    }
+    setApplicantPassword("");
+    setApplicantPasswordConfirm("");
+    setApplicant(null);
+    setLoading(true);
+    await load();
+    setNotice("Your password is set and your affiliate dashboard is now active.");
     setBusy(false);
   }
 
@@ -916,18 +997,18 @@ export default function AffiliatePortalPage() {
 
   if (applicant) {
     const statusText = applicant.status === "approved"
-      ? "Approved · Setup pending"
+      ? "Approved · Password setup available"
       : applicant.status === "rejected"
         ? "Application not approved"
         : applicant.status === "withdrawn"
           ? "Application withdrawn"
-          : "Awaiting approval";
+          : "Application under review";
     return (
       <main className="grid min-h-screen place-items-center bg-[#050505] px-3 py-6 text-white">
         <section className="w-full max-w-md rounded-2xl border border-[#303030] bg-[#0b0b0b] p-5 sm:p-7">
           <header className="text-center">
             <p className="text-[15px] font-black tracking-tight text-white">eCuisine Foods</p>
-            <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#888]">Application update</p>
+            <p className="mt-1 text-[8px] font-bold uppercase tracking-[.18em] text-[#888]">Applicant dashboard</p>
           </header>
           <div className="mt-6 rounded-xl border border-[#4a402b] bg-[#11100b] p-3 text-center">
             <p className="text-[10px] font-black text-[#e2c477]">{statusText}</p>
@@ -935,16 +1016,38 @@ export default function AffiliatePortalPage() {
           <h1 className="mt-5 text-xl font-black">Hello, {applicant.full_name.split(" ")[0]}.</h1>
           <p className="mt-2 text-[11px] leading-6 text-[#aaa]">
             {applicant.status === "submitted" || applicant.status === "under_review"
-              ? "Your application has been received. Sales and referral tools will become available after your membership is approved and activated."
+              ? "Your application is under review. You can return to this dashboard at any time to check for an update. Once the programme team approves it, your password setup will appear here."
               : applicant.status === "approved"
-                ? "Your application has been approved. The programme team is completing your account setup; your dashboard will appear once activation is complete."
+                ? "Your application has been approved. Set your password below to activate your affiliate membership and open your dashboard."
                 : "Your application is not currently approved. Contact the programme team if you need clarification."}
           </p>
           <div className="mt-4 rounded-lg border border-[#303030] bg-black p-3">
             <p className="text-[8px] font-bold uppercase tracking-wide text-[#888]">Application status</p>
-            <p className="mt-1 text-xs font-bold text-white">{label(applicant.status)}</p>
+            <p className="mt-1 text-xs font-bold text-white">{applicant.status === "submitted" ? "Under review" : label(applicant.status)}</p>
           </div>
-          <a href="mailto:ecuisinefoods@gmail.com" className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-[#444] px-4 py-2.5 text-[10px] font-bold text-white">Contact the programme team</a>
+          {applicant.status === "approved" ? (
+            <form onSubmit={completeApplicantSetup} className="mt-5 space-y-3 rounded-xl border border-[#6a5932] bg-[#151208] p-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#d9c187]">Complete your account</p>
+                <p className="mt-1 text-[10px] leading-5 text-[#bcb39a]">Choose a password with at least 10 characters. You will use this with your email to sign in next time.</p>
+              </div>
+              <label className="block text-[10px] font-bold text-[#eee3c8]">Create password
+                <input required type="password" minLength={10} maxLength={128} autoComplete="new-password" value={applicantPassword} onChange={event => setApplicantPassword(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#51472e] bg-black px-3 py-2.5 text-sm text-white"/>
+              </label>
+              <label className="block text-[10px] font-bold text-[#eee3c8]">Confirm password
+                <input required type="password" minLength={10} maxLength={128} autoComplete="new-password" value={applicantPasswordConfirm} onChange={event => setApplicantPasswordConfirm(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-[#51472e] bg-black px-3 py-2.5 text-sm text-white"/>
+              </label>
+              <button type="submit" disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#c8b27c] px-4 py-3 text-xs font-black text-[#151515] disabled:opacity-50">
+                {busy ? <LoaderCircle size={14} className="animate-spin"/> : <KeyRound size={14}/>} Set password & activate dashboard
+              </button>
+            </form>
+          ) : null}
+          {error ? <p role="alert" className="mt-4 rounded-lg border border-[#743535] bg-[#190b0b] p-3 text-[10px] leading-5 text-[#ffcaca]">{error}</p> : null}
+          {notice ? <p role="status" className="mt-4 rounded-lg border border-[#315a3d] bg-[#0b170e] p-3 text-[10px] leading-5 text-[#d5f0da]">{notice}</p> : null}
+          <button type="button" onClick={() => {setLoading(true);void load();}} disabled={busy} className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#444] px-4 py-2.5 text-[10px] font-bold text-white disabled:opacity-50">
+            <RefreshCw size={13}/> Refresh application status
+          </button>
+          <a href="mailto:ecuisinefoods@gmail.com" className="mt-2 inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-[#444] px-4 py-2.5 text-[10px] font-bold text-white">Contact the programme team</a>
           <button onClick={() => void signOut()} className="mt-2 min-h-10 w-full rounded-lg bg-white px-4 py-2.5 text-[10px] font-black text-black">Sign out</button>
         </section>
       </main>
@@ -976,6 +1079,10 @@ export default function AffiliatePortalPage() {
             <button disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-xs font-black text-black disabled:opacity-50">
               {busy ? <LoaderCircle className="animate-spin" size={14}/> : null} Sign in
             </button>
+            <button type="button" onClick={() => void sendApplicantSignInLink()} disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#bca56f] bg-[#17140d] px-4 py-3 text-xs font-black text-[#e6d5a8] transition hover:bg-[#241e11] disabled:opacity-50">
+              <Mail size={14}/> Email me a secure sign-in link
+            </button>
+            <p className="text-center text-[9px] leading-5 text-[#888]">New applicants: use this option with the same email address you submitted. It opens your application status dashboard and, after approval, your password setup.</p>
             <div className="flex items-center gap-3 py-1 text-[8px] font-bold uppercase tracking-[.16em] text-[#777]">
               <span className="h-px flex-1 bg-[#333]"/>
               <span>or use your device</span>
