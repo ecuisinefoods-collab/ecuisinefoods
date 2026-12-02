@@ -323,21 +323,38 @@ export default function AffiliatePortalPage() {
     if (!currentMember) {
       const accountEmail = session.user.email?.trim().toLowerCase();
       if (accountEmail) {
-        await supabase.rpc("claim_ecuisine_affiliate_application");
-        const { data: application, error: applicationError } = await supabase
-          .from("affiliate_program_applications")
-          .select("id,full_name,email,requested_model,status,created_at")
-          .eq("user_id", session.user.id)
-          .eq("is_duplicate", false)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (applicationError) {
-          setError("We could not load your application. Please refresh or contact the programme team.");
+        // Claim the most recent non-duplicate application submitted with this
+        // verified email. Use the application ID returned by the protected
+        // function instead of relying on a second broad user_id lookup.
+        const { data: claimedApplicationId, error: claimError } = await supabase.rpc(
+          "claim_ecuisine_affiliate_application"
+        );
+
+        const applicationResult = typeof claimedApplicationId === "string" && claimedApplicationId
+          ? await supabase
+              .from("affiliate_program_applications")
+              .select("id,full_name,email,requested_model,status,created_at")
+              .eq("id", claimedApplicationId)
+              .eq("user_id", session.user.id)
+              .eq("is_duplicate", false)
+              .maybeSingle()
+          : await supabase
+              .from("affiliate_program_applications")
+              .select("id,full_name,email,requested_model,status,created_at")
+              .eq("user_id", session.user.id)
+              .eq("is_duplicate", false)
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+        if (applicationResult.error) {
+          setError("We could not load your application dashboard. Please refresh and try again. If the issue continues, sign out and request a new secure sign-in email using the exact address on your application.");
           setLoading(false);
           return;
         }
-        if (application) {
+
+        if (applicationResult.data) {
+          const application = applicationResult.data;
           setApplicant(application as Application);
           setProfileName(application.full_name);
           setProfileNameDraft(application.full_name);
@@ -345,13 +362,23 @@ export default function AffiliatePortalPage() {
           setLoading(false);
           return;
         }
-      }
-      setMember(null);
-      if (signInAttemptedRef.current) {
-        setNotice("We could not find an affiliate application linked to this email. Please contact the programme team.");
+
+        if (claimError) {
+          const claimMessage = claimError.message.toLowerCase();
+          setNotice(
+            claimMessage.includes("confirm your email") || claimMessage.includes("verified email")
+              ? "Please open the secure sign-in email sent to " + accountEmail + " and complete email verification before viewing your application."
+              : "We could not match this signed-in email to an application. Sign out and request a secure sign-in email using the exact email address you entered on your application."
+          );
+        } else {
+          setNotice("No active application was found for " + accountEmail + ". Check that you signed in with the same email address used on your application, or contact the programme team.");
+        }
+      } else if (signInAttemptedRef.current) {
+        setNotice("This sign-in does not have a verified email address. Please sign out and sign in with the email address used on your application.");
       } else {
         setNotice("");
       }
+      setMember(null);
       setLoading(false);
       return;
     }
