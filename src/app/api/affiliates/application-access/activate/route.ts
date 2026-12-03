@@ -85,6 +85,12 @@ export async function POST(request: NextRequest) {
   if (applicationMember) {
     userId = applicationMember.user_id;
     alreadyActive = true;
+    const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: application.full_name, affiliate_application_id: application.id }
+    });
+    if (updateError) return NextResponse.json({ error: "We could not update the password for this affiliate account. Please contact programme support." }, { status: 409 });
   } else if (application.user_id) {
     userId = application.user_id;
     const { data: staffProfile } = await admin.from("admin_profiles").select("user_id").eq("user_id", userId).maybeSingle();
