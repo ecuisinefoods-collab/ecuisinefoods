@@ -672,7 +672,7 @@ export default function AffiliatePortalPage() {
       const code = (signInError as { code?: string }).code;
       setError(
         code === "email_not_confirmed" || signInError.message.toLowerCase().includes("email not confirmed")
-          ? "Please confirm your email address using the verification link sent after registration. Check your spam folder if needed."
+          ? "This account still requires a one-time setup step. Use your application reference and private access code on the status page, or contact the programme team."
           : code === "invalid_credentials"
             ? "The email address or password is incorrect. Check your details or reset your password."
             : "We could not sign you in. Please try again or contact the programme team."
