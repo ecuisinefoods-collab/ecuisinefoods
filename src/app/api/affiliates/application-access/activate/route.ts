@@ -87,8 +87,7 @@ export async function POST(request: NextRequest) {
     alreadyActive = true;
     const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
       password,
-      email_confirm: true,
-      user_metadata: { full_name: application.full_name, affiliate_application_id: application.id }
+      email_confirm: true
     });
     if (updateError) return NextResponse.json({ error: "We could not update the password for this affiliate account. Please contact programme support." }, { status: 409 });
   } else if (application.user_id) {
@@ -99,8 +98,7 @@ export async function POST(request: NextRequest) {
     if (otherMember) return NextResponse.json({ error: "This account is already linked to another affiliate membership. Please contact programme support." }, { status: 409 });
     const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
       password,
-      email_confirm: true,
-      user_metadata: { full_name: application.full_name, affiliate_application_id: application.id }
+      email_confirm: true
     });
     if (updateError) return NextResponse.json({ error: "We could not prepare the existing account for password sign-in. Please contact programme support." }, { status: 409 });
   } else {
@@ -117,8 +115,7 @@ export async function POST(request: NextRequest) {
       userId = existingUser.id;
       const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
         password,
-        email_confirm: true,
-        user_metadata: { ...existingUser.user_metadata, full_name: application.full_name, affiliate_application_id: application.id }
+        email_confirm: true
       });
       if (updateError) return NextResponse.json({ error: "We could not prepare the existing sign-in account. Please contact programme support." }, { status: 409 });
     } else {
