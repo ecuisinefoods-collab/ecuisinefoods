@@ -83,12 +83,13 @@ export async function POST(request: NextRequest) {
   if (memberLookupError) return NextResponse.json({ error: "We could not check this affiliate account. Please try again." }, { status: 503 });
 
   if (applicationMember) {
-    if (!applicationMember.user_id) {
+    const existingMemberUserId = applicationMember.user_id;
+    if (!existingMemberUserId) {
       return NextResponse.json({ error: "This affiliate membership has no linked sign-in account. Please contact programme support." }, { status: 409 });
     }
-    userId = applicationMember.user_id;
+    userId = existingMemberUserId;
     alreadyActive = true;
-    const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
+    const { error: updateError } = await admin.auth.admin.updateUserById(existingMemberUserId, {
       password,
       email_confirm: true
     });
