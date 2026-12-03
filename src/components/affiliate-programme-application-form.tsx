@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, LoaderCircle, Send } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { CheckCircle2, Copy, LoaderCircle, Send } from "lucide-react";
 
 const RESPONSIBILITIES_VERSION = "2026-11-v6";
 const ACK_KEY = "ecuisine_affiliate_guidelines_ack_2026-11-v6";
@@ -20,6 +19,8 @@ export function AffiliateProgrammeApplicationForm() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [duplicateEmail, setDuplicateEmail] = useState(false);
+  const [accessCredentials, setAccessCredentials] = useState<{ reference: string; accessCode: string } | null>(null);
+  const [copied, setCopied] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -39,47 +40,45 @@ export function AffiliateProgrammeApplicationForm() {
       setError("Please read and accept the Affiliate Guidelines before submitting.");
       return;
     }
-    if (!supabase) {
-      setError("Applications are temporarily unavailable. Please try again later.");
-      return;
-    }
-
     setBusy(true);
-    const normalizedEmail = email.trim().toLowerCase();
     const referral = new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase();
     const referredByCode = referral && /^[A-Z0-9-]{4,24}$/.test(referral) ? referral : null;
-    const { error: submitError } = await supabase.from("affiliate_program_applications").insert({
-      referred_by_code: referredByCode,
-      status: "under_review",
-      full_name: fullName.trim(),
-      email: normalizedEmail,
-      phone: phone.trim(),
-      location: location.trim() || null,
-      requested_model: "both",
-      responsibilities_accepted: true,
-      responsibilities_version: RESPONSIBILITIES_VERSION,
-      responsibilities_accepted_at: new Date().toISOString()
-    });
-    setBusy(false);
 
-    if (submitError) {
-      if (submitError.code === "23505") {
-        const { error: duplicateLogError } = await supabase.from("affiliate_program_duplicate_application_attempts").insert({
-          full_name: fullName.trim(),
-          email: normalizedEmail,
-          phone: phone.trim(),
-          location: location.trim() || null
-        });
-        setDuplicateEmail(true);
-        setError("You cannot submit this application because this email has already been used to apply.");
-      } else {
-        setError("We could not submit your application. Please check your details and try again. If the problem continues, contact ecuisinefoods@gmail.com.");
+    try {
+      const response = await fetch("/api/affiliates/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName,
+          email,
+          phone,
+          location,
+          referralCode: referredByCode,
+          responsibilitiesAccepted: true,
+          website
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        setDuplicateEmail(result.duplicate === true);
+        setError(result.error || "We could not submit your application. Please check your details and try again.");
+        setBusy(false);
+        return;
       }
-      return;
-    }
 
-    sessionStorage.removeItem(ACK_KEY);
-    setSuccess(true);
+      sessionStorage.removeItem(ACK_KEY);
+      if (result.applicationReference && result.accessCode) {
+        setAccessCredentials({
+          reference: result.applicationReference,
+          accessCode: result.accessCode
+        });
+      }
+      setSuccess(true);
+    } catch {
+      setError("We could not connect to the application service. Please check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!guidelinesVerified) return null;
@@ -88,11 +87,36 @@ export function AffiliateProgrammeApplicationForm() {
     <div role="status" className="affiliate-form-success rounded-2xl border border-[#333] bg-black p-5 shadow-2xl sm:p-8">
       <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#444] bg-black text-white"><CheckCircle2 size={22}/></span>
       <h2 className="mt-4 text-xl font-black text-white sm:text-2xl">Your application is under review.</h2>
-      <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Your application has been received successfully. Use the same email address you submitted to sign in to your applicant dashboard, where you can follow your application status. Once approved, you will set your password directly on that dashboard. No activation link will be needed.</p>
-      <p className="mt-3 text-xs font-bold text-[#d8c28f]">Application email: {email.trim().toLowerCase()}</p>
-      <Link href={"/affiliate?email="+encodeURIComponent(email.trim().toLowerCase())} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#c8b27c] px-5 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98]">
-        Open applicant dashboard
-      </Link>
+      <p className="mt-2 text-sm leading-6 text-[#b8b8b8]">Your application has been received. You can check its progress directly on the eCuisinefoods Affiliate Programme page. No verification email or sign-in link is required.</p>
+      {accessCredentials ? (
+        <section className="mt-5 rounded-xl border border-[#6a5932] bg-[#151208] p-4 sm:p-5">
+          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#d9c187]">Save your private access details</p>
+          <p className="mt-1 text-[10px] leading-5 text-[#bcb39a]">Keep these details somewhere safe. They will not be emailed or displayed again. You will need both to check your application and create your password after approval.</p>
+          <div className="mt-4 rounded-lg border border-[#51472e] bg-black p-3">
+            <p className="text-[8px] font-bold uppercase tracking-wide text-[#a99a75]">Application reference</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <strong className="break-all font-mono text-sm tracking-[.08em] text-white">{accessCredentials.reference}</strong>
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(accessCredentials.reference); setCopied("reference"); }} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md border border-[#51472e] px-2.5 text-[9px] font-bold text-[#e5d6ae]"><Copy size={12}/>{copied==="reference"?"Copied":"Copy"}</button>
+            </div>
+          </div>
+          <div className="mt-2 rounded-lg border border-[#51472e] bg-black p-3">
+            <p className="text-[8px] font-bold uppercase tracking-wide text-[#a99a75]">Private access code</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <strong className="break-all font-mono text-sm tracking-[.08em] text-white">{accessCredentials.accessCode}</strong>
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(accessCredentials.accessCode); setCopied("code"); }} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md border border-[#51472e] px-2.5 text-[9px] font-bold text-[#e5d6ae]"><Copy size={12}/>{copied==="code"?"Copied":"Copy"}</button>
+            </div>
+          </div>
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText("eCuisinefoods Affiliate Application\\nReference: "+accessCredentials.reference+"\\nPrivate access code: "+accessCredentials.accessCode); setCopied("all"); }} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#c8b27c] px-4 py-2.5 text-[10px] font-black text-[#151515]"><Copy size={13}/>{copied==="all"?"Copied both details":"Copy both details"}</button>
+          <p className="mt-3 text-[9px] leading-5 text-[#d6c79f]">Important: anyone with both details may access your application. Do not share them publicly.</p>
+        </section>
+      ) : (
+        <p className="mt-4 rounded-lg border border-[#333] bg-[#101010] p-3 text-xs text-[#aaa]">Your application was received. You can now return to the programme page.</p>
+      )}
+      {accessCredentials ? (
+        <Link href={"/affiliates/status?reference="+encodeURIComponent(accessCredentials.reference)} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#c8b27c] px-5 py-3 text-xs font-black text-[#151515] transition hover:bg-[#ddca98]">
+          Check application status
+        </Link>
+      ) : null}
     </div>
   );
 
