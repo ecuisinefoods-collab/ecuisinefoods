@@ -25,6 +25,8 @@ type Application = {
   is_duplicate: boolean;
   duplicate_of: string | null;
   duplicate_detected_at: string | null;
+  application_reference: string | null;
+  application_access_issued_at: string | null;
 };
 type Membership = {
   application_id: string | null;
@@ -55,6 +57,7 @@ export default function AffiliateRegistrationsPage() {
   const [role,setRole]=useState("");
   const [search,setSearch]=useState("");
   const [view,setView]=useState<"pending"|"all"|"approved"|"closed"|"duplicates">("pending");
+  const [issuedCredentials,setIssuedCredentials]=useState<Record<string,{reference:string;accessCode:string}>>({});
 
   const load=useCallback(async()=>{
     if(!supabase){setError("Database connection is not configured.");setLoading(false);return;}
@@ -64,7 +67,7 @@ export default function AffiliateRegistrationsPage() {
     if(profileError||!profile?.is_active||profile.role!=="owner"){setError("Only the account owner can review affiliate programme registrations.");setLoading(false);return;}
     setRole(profile.role);
     const [applications,memberships,duplicateAttemptRows]=await Promise.all([
-      supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verification_method,is_duplicate,duplicate_of,duplicate_detected_at").order("created_at",{ascending:false}).limit(250),
+      supabase.from("affiliate_program_applications").select("id,user_id,full_name,email,phone,location,requested_model,experience_note,status,created_at,reviewed_at,review_note,responsibilities_accepted,responsibilities_version,responsibilities_accepted_at,contact_verified_at,contact_verification_method,is_duplicate,duplicate_of,duplicate_detected_at,application_reference,application_access_issued_at").order("created_at",{ascending:false}).limit(250),
       supabase.from("affiliate_program_members").select("application_id,user_id,affiliate_code,status"),
       supabase.from("affiliate_program_duplicate_application_attempts").select("id,full_name,email,phone,location,duplicate_of,created_at").order("created_at",{ascending:false}).limit(250)
     ]);
@@ -137,13 +140,43 @@ export default function AffiliateRegistrationsPage() {
       }
       const reviewedAt=result.reviewedAt||new Date().toISOString();
       setItems(current=>current.map(row=>row.id===item.id?{...row,status:"approved",reviewed_at:reviewedAt}:row));
-      setNotice(item.full_name+"'s application has been approved. The applicant will see the password setup form on their existing affiliate dashboard. No activation link is generated or required.");
+      setNotice(item.full_name+"'s application has been approved. The applicant can use their application reference and private access code on the status dashboard. After approval, password setup is available there; no email or activation link is required.");
       await load();
     } catch {
       setError("We could not connect to the approval service. Please refresh the page and try again.");
     } finally {
       setSaving("");
     }
+  }
+
+  async function issueAccessDetails(item:Application){
+    if(!supabase||item.is_duplicate)return;
+    const rotate=!!item.application_access_issued_at;
+    if(rotate&&!window.confirm("Regenerate this applicant's private access code? The previous code will stop working immediately. Share the new details with the applicant securely."))return;
+    setSaving("access:"+item.id);setError("");setNotice("");
+    const {data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError||!session){setError("Your administrator session has expired. Please sign in again.");setSaving("");return;}
+    try{
+      const response=await fetch("/api/admin/affiliates/access",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+        body:JSON.stringify({applicationId:item.id,rotate})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.success){setError(result.error||"Applicant access details could not be generated.");setSaving("");return;}
+      setIssuedCredentials(current=>({...current,[item.id]:{reference:result.reference,accessCode:result.accessCode}}));
+      setItems(current=>current.map(row=>row.id===item.id?{...row,application_reference:result.reference,application_access_issued_at:result.issuedAt}:row));
+      setNotice("New private access details have been generated for "+item.full_name+". Copy them now and share them privately. The code will not be shown again after this page is refreshed.");
+    }catch{
+      setError("We could not connect to the applicant access service. Please try again.");
+    }finally{setSaving("");}
+  }
+
+  async function copyAccessDetails(itemId:string){
+    const credentials=issuedCredentials[itemId];
+    if(!credentials)return;
+    await navigator.clipboard?.writeText("eCuisinefoods Affiliate Application\\nReference: "+credentials.reference+"\\nPrivate access code: "+credentials.accessCode);
+    setNotice("Applicant access details copied. Share them privately with the applicant.");
   }
 
   if(loading)return <main className="admin-glass-shell min-h-screen p-10 text-sm font-semibold text-[#42694b]">Loading programme applications…</main>;
@@ -166,7 +199,7 @@ export default function AffiliateRegistrationsPage() {
         </div>
       </div>
       <div className="mt-5 rounded-2xl border border-[#dce8d9] bg-[#edf4e9] p-4 text-xs leading-6 text-[#4f6a55]">
-        <b>Applicant-led setup:</b> Applicants submit their details first and can check their application status from the affiliate dashboard using a secure email sign-in link. Once you approve an application here, the applicant sees the password setup form on that same dashboard. Approval does not generate or require a separate activation link.
+        <b>Dashboard-only applicant access:</b> Applicants receive an application reference and private access code after submitting. They use those details on the dedicated status page to view updates and, after approval, create or reset their password. No verification email or sign-in link is sent.
       </div>
       {error?<p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>:null}
       {notice?<p role="status" className="mt-5 rounded-xl border border-[#dce9dc] bg-white px-4 py-3 text-sm font-semibold text-[#315b43]">{notice}</p>:null}
@@ -224,9 +257,26 @@ export default function AffiliateRegistrationsPage() {
             </div>
           ) : null}
           {item.is_duplicate?<div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-900"><b>Duplicate submission flagged.</b> This email address matches another application. Keep this record for audit purposes and review the original application instead. This duplicate cannot be approved as a separate affiliate application.</div>:null}
+
+          <div className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-[#405648]">Applicant status access</p>
+                <p className="mt-1 text-[10px] leading-5 text-[#718174]">{item.application_reference ? "Reference: "+item.application_reference : "No application reference has been issued yet."} {item.application_access_issued_at ? "· Access details issued" : "· Access details not yet issued"}</p>
+                <p className="mt-1 text-[9px] leading-4 text-[#8a9787]">Only the applicant sees their private code after initial submission. The owner can issue or regenerate one here for older applications.</p>
+              </div>
+              {!item.is_duplicate ? <button type="button" disabled={saving==="access:"+item.id} onClick={()=>void issueAccessDetails(item)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#cbd9cc] bg-white px-4 py-2.5 text-[10px] font-extrabold text-[#315b43] disabled:opacity-50">{saving==="access:"+item.id?<LoaderCircle size={13} className="animate-spin"/>:<ShieldCheck size={13}/>} {item.application_access_issued_at?"Regenerate access details":"Issue access details"}</button>:null}
+            </div>
+            {issuedCredentials[item.id] ? <div className="mt-3 rounded-lg border border-[#cbd9cc] bg-white p-3">
+              <p className="text-[9px] font-black uppercase tracking-wide text-[#315b43]">Shown once — copy before leaving this page</p>
+              <p className="mt-2 text-xs text-[#415846]">Reference: <strong className="font-mono">{issuedCredentials[item.id].reference}</strong></p>
+              <p className="mt-1 break-all text-xs text-[#415846]">Private code: <strong className="font-mono">{issuedCredentials[item.id].accessCode}</strong></p>
+              <button type="button" onClick={()=>void copyAccessDetails(item.id)} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-[#174c35] px-3 py-2 text-[10px] font-black text-white"><Mail size={12}/> Copy details to share privately</button>
+            </div>:null}
+          </div>
           {item.experience_note?<p className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] p-4 text-sm leading-6 text-[#52695a]">{item.experience_note}</p>:null}
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs"><span className="font-bold text-[#405648]">Responsibilities commitment:</span><span className={item.responsibilities_accepted?"font-bold text-[#286342]":"font-bold text-[#9b7835]"}>{item.responsibilities_accepted?"Accepted":"Not recorded"}</span>{item.responsibilities_version?<span className="text-[#879487]">Version {item.responsibilities_version}</span>:null}{item.responsibilities_accepted_at?<span className="text-[#879487]">· {new Date(item.responsibilities_accepted_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</span>:null}</div>
-          {active?<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><div><p className="text-xs font-extrabold text-[#315b43]">Affiliate dashboard active</p><p className="mt-1 text-[10px] text-[#6c806e]">Affiliate code: {member?.affiliate_code}</p></div><CheckCircle2 size={20} className="text-[#33754c]"/></div>:member?<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">A membership already exists for this account, but its status is {label(member.status)}. Reactivation is managed separately.</div>:canApprove?<div className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs leading-5 text-[#52695a]">Use the <b>Approve</b> button or select <b>Approve application</b> from the status menu above. The applicant will then see the password setup form on their affiliate dashboard.</div>:needsSetup?<div role="status" className="mt-4 rounded-xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><p className="text-xs font-extrabold text-[#315b43]">Approved — awaiting applicant password setup</p><p className="mt-1 text-xs leading-5 text-[#607564]">The applicant can open the affiliate dashboard, sign in using a secure email link and set their password there. No activation link needs to be generated or sent.</p></div>:null}
+          {active?<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><div><p className="text-xs font-extrabold text-[#315b43]">Affiliate dashboard active</p><p className="mt-1 text-[10px] text-[#6c806e]">Affiliate code: {member?.affiliate_code}</p></div><CheckCircle2 size={20} className="text-[#33754c]"/></div>:member?<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">A membership already exists for this account, but its status is {label(member.status)}. Reactivation is managed separately.</div>:canApprove?<div className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs leading-5 text-[#52695a]">Use the <b>Approve</b> button or select <b>Approve application</b> from the status menu above. The applicant will then see the password setup form on their affiliate dashboard.</div>:needsSetup?<div role="status" className="mt-4 rounded-xl border border-[#dce9dc] bg-[#edf4e9] px-4 py-3"><p className="text-xs font-extrabold text-[#315b43]">Approved — awaiting applicant password setup</p><p className="mt-1 text-xs leading-5 text-[#607564]">The applicant can use their application reference and private access code on the status dashboard to create a password. No email or sign-in link is required.</p></div>:null}
           {!item.responsibilities_accepted?<p className="mt-3 text-xs text-[#9b7835]">Approval is disabled until the applicant accepts the current Affiliate Responsibilities & Commitment.</p>:null}
         </article>;
       })}</div>:null}
