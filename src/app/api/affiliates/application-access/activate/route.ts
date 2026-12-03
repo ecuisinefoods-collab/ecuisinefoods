@@ -95,12 +95,13 @@ export async function POST(request: NextRequest) {
     });
     if (updateError) return NextResponse.json({ error: "We could not update the password for this affiliate account. Please contact programme support." }, { status: 409 });
   } else if (application.user_id) {
-    userId = application.user_id;
-    const { data: staffProfile } = await admin.from("admin_profiles").select("user_id").eq("user_id", userId).maybeSingle();
+    const linkedApplicationUserId = application.user_id;
+    userId = linkedApplicationUserId;
+    const { data: staffProfile } = await admin.from("admin_profiles").select("user_id").eq("user_id", linkedApplicationUserId).maybeSingle();
     if (staffProfile) return NextResponse.json({ error: "This application is linked to a protected administrator account. Please contact programme support." }, { status: 409 });
-    const { data: otherMember } = await admin.from("affiliate_program_members").select("id").eq("user_id", userId).maybeSingle();
+    const { data: otherMember } = await admin.from("affiliate_program_members").select("id").eq("user_id", linkedApplicationUserId).maybeSingle();
     if (otherMember) return NextResponse.json({ error: "This account is already linked to another affiliate membership. Please contact programme support." }, { status: 409 });
-    const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
+    const { error: updateError } = await admin.auth.admin.updateUserById(linkedApplicationUserId, {
       password,
       email_confirm: true
     });
@@ -116,8 +117,9 @@ export async function POST(request: NextRequest) {
       if (staffProfile || otherMember) {
         return NextResponse.json({ error: "This email is already connected to another protected account. Please contact programme support." }, { status: 409 });
       }
-      userId = existingUser.id;
-      const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
+      const existingAuthUserId = existingUser.id;
+      userId = existingAuthUserId;
+      const { error: updateError } = await admin.auth.admin.updateUserById(existingAuthUserId, {
         password,
         email_confirm: true
       });
