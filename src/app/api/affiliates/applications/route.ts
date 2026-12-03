@@ -39,6 +39,15 @@ export async function POST(request: NextRequest) {
   if (body.responsibilitiesAccepted !== true) return NextResponse.json({ error: "Please accept the Affiliate Guidelines before submitting." }, { status: 400 });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const forwardedIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const clientIp = forwardedIp || request.headers.get("x-real-ip")?.trim() || "unknown-client";
+  const ipHash = createHash("sha256").update(clientIp).digest("hex");
+  const { data: submissionAllowed, error: submissionLimitError } = await admin.rpc(
+    "check_affiliate_application_submission_limit",
+    { p_ip_hash: ipHash }
+  );
+  if (submissionLimitError) return NextResponse.json({ error: "The application service is temporarily unavailable. Please try again." }, { status: 503 });
+  if (submissionAllowed !== true) return NextResponse.json({ error: "Too many applications have been submitted from this connection. Please try again in one hour." }, { status: 429 });
 
   const { data: existing, error: existingError } = await admin
     .from("affiliate_program_applications")
