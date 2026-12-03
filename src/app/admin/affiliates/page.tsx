@@ -211,6 +211,18 @@ export default function AffiliateRegistrationsPage() {
               </div>:null}
             </div>
           </div>
+          {!item.is_duplicate && ["submitted","under_review"].includes(item.status) && !member ? (
+            <div className="mt-5 flex flex-col gap-3 rounded-2xl border-2 border-[#b9d8c2] bg-[#f0f8f1] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-black text-[#174c35]">Ready for your decision?</p>
+                <p className="mt-1 text-xs leading-5 text-[#526b58]">Approve this affiliate application to allow the applicant to set their password and continue onboarding.</p>
+                {!item.responsibilities_accepted ? <p className="mt-1 text-xs font-bold text-amber-800">Approval is unavailable until the applicant accepts the Affiliate Responsibilities & Commitment.</p> : null}
+              </div>
+              <button type="button" disabled={saving===item.id||!item.responsibilities_accepted} onClick={()=>void approveApplication(item)} title={!item.responsibilities_accepted ? "The applicant must accept the responsibilities before approval." : "Approve this affiliate application"} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0b6849] px-6 py-3 text-sm font-black text-white shadow-md transition hover:bg-[#084f39] disabled:cursor-not-allowed disabled:opacity-45">
+                {saving===item.id?<LoaderCircle size={16} className="animate-spin"/>:<ShieldCheck size={16}/>}Approve affiliate
+              </button>
+            </div>
+          ) : null}
           {item.is_duplicate?<div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-900"><b>Duplicate submission flagged.</b> This email address matches another application. Keep this record for audit purposes and review the original application instead. This duplicate cannot be approved as a separate affiliate application.</div>:null}
           {item.experience_note?<p className="mt-4 rounded-xl border border-[#e7ece5] bg-[#f8faf7] p-4 text-sm leading-6 text-[#52695a]">{item.experience_note}</p>:null}
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e7ece5] bg-[#f8faf7] px-4 py-3 text-xs"><span className="font-bold text-[#405648]">Responsibilities commitment:</span><span className={item.responsibilities_accepted?"font-bold text-[#286342]":"font-bold text-[#9b7835]"}>{item.responsibilities_accepted?"Accepted":"Not recorded"}</span>{item.responsibilities_version?<span className="text-[#879487]">Version {item.responsibilities_version}</span>:null}{item.responsibilities_accepted_at?<span className="text-[#879487]">· {new Date(item.responsibilities_accepted_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</span>:null}</div>
