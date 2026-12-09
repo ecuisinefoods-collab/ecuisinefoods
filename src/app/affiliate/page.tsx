@@ -1332,18 +1332,6 @@ export default function AffiliatePortalPage() {
                 <span className="rounded-full border border-[#5b4b2d] bg-[#17130c] px-3 py-1.5 text-[8px] font-black uppercase tracking-wide text-[#e0c783]">Live monthly tracker</span>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#4b402b]/70 pt-3">
-                {competitionClock.closed ? (
-                  <p className="flex items-center gap-2 text-[10px] font-bold text-[#e4c77f]"><Clock3 size={13}/> Competition closed for this month</p>
-                ) : (
-                  <>
-                    <p className="text-[9px] font-bold text-[#cbb67e]">Competition closes in</p>
-                    <p className="text-sm font-black tabular-nums tracking-wide text-[#e6ca84]">{competitionCountdownLabel}</p>
-                    <p className="w-full text-[8px] font-medium text-[#8f8f8f]">11:59 p.m. · Lagos time</p>
-                  </>
-                )}
-              </div>
-
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
                   <div className="min-w-0">
@@ -1417,6 +1405,18 @@ export default function AffiliatePortalPage() {
                 <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Sales awaiting review</p>
                 <p className="mt-1 text-xl font-black text-white">{pendingSales}</p>
               </article>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#705a32]/70 bg-[#0c0c0c] px-3 py-2.5" aria-label="Monthly competition countdown">
+              {competitionClock.closed ? (
+                <p className="flex items-center gap-2 text-[10px] font-bold text-[#e4c77f]"><Clock3 size={13}/> Competition closed for this month</p>
+              ) : (
+                <>
+                  <p className="flex items-center gap-2 text-[9px] font-bold text-[#cbb67e]"><span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e6ca84] opacity-70"></span><span className="relative inline-flex h-2 w-2 rounded-full bg-[#e6ca84]"></span></span>Competition closes in</p>
+                  <p className="animate-pulse text-sm font-black tabular-nums tracking-wide text-[#e6ca84] motion-reduce:animate-none">{competitionCountdownLabel}</p>
+                  <p className="w-full text-[8px] font-medium text-[#8f8f8f]">11:59 p.m. · Lagos time</p>
+                </>
+              )}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#303030] pb-3">
