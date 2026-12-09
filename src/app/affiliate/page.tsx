@@ -247,8 +247,12 @@ export default function AffiliatePortalPage() {
     if (stockSources.length === 1) setStockSource(stockSources[0].key);
     else if (stockSource && !stockSources.some(source => source.key === stockSource)) setStockSource("");
   }, [stockSources, stockSource]);
-  const ownLeaderboardRow = leaderboard.find(row => row.affiliate_code === member?.affiliate_code);
   const ownMonthlyRow = monthlyLeaderboard.find(row => row.affiliate_code === member?.affiliate_code);
+  const ownMonthlyIndex = ownMonthlyRow ? monthlyLeaderboard.findIndex(row => row.affiliate_code === member?.affiliate_code) : -1;
+  const nextMonthlyRank = ownMonthlyIndex > 0 ? monthlyLeaderboard[ownMonthlyIndex - 1] : null;
+  const pointsBehindNextRank = nextMonthlyRank && ownMonthlyRow
+    ? Math.max(0, Number(nextMonthlyRank.points_total) - Number(ownMonthlyRow.points_total))
+    : null;
   const monthlyLeader = monthlyLeaderboard.find(row => Number(row.points_total) > 0) || null;
   const commentatorLines = useMemo(() => {
     const ranked = monthlyLeaderboard.filter(row => Number(row.points_total) > 0);
@@ -1350,6 +1354,16 @@ export default function AffiliatePortalPage() {
                 </div>
               </div>
 
+              <p className="mt-2 text-[9px] leading-5 text-[#bba879]">
+                {!ownMonthlyRow
+                  ? "Your race starts with your first eligible, verified activity."
+                  : ownMonthlyIndex === 0
+                    ? "You're leading the monthly race. Keep your momentum going."
+                    : pointsBehindNextRank !== null
+                      ? `${pointsBehindNextRank} points behind ${nextMonthlyRank?.display_name || "the next rank"} — your next verified result can move you up.`
+                      : "Keep building your verified points to climb the standings."}
+              </p>
+
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
@@ -1373,7 +1387,7 @@ export default function AffiliatePortalPage() {
               ) : null}
             </section>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#705a32]/70 bg-[#0c0c0c] px-3 py-2.5" aria-label="Monthly competition countdown">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-y border-[#705a32]/50 py-2.5" aria-label="Monthly competition countdown">
               {competitionClock.closed ? (
                 <p className="flex items-center gap-2 text-[10px] font-bold text-[#e4c77f]"><Clock3 size={13}/> Competition closed for this month</p>
               ) : (
