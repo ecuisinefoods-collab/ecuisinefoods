@@ -82,7 +82,7 @@ type LeaderboardRow = {
 };
 type BenchmarkPeriod = { start_date: string; end_date: string; created_at: string };
 type LeaderboardView = "monthly" | "quarterly" | "all_time";
-type CompetitionClock = { days: number; hours: number; minutes: number; closed: boolean };
+type CompetitionClock = { days: number; hours: number; minutes: number; seconds: number; closed: boolean };
 type CommunityLink = { id: string; platform: string; label: string; url: string };
 type ComplianceAction = {
   id: string;
@@ -127,6 +127,7 @@ const getCompetitionClock = (): CompetitionClock => {
     days: Math.floor(remaining / 86_400_000),
     hours: Math.floor((remaining % 86_400_000) / 3_600_000),
     minutes: Math.floor((remaining % 3_600_000) / 60_000),
+    seconds: Math.floor((remaining % 60_000) / 1_000),
     closed: remaining === 0,
   };
 };
@@ -310,7 +311,7 @@ export default function AffiliatePortalPage() {
   const commentatorMessage = commentatorLines[commentatorIndex % commentatorLines.length];
   const competitionCountdownLabel = competitionClock.closed
     ? "Closed for this month"
-    : `${competitionClock.days}d ${competitionClock.hours}h ${competitionClock.minutes}m`;
+    : `${competitionClock.days}d ${String(competitionClock.hours).padStart(2, "0")}h ${String(competitionClock.minutes).padStart(2, "0")}m ${String(competitionClock.seconds).padStart(2, "0")}s`;
   const benchmarkEffectiveEnd = benchmarkPeriod && today() < benchmarkPeriod.end_date ? today() : benchmarkPeriod?.end_date || today();
   const leaderboardSubtitle = leaderboardView === "monthly"
     ? monthLabel()
@@ -567,7 +568,7 @@ export default function AffiliatePortalPage() {
   useEffect(() => {
     const refreshCompetitionClock = () => setCompetitionClock(getCompetitionClock());
     refreshCompetitionClock();
-    const interval = window.setInterval(refreshCompetitionClock, 30_000);
+    const interval = window.setInterval(refreshCompetitionClock, 1_000);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -1331,27 +1332,14 @@ export default function AffiliatePortalPage() {
                 <span className="rounded-full border border-[#5b4b2d] bg-[#17130c] px-3 py-1.5 text-[8px] font-black uppercase tracking-wide text-[#e0c783]">Live monthly tracker</span>
               </div>
 
-              <div className="mt-4 rounded-xl border border-[#4b402b] bg-[#080808] p-3.5">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#4b402b]/70 pt-3">
                 {competitionClock.closed ? (
-                  <div className="flex items-center gap-2 text-sm font-black text-[#e4c77f]"><Clock3 size={17}/> Competition closed for this month</div>
+                  <p className="flex items-center gap-2 text-[10px] font-bold text-[#e4c77f]"><Clock3 size={13}/> Competition closed for this month</p>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#cbb67e]">Competition closes in</p>
-                      <p className="text-[8px] font-semibold text-[#8f8f8f]">11:59 p.m. · Lagos time</p>
-                    </div>
-                    <div className="mt-2.5 grid grid-cols-3 gap-2">
-                      {[
-                        { value: competitionClock.days, unit: "Days" },
-                        { value: competitionClock.hours, unit: "Hours" },
-                        { value: competitionClock.minutes, unit: "Minutes" },
-                      ].map(item => (
-                        <div key={item.unit} className="rounded-lg border border-[#403724] bg-[#13110c] px-2 py-3 text-center">
-                          <p className="text-2xl font-black tabular-nums leading-none text-[#e6ca84] sm:text-3xl">{String(item.value).padStart(2,"0")}</p>
-                          <p className="mt-1.5 text-[8px] font-bold uppercase tracking-[.14em] text-[#a89a77]">{item.unit}</p>
-                        </div>
-                      ))}
-                    </div>
+                    <p className="text-[9px] font-bold text-[#cbb67e]">Competition closes in</p>
+                    <p className="text-sm font-black tabular-nums tracking-wide text-[#e6ca84]">{competitionCountdownLabel}</p>
+                    <p className="w-full text-[8px] font-medium text-[#8f8f8f]">11:59 p.m. · Lagos time</p>
                   </>
                 )}
               </div>
