@@ -1332,80 +1332,46 @@ export default function AffiliatePortalPage() {
                 <span className="rounded-full border border-[#5b4b2d] bg-[#17130c] px-3 py-1.5 text-[8px] font-black uppercase tracking-wide text-[#e0c783]">Live monthly tracker</span>
               </div>
 
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
-                  <div className="min-w-0">
-                    <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Current leader</p>
-                    <p className="mt-1 truncate text-sm font-black text-white">{monthlyLeader?.display_name || "No points recorded yet"}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-xl font-black tabular-nums text-[#e5c87e]">{monthlyLeader?.points_total ?? 0}</p>
-                    <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Total points</p>
-                  </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-[#4b402b]/60 py-3">
+                <div className="min-w-0">
+                  <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Leading the race</p>
+                  <p className="mt-0.5 truncate text-xs font-black text-white">{monthlyLeader?.display_name || "The race is waiting for its first points"}</p>
                 </div>
-                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#101010] px-3 py-3">
-                  <div className="min-w-0">
-                    <p className="text-[8px] font-bold uppercase tracking-[.14em] text-[#999]">Your monthly position</p>
-                    <p className="mt-1 text-sm font-black text-white">{ownMonthlyRow ? "Rank " + ownMonthlyRow.rank_position : "Not ranked yet"}</p>
+                <div className="flex shrink-0 items-center gap-4">
+                  <div className="text-right">
+                    <p className="text-lg font-black tabular-nums text-[#e5c87e]">{monthlyLeader?.points_total ?? 0}</p>
+                    <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Leader points</p>
                   </div>
-                  <p className="shrink-0 text-lg font-black tabular-nums text-[#e5c87e]">{ownMonthlyRow?.points_total ?? 0} pts</p>
+                  <div className="h-8 w-px bg-[#4b402b]"/>
+                  <div className="text-right">
+                    <p className="text-lg font-black tabular-nums text-[#e5c87e]">{ownMonthlyRow ? "#" + ownMonthlyRow.rank_position : "—"}</p>
+                    <p className="text-[8px] font-bold uppercase tracking-wide text-[#999]">Your rank</p>
+                  </div>
                 </div>
               </div>
 
-              <section className="mt-3 rounded-xl border border-[#50452f] bg-[#090909] p-3.5" aria-label="Monthly competition commentator">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#5c4b2e] bg-[#1b160c] text-[#e2c47d]"><MessageCircle size={16}/></span>
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#dfc27f]">Competition commentator</p>
-                      <p className="mt-1 text-[9px] leading-4 text-[#999]">Written race updates based on the live verified standings.</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    aria-expanded={commentatorOpen}
-                    onClick={() => {
-                      if (!commentatorOpen) {
-                        setCommentatorIndex(0);
-                        setCommentatorOpen(true);
-                      } else {
-                        setCommentatorIndex(index => (index + 1) % commentatorLines.length);
-                      }
-                    }}
-                    className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#6a5834] bg-[#20190d] px-3 py-2 text-[9px] font-black text-[#ecd69f] transition hover:bg-[#30230f]"
-                  >
-                    <MessageCircle size={12}/>{commentatorOpen ? "Next race update" : "Read commentator"}
-                  </button>
-                </div>
-                {commentatorOpen ? (
-                  <div className="mt-3 rounded-lg border border-[#3d3526] bg-[#12100b] px-3.5 py-3" role="status" aria-live="polite">
-                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#b89b5c]">From the competition desk</p>
-                    <p className="mt-1.5 text-[11px] leading-6 text-[#f0e8d5]">{commentatorMessage}</p>
-                    <p className="mt-2 text-[8px] font-semibold text-[#827963]">Monthly competition · Updates when verified standings refresh</p>
-                  </div>
-                ) : null}
-              </section>
-
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => { setLeaderboardView("monthly"); void loadLeaderboardView("monthly", benchmarkPeriod); }} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-[#e7d4a2] px-3 py-2 text-[10px] font-black text-[#17130a] transition hover:bg-[#f0dfb2]">View monthly standings</button>
-                <button type="button" onClick={() => setPointsGuideOpen(true)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#50452f] px-3 py-2 text-[10px] font-bold text-[#e4d4ae] transition hover:bg-white/[.04]"><Info size={12}/> How monthly points work</button>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  aria-expanded={commentatorOpen}
+                  onClick={() => {
+                    if (!commentatorOpen) {
+                      setCommentatorIndex(0);
+                      setCommentatorOpen(true);
+                    } else {
+                      setCommentatorIndex(index => (index + 1) % commentatorLines.length);
+                    }
+                  }}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-[9px] font-bold text-[#cbb67e] transition hover:bg-white/[.05]"
+                >
+                  <MessageCircle size={12}/>{commentatorOpen ? "Next race update" : "Race update"}
+                </button>
+                <button type="button" onClick={() => setPointsGuideOpen(true)} className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-[9px] font-bold text-[#aaa] transition hover:bg-white/[.05]"><Info size={12}/> Scoring guide</button>
               </div>
+              {commentatorOpen ? (
+                <p className="mt-1 rounded-lg bg-black/30 px-3 py-2 text-[10px] leading-5 text-[#e7dcc1]" role="status" aria-live="polite">{commentatorMessage}</p>
+              ) : null}
             </section>
-
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
-                <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Your rank</p>
-                <p className="mt-1 text-xl font-black text-white">{ownLeaderboardRow ? "#" + ownLeaderboardRow.rank_position : "—"}</p>
-              </article>
-              <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
-                <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Your points</p>
-                <p className="mt-1 text-xl font-black text-[#e1c477]">{ownLeaderboardRow?.points_total ?? 0}</p>
-              </article>
-              <article className="min-w-0 rounded-xl border border-[#303030] bg-[#0c0c0c] p-3">
-                <p className="text-[8px] font-bold uppercase tracking-wide text-[#929292]">Sales awaiting review</p>
-                <p className="mt-1 text-xl font-black text-white">{pendingSales}</p>
-              </article>
-            </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#705a32]/70 bg-[#0c0c0c] px-3 py-2.5" aria-label="Monthly competition countdown">
               {competitionClock.closed ? (
